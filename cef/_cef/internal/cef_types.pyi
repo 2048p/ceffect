@@ -3731,3 +3731,290 @@ class cef_menu_id_t(enum.IntEnum):
 
     MENU_ID_DELETE = 116
 
+    MENU_ID_SELECT_ALL = 117
+
+    MENU_ID_FIND = 130
+    """
+    Miscellaneous.
+    """
+
+    MENU_ID_PRINT = 131
+
+    MENU_ID_VIEW_SOURCE = 132
+
+    MENU_ID_SPELLCHECK_SUGGESTION_0 = 200
+    """
+    Spell checking word correction suggestions.
+    """
+
+    MENU_ID_SPELLCHECK_SUGGESTION_1 = 201
+
+    MENU_ID_SPELLCHECK_SUGGESTION_2 = 202
+
+    MENU_ID_SPELLCHECK_SUGGESTION_3 = 203
+
+    MENU_ID_SPELLCHECK_SUGGESTION_4 = 204
+
+    MENU_ID_SPELLCHECK_SUGGESTION_LAST = 204
+
+    MENU_ID_NO_SPELLING_SUGGESTIONS = 205
+
+    MENU_ID_ADD_TO_DICTIONARY = 206
+
+    MENU_ID_CUSTOM_FIRST = 220
+    """
+    Custom menu items originating from the renderer process.
+    """
+
+    MENU_ID_CUSTOM_LAST = 250
+
+    MENU_ID_USER_FIRST = 26500
+    """
+    All user-defined menu IDs should come between MENU_ID_USER_FIRST and
+    MENU_ID_USER_LAST to avoid overlapping the Chromium and CEF ID ranges
+    defined in the tools/gritsettings/resource_ids file.
+    """
+
+    MENU_ID_USER_LAST = 28500
+
+MENU_ID_BACK: Final = cef_menu_id_t.MENU_ID_BACK
+MENU_ID_FORWARD: Final = cef_menu_id_t.MENU_ID_FORWARD
+MENU_ID_RELOAD: Final = cef_menu_id_t.MENU_ID_RELOAD
+MENU_ID_RELOAD_NOCACHE: Final = cef_menu_id_t.MENU_ID_RELOAD_NOCACHE
+MENU_ID_STOPLOAD: Final = cef_menu_id_t.MENU_ID_STOPLOAD
+MENU_ID_UNDO: Final = cef_menu_id_t.MENU_ID_UNDO
+MENU_ID_REDO: Final = cef_menu_id_t.MENU_ID_REDO
+MENU_ID_CUT: Final = cef_menu_id_t.MENU_ID_CUT
+MENU_ID_COPY: Final = cef_menu_id_t.MENU_ID_COPY
+MENU_ID_PASTE: Final = cef_menu_id_t.MENU_ID_PASTE
+MENU_ID_PASTE_MATCH_STYLE: Final = cef_menu_id_t.MENU_ID_PASTE_MATCH_STYLE
+MENU_ID_DELETE: Final = cef_menu_id_t.MENU_ID_DELETE
+MENU_ID_SELECT_ALL: Final = cef_menu_id_t.MENU_ID_SELECT_ALL
+MENU_ID_FIND: Final = cef_menu_id_t.MENU_ID_FIND
+MENU_ID_PRINT: Final = cef_menu_id_t.MENU_ID_PRINT
+MENU_ID_VIEW_SOURCE: Final = cef_menu_id_t.MENU_ID_VIEW_SOURCE
+MENU_ID_SPELLCHECK_SUGGESTION_0: Final = cef_menu_id_t.MENU_ID_SPELLCHECK_SUGGESTION_0
+MENU_ID_SPELLCHECK_SUGGESTION_1: Final = cef_menu_id_t.MENU_ID_SPELLCHECK_SUGGESTION_1
+MENU_ID_SPELLCHECK_SUGGESTION_2: Final = cef_menu_id_t.MENU_ID_SPELLCHECK_SUGGESTION_2
+MENU_ID_SPELLCHECK_SUGGESTION_3: Final = cef_menu_id_t.MENU_ID_SPELLCHECK_SUGGESTION_3
+MENU_ID_SPELLCHECK_SUGGESTION_4: Final = cef_menu_id_t.MENU_ID_SPELLCHECK_SUGGESTION_4
+MENU_ID_SPELLCHECK_SUGGESTION_LAST: Final = cef_menu_id_t.MENU_ID_SPELLCHECK_SUGGESTION_LAST
+MENU_ID_NO_SPELLING_SUGGESTIONS: Final = cef_menu_id_t.MENU_ID_NO_SPELLING_SUGGESTIONS
+MENU_ID_ADD_TO_DICTIONARY: Final = cef_menu_id_t.MENU_ID_ADD_TO_DICTIONARY
+MENU_ID_CUSTOM_FIRST: Final = cef_menu_id_t.MENU_ID_CUSTOM_FIRST
+MENU_ID_CUSTOM_LAST: Final = cef_menu_id_t.MENU_ID_CUSTOM_LAST
+MENU_ID_USER_FIRST: Final = cef_menu_id_t.MENU_ID_USER_FIRST
+MENU_ID_USER_LAST: Final = cef_menu_id_t.MENU_ID_USER_LAST
+
+class cef_menu_item_type_t(enum.IntEnum):
+    """
+    Supported menu item types.
+    """
+
+    MENUITEMTYPE_NONE = 0
+
+    MENUITEMTYPE_COMMAND = 1
+
+    MENUITEMTYPE_CHECK = 2
+
+    MENUITEMTYPE_RADIO = 3
+
+    MENUITEMTYPE_SEPARATOR = 4
+
+    MENUITEMTYPE_SUBMENU = 5
+
+MENUITEMTYPE_NONE: Final = cef_menu_item_type_t.MENUITEMTYPE_NONE
+MENUITEMTYPE_COMMAND: Final = cef_menu_item_type_t.MENUITEMTYPE_COMMAND
+MENUITEMTYPE_CHECK: Final = cef_menu_item_type_t.MENUITEMTYPE_CHECK
+MENUITEMTYPE_RADIO: Final = cef_menu_item_type_t.MENUITEMTYPE_RADIO
+MENUITEMTYPE_SEPARATOR: Final = cef_menu_item_type_t.MENUITEMTYPE_SEPARATOR
+MENUITEMTYPE_SUBMENU: Final = cef_menu_item_type_t.MENUITEMTYPE_SUBMENU
+
+class cef_context_menu_type_flags_t(enum.IntFlag):
+    """
+    Supported context menu type flags.
+    """
+
+    CM_TYPEFLAG_NONE = 0
+    """
+    No node is selected.
+    """
+
+    CM_TYPEFLAG_PAGE = 1
+    """
+    The top page is selected.
+    """
+
+    CM_TYPEFLAG_FRAME = 2
+    """
+    A subframe page is selected.
+    """
+
+    CM_TYPEFLAG_LINK = 4
+    """
+    A link is selected.
+    """
+
+    CM_TYPEFLAG_MEDIA = 8
+    """
+    A media node is selected.
+    """
+
+    CM_TYPEFLAG_SELECTION = 16
+    """
+    There is a textual or mixed selection that is selected.
+    """
+
+    CM_TYPEFLAG_EDITABLE = 32
+    """
+    An editable element is selected.
+    """
+
+CM_TYPEFLAG_NONE: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_NONE
+CM_TYPEFLAG_PAGE: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_PAGE
+CM_TYPEFLAG_FRAME: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_FRAME
+CM_TYPEFLAG_LINK: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_LINK
+CM_TYPEFLAG_MEDIA: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_MEDIA
+CM_TYPEFLAG_SELECTION: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_SELECTION
+CM_TYPEFLAG_EDITABLE: Final = cef_context_menu_type_flags_t.CM_TYPEFLAG_EDITABLE
+
+class cef_context_menu_media_type_t(enum.IntEnum):
+    """
+    Supported context menu media types. These constants match their equivalents
+    in Chromium's ContextMenuDataMediaType and should not be renumbered.
+    """
+
+    CM_MEDIATYPE_NONE = 0
+    """
+    No special node is in context.
+    """
+
+    CM_MEDIATYPE_IMAGE = 1
+    """
+    An image node is selected.
+    """
+
+    CM_MEDIATYPE_VIDEO = 2
+    """
+    A video node is selected.
+    """
+
+    CM_MEDIATYPE_AUDIO = 3
+    """
+    An audio node is selected.
+    """
+
+    CM_MEDIATYPE_CANVAS = 4
+    """
+    An canvas node is selected.
+    """
+
+    CM_MEDIATYPE_FILE = 5
+    """
+    A file node is selected.
+    """
+
+    CM_MEDIATYPE_PLUGIN = 6
+    """
+    A plugin node is selected.
+    """
+
+    CM_MEDIATYPE_NUM_VALUES = 7
+
+CM_MEDIATYPE_NONE: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_NONE
+CM_MEDIATYPE_IMAGE: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_IMAGE
+CM_MEDIATYPE_VIDEO: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_VIDEO
+CM_MEDIATYPE_AUDIO: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_AUDIO
+CM_MEDIATYPE_CANVAS: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_CANVAS
+CM_MEDIATYPE_FILE: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_FILE
+CM_MEDIATYPE_PLUGIN: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_PLUGIN
+CM_MEDIATYPE_NUM_VALUES: Final = cef_context_menu_media_type_t.CM_MEDIATYPE_NUM_VALUES
+
+class cef_context_menu_media_state_flags_t(enum.IntFlag):
+    """
+    Supported context menu media state bit flags. These constants match their
+    equivalents in Chromium's ContextMenuData::MediaFlags and should not be
+    renumbered.
+    """
+
+    CM_MEDIAFLAG_NONE = 0
+
+    CM_MEDIAFLAG_IN_ERROR = 1
+
+    CM_MEDIAFLAG_PAUSED = 2
+
+    CM_MEDIAFLAG_MUTED = 4
+
+    CM_MEDIAFLAG_LOOP = 8
+
+    CM_MEDIAFLAG_CAN_SAVE = 16
+
+    CM_MEDIAFLAG_HAS_AUDIO = 32
+
+    CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS = 64
+
+    CM_MEDIAFLAG_CONTROLS = 128
+
+    CM_MEDIAFLAG_CAN_PRINT = 0x100
+
+    CM_MEDIAFLAG_CAN_ROTATE = 0x200
+
+    CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE = 0x400
+
+    CM_MEDIAFLAG_PICTURE_IN_PICTURE = 0x800
+
+    CM_MEDIAFLAG_CAN_LOOP = 0x1000
+
+CM_MEDIAFLAG_NONE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_NONE
+CM_MEDIAFLAG_IN_ERROR: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_IN_ERROR
+CM_MEDIAFLAG_PAUSED: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_PAUSED
+CM_MEDIAFLAG_MUTED: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_MUTED
+CM_MEDIAFLAG_LOOP: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_LOOP
+CM_MEDIAFLAG_CAN_SAVE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_SAVE
+CM_MEDIAFLAG_HAS_AUDIO: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_HAS_AUDIO
+CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS
+CM_MEDIAFLAG_CONTROLS: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CONTROLS
+CM_MEDIAFLAG_CAN_PRINT: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_PRINT
+CM_MEDIAFLAG_CAN_ROTATE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_ROTATE
+CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE
+CM_MEDIAFLAG_PICTURE_IN_PICTURE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_PICTURE_IN_PICTURE
+CM_MEDIAFLAG_CAN_LOOP: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_LOOP
+
+class cef_context_menu_edit_state_flags_t(enum.IntFlag):
+    """
+    Supported context menu edit state bit flags. These constants match their
+    equivalents in Chromium's ContextMenuDataEditFlags and should not be
+    renumbered.
+    """
+
+    CM_EDITFLAG_NONE = 0
+
+    CM_EDITFLAG_CAN_UNDO = 1
+
+    CM_EDITFLAG_CAN_REDO = 2
+
+    CM_EDITFLAG_CAN_CUT = 4
+
+    CM_EDITFLAG_CAN_COPY = 8
+
+    CM_EDITFLAG_CAN_PASTE = 16
+
+    CM_EDITFLAG_CAN_DELETE = 32
+
+    CM_EDITFLAG_CAN_SELECT_ALL = 64
+
+    CM_EDITFLAG_CAN_TRANSLATE = 128
+
+    CM_EDITFLAG_CAN_EDIT_RICHLY = 0x100
+
+CM_EDITFLAG_NONE: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_NONE
+CM_EDITFLAG_CAN_UNDO: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_UNDO
+CM_EDITFLAG_CAN_REDO: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_REDO
+CM_EDITFLAG_CAN_CUT: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_CUT
+CM_EDITFLAG_CAN_COPY: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_COPY
+CM_EDITFLAG_CAN_PASTE: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_PASTE
+CM_EDITFLAG_CAN_DELETE: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_DELETE
+CM_EDITFLAG_CAN_SELECT_ALL: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_SELECT_ALL
+CM_EDITFLAG_CAN_TRANSLATE: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_TRANSLATE
+CM_EDITFLAG_CAN_EDIT_RICHLY: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_EDIT_RICHLY
+
