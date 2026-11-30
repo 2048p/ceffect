@@ -1396,3 +1396,276 @@ class cef_errorcode_t(enum.IntEnum):
     LINT.IfChange(HTTPENGINE_PROVIDER_IN_USE)
     """
 
+    ERR_PKCS12_IMPORT_BAD_PASSWORD = -701
+    """
+    PKCS #12 import failed due to incorrect password.
+    """
+
+    ERR_PKCS12_IMPORT_FAILED = -702
+    """
+    PKCS #12 import failed due to other error.
+    """
+
+    ERR_IMPORT_CA_CERT_NOT_CA = -703
+    """
+    CA import failed - not a CA cert.
+    """
+
+    ERR_IMPORT_CERT_ALREADY_EXISTS = -704
+    """
+    Import failed - certificate already exists in database.
+    Note it's a little weird this is an error but reimporting a PKCS12 is ok
+    (no-op).  That's how Mozilla does it, though.
+    """
+
+    ERR_IMPORT_CA_CERT_FAILED = -705
+    """
+    CA import failed due to some other error.
+    """
+
+    ERR_IMPORT_SERVER_CERT_FAILED = -706
+    """
+    Server certificate import failed due to some internal error.
+    """
+
+    ERR_PKCS12_IMPORT_INVALID_MAC = -707
+    """
+    PKCS #12 import failed due to invalid MAC.
+    """
+
+    ERR_PKCS12_IMPORT_INVALID_FILE = -708
+    """
+    PKCS #12 import failed due to invalid/corrupt file.
+    """
+
+    ERR_PKCS12_IMPORT_UNSUPPORTED = -709
+    """
+    PKCS #12 import failed due to unsupported features.
+    """
+
+    ERR_KEY_GENERATION_FAILED = -710
+    """
+    Key generation failed.
+    """
+
+    ERR_PRIVATE_KEY_EXPORT_FAILED = -712
+    """
+    Failure to export private key.
+    """
+
+    ERR_SELF_SIGNED_CERT_GENERATION_FAILED = -713
+    """
+    Self-signed certificate generation failed.
+    """
+
+    ERR_CERT_DATABASE_CHANGED = -714
+    """
+    The certificate database changed in some way.
+    """
+
+    ERR_CERT_VERIFIER_CHANGED = -716
+    """
+    The certificate verifier configuration changed in some way.
+    """
+
+    ERR_DNS_MALFORMED_RESPONSE = -800
+    """
+    DNS resolver received a malformed response.
+    """
+
+    ERR_DNS_SERVER_REQUIRES_TCP = -801
+    """
+    DNS server requires TCP
+    """
+
+    ERR_DNS_TIMED_OUT = -803
+    """
+    DNS transaction timed out.
+    """
+
+    ERR_DNS_CACHE_MISS = -804
+    """
+    The entry was not found in cache or other local sources, for lookups where
+    only local sources were queried.
+    TODO(ericorth): Consider renaming to DNS_LOCAL_MISS or something like that as
+    the cache is not necessarily queried either.
+    """
+
+    ERR_DNS_SEARCH_EMPTY = -805
+    """
+    Suffix search list rules prevent resolution of the given host name.
+    """
+
+    ERR_DNS_SORT_ERROR = -806
+    """
+    Failed to sort addresses according to RFC3484.
+    """
+
+    ERR_DNS_SECURE_RESOLVER_HOSTNAME_RESOLUTION_FAILED = -808
+    """
+    Failed to resolve the hostname of a DNS-over-HTTPS server.
+    """
+
+    ERR_DNS_NAME_HTTPS_ONLY = -809
+    """
+    DNS identified the request as disallowed for insecure connection (http/ws).
+    Error should be handled as if an HTTP redirect was received to redirect to
+    https or wss.
+    """
+
+    ERR_DNS_REQUEST_CANCELLED = -810
+    """
+    All DNS requests associated with this job have been cancelled.
+    """
+
+    ERR_DNS_NO_MATCHING_SUPPORTED_ALPN = -811
+    """
+    The hostname resolution of HTTPS record was expected to be resolved with
+    alpn values of supported protocols, but did not.
+    """
+
+    ERR_DNS_SECURE_PROBE_RECORD_INVALID = -814
+    """
+    When checking whether secure DNS can be used, the response returned for the
+    requested probe record either had no answer or was invalid.
+    """
+
+    ERR_DNS_CACHE_INVALIDATION_IN_PROGRESS = -815
+    """
+    Returned when DNS cache invalidation is in progress. This is a
+    transient error. Callers may want to retry later.
+    """
+
+    ERR_DNS_FORMAT_ERROR = -816
+    """
+    The DNS server responded with a format error response code.
+    """
+
+    ERR_DNS_SERVER_FAILURE = -817
+    """
+    The DNS server responded with a server failure response code.
+    """
+
+    ERR_DNS_NOT_IMPLEMENTED = -818
+    """
+    The DNS server responded that the query type is not implemented.
+    """
+
+    ERR_DNS_REFUSED = -819
+    """
+    The DNS server responded that the request was refused.
+    """
+
+    ERR_DNS_OTHER_FAILURE = -820
+    """
+    The DNS server responded with an rcode indicating that the request failed,
+    but the rcode is not one that we have a specific error code for. In other
+    words, the rcode was not one of the following:
+    - NOERR
+    - FORMERR
+    - SERVFAIL
+    - NXDOMAIN
+    - NOTIMP
+    - REFUSED
+    """
+
+    ERR_BLOB_INVALID_CONSTRUCTION_ARGUMENTS = -900
+    """
+    The construction arguments are invalid. This is considered a bad IPC.
+    """
+
+    ERR_BLOB_OUT_OF_MEMORY = -901
+    """
+    We don't have enough memory for the blob.
+    """
+
+    ERR_BLOB_FILE_WRITE_FAILED = -902
+    """
+    We couldn't create or write to a file. File system error, like a full disk.
+    """
+
+    ERR_BLOB_SOURCE_DIED_IN_TRANSIT = -903
+    """
+    The renderer was destroyed while data was in transit.
+    """
+
+    ERR_BLOB_DEREFERENCED_WHILE_BUILDING = -904
+    """
+    The renderer destructed the blob before it was done transferring, and there
+    were no outstanding references (no one is waiting to read) to keep the
+    blob alive.
+    """
+
+    ERR_BLOB_REFERENCED_BLOB_BROKEN = -905
+    """
+    A blob that we referenced during construction is broken, or a browser-side
+    builder tries to build a blob with a blob reference that isn't finished
+    constructing.
+    """
+
+    ERR_BLOB_REFERENCED_FILE_UNAVAILABLE = -906
+    """
+    A file that we referenced during construction is not accessible to the
+    renderer trying to create the blob.
+    """
+
+ERR_NONE: Final = cef_errorcode_t.ERR_NONE
+ERR_IO_PENDING: Final = cef_errorcode_t.ERR_IO_PENDING
+ERR_FAILED: Final = cef_errorcode_t.ERR_FAILED
+ERR_ABORTED: Final = cef_errorcode_t.ERR_ABORTED
+ERR_INVALID_ARGUMENT: Final = cef_errorcode_t.ERR_INVALID_ARGUMENT
+ERR_INVALID_HANDLE: Final = cef_errorcode_t.ERR_INVALID_HANDLE
+ERR_FILE_NOT_FOUND: Final = cef_errorcode_t.ERR_FILE_NOT_FOUND
+ERR_TIMED_OUT: Final = cef_errorcode_t.ERR_TIMED_OUT
+ERR_FILE_TOO_BIG: Final = cef_errorcode_t.ERR_FILE_TOO_BIG
+ERR_UNEXPECTED: Final = cef_errorcode_t.ERR_UNEXPECTED
+ERR_ACCESS_DENIED: Final = cef_errorcode_t.ERR_ACCESS_DENIED
+ERR_NOT_IMPLEMENTED: Final = cef_errorcode_t.ERR_NOT_IMPLEMENTED
+ERR_INSUFFICIENT_RESOURCES: Final = cef_errorcode_t.ERR_INSUFFICIENT_RESOURCES
+ERR_OUT_OF_MEMORY: Final = cef_errorcode_t.ERR_OUT_OF_MEMORY
+ERR_UPLOAD_FILE_CHANGED: Final = cef_errorcode_t.ERR_UPLOAD_FILE_CHANGED
+ERR_SOCKET_NOT_CONNECTED: Final = cef_errorcode_t.ERR_SOCKET_NOT_CONNECTED
+ERR_FILE_EXISTS: Final = cef_errorcode_t.ERR_FILE_EXISTS
+ERR_FILE_PATH_TOO_LONG: Final = cef_errorcode_t.ERR_FILE_PATH_TOO_LONG
+ERR_FILE_NO_SPACE: Final = cef_errorcode_t.ERR_FILE_NO_SPACE
+ERR_FILE_VIRUS_INFECTED: Final = cef_errorcode_t.ERR_FILE_VIRUS_INFECTED
+ERR_BLOCKED_BY_CLIENT: Final = cef_errorcode_t.ERR_BLOCKED_BY_CLIENT
+ERR_NETWORK_CHANGED: Final = cef_errorcode_t.ERR_NETWORK_CHANGED
+ERR_BLOCKED_BY_ADMINISTRATOR: Final = cef_errorcode_t.ERR_BLOCKED_BY_ADMINISTRATOR
+ERR_SOCKET_IS_CONNECTED: Final = cef_errorcode_t.ERR_SOCKET_IS_CONNECTED
+ERR_UPLOAD_STREAM_REWIND_NOT_SUPPORTED: Final = cef_errorcode_t.ERR_UPLOAD_STREAM_REWIND_NOT_SUPPORTED
+ERR_CONTEXT_SHUT_DOWN: Final = cef_errorcode_t.ERR_CONTEXT_SHUT_DOWN
+ERR_BLOCKED_BY_RESPONSE: Final = cef_errorcode_t.ERR_BLOCKED_BY_RESPONSE
+ERR_CLEARTEXT_NOT_PERMITTED: Final = cef_errorcode_t.ERR_CLEARTEXT_NOT_PERMITTED
+ERR_BLOCKED_BY_CSP: Final = cef_errorcode_t.ERR_BLOCKED_BY_CSP
+ERR_BLOCKED_BY_ORB: Final = cef_errorcode_t.ERR_BLOCKED_BY_ORB
+ERR_NETWORK_ACCESS_REVOKED: Final = cef_errorcode_t.ERR_NETWORK_ACCESS_REVOKED
+ERR_BLOCKED_BY_FINGERPRINTING_PROTECTION: Final = cef_errorcode_t.ERR_BLOCKED_BY_FINGERPRINTING_PROTECTION
+ERR_BLOCKED_IN_INCOGNITO_BY_ADMINISTRATOR: Final = cef_errorcode_t.ERR_BLOCKED_IN_INCOGNITO_BY_ADMINISTRATOR
+ERR_LOCAL_NETWORK_PERMISSION_MISSING: Final = cef_errorcode_t.ERR_LOCAL_NETWORK_PERMISSION_MISSING
+ERR_STRICT_ECH_REQUIRED: Final = cef_errorcode_t.ERR_STRICT_ECH_REQUIRED
+ERR_CONNECTION_CLOSED: Final = cef_errorcode_t.ERR_CONNECTION_CLOSED
+ERR_CONNECTION_RESET: Final = cef_errorcode_t.ERR_CONNECTION_RESET
+ERR_CONNECTION_REFUSED: Final = cef_errorcode_t.ERR_CONNECTION_REFUSED
+ERR_CONNECTION_ABORTED: Final = cef_errorcode_t.ERR_CONNECTION_ABORTED
+ERR_CONNECTION_FAILED: Final = cef_errorcode_t.ERR_CONNECTION_FAILED
+ERR_NAME_NOT_RESOLVED: Final = cef_errorcode_t.ERR_NAME_NOT_RESOLVED
+ERR_INTERNET_DISCONNECTED: Final = cef_errorcode_t.ERR_INTERNET_DISCONNECTED
+ERR_SSL_PROTOCOL_ERROR: Final = cef_errorcode_t.ERR_SSL_PROTOCOL_ERROR
+ERR_ADDRESS_INVALID: Final = cef_errorcode_t.ERR_ADDRESS_INVALID
+ERR_ADDRESS_UNREACHABLE: Final = cef_errorcode_t.ERR_ADDRESS_UNREACHABLE
+ERR_SSL_CLIENT_AUTH_CERT_NEEDED: Final = cef_errorcode_t.ERR_SSL_CLIENT_AUTH_CERT_NEEDED
+ERR_TUNNEL_CONNECTION_FAILED: Final = cef_errorcode_t.ERR_TUNNEL_CONNECTION_FAILED
+ERR_SSL_VERSION_OR_CIPHER_MISMATCH: Final = cef_errorcode_t.ERR_SSL_VERSION_OR_CIPHER_MISMATCH
+ERR_SSL_RENEGOTIATION_REQUESTED: Final = cef_errorcode_t.ERR_SSL_RENEGOTIATION_REQUESTED
+ERR_PROXY_AUTH_UNSUPPORTED: Final = cef_errorcode_t.ERR_PROXY_AUTH_UNSUPPORTED
+ERR_BAD_SSL_CLIENT_AUTH_CERT: Final = cef_errorcode_t.ERR_BAD_SSL_CLIENT_AUTH_CERT
+ERR_CONNECTION_TIMED_OUT: Final = cef_errorcode_t.ERR_CONNECTION_TIMED_OUT
+ERR_HOST_RESOLVER_QUEUE_TOO_LARGE: Final = cef_errorcode_t.ERR_HOST_RESOLVER_QUEUE_TOO_LARGE
+ERR_SOCKS_CONNECTION_FAILED: Final = cef_errorcode_t.ERR_SOCKS_CONNECTION_FAILED
+ERR_SOCKS_CONNECTION_HOST_UNREACHABLE: Final = cef_errorcode_t.ERR_SOCKS_CONNECTION_HOST_UNREACHABLE
+ERR_ALPN_NEGOTIATION_FAILED: Final = cef_errorcode_t.ERR_ALPN_NEGOTIATION_FAILED
+ERR_SSL_NO_RENEGOTIATION: Final = cef_errorcode_t.ERR_SSL_NO_RENEGOTIATION
+ERR_WINSOCK_UNEXPECTED_WRITTEN_BYTES: Final = cef_errorcode_t.ERR_WINSOCK_UNEXPECTED_WRITTEN_BYTES
+ERR_SSL_DECOMPRESSION_FAILURE_ALERT: Final = cef_errorcode_t.ERR_SSL_DECOMPRESSION_FAILURE_ALERT
+ERR_SSL_BAD_RECORD_MAC_ALERT: Final = cef_errorcode_t.ERR_SSL_BAD_RECORD_MAC_ALERT
