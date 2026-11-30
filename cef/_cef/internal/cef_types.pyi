@@ -3433,3 +3433,301 @@ class cef_download_interrupt_reason_t(enum.IntEnum):
     Internal use only:  resume pending downloads if possible.
     """
 
+CEF_DOWNLOAD_INTERRUPT_REASON_NONE: Final = cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NONE
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED: Final = cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_ACCESS_DENIED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_ACCESS_DENIED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_NO_SPACE: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_NO_SPACE
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_NAME_TOO_LONG: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_NAME_TOO_LONG
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TOO_LARGE: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TOO_LARGE
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_VIRUS_INFECTED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_VIRUS_INFECTED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TRANSIENT_ERROR: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TRANSIENT_ERROR
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_BLOCKED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_BLOCKED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_SECURITY_CHECK_FAILED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_SECURITY_CHECK_FAILED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TOO_SHORT: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TOO_SHORT
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_HASH_MISMATCH: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_HASH_MISMATCH
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_SAME_AS_SOURCE: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_SAME_AS_SOURCE
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_FAILED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_FAILED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_TIMEOUT: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_TIMEOUT
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_DISCONNECTED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_DISCONNECTED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_SERVER_DOWN: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_SERVER_DOWN
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_INVALID_REQUEST: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_INVALID_REQUEST
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_FAILED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_FAILED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_NO_RANGE: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_NO_RANGE
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_BAD_CONTENT: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_BAD_CONTENT
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_UNAUTHORIZED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_UNAUTHORIZED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CERT_PROBLEM: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CERT_PROBLEM
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_FORBIDDEN: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_FORBIDDEN
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_UNREACHABLE: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_UNREACHABLE
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CONTENT_LENGTH_MISMATCH: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CONTENT_LENGTH_MISMATCH
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CROSS_ORIGIN_REDIRECT: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CROSS_ORIGIN_REDIRECT
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_CRASH: Final = cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_CRASH
+
+class cef_pdf_print_margin_type_t(enum.IntEnum):
+    """
+    Margin type for PDF printing.
+    """
+
+    PDF_PRINT_MARGIN_DEFAULT = 0
+    """
+    Default margins of 1cm (~0.4 inches).
+    """
+
+    PDF_PRINT_MARGIN_NONE = 1
+    """
+    No margins.
+    """
+
+    PDF_PRINT_MARGIN_CUSTOM = 2
+    """
+    Custom margins using the |margin_*| values from cef_pdf_print_settings_t.
+    """
+
+PDF_PRINT_MARGIN_DEFAULT: Final = cef_pdf_print_margin_type_t.PDF_PRINT_MARGIN_DEFAULT
+PDF_PRINT_MARGIN_NONE: Final = cef_pdf_print_margin_type_t.PDF_PRINT_MARGIN_NONE
+PDF_PRINT_MARGIN_CUSTOM: Final = cef_pdf_print_margin_type_t.PDF_PRINT_MARGIN_CUSTOM
+
+class cef_paint_element_type_t(enum.IntEnum):
+    """
+    Paint element types.
+    """
+
+    PET_VIEW = 0
+
+    PET_POPUP = 1
+
+PET_VIEW: Final = cef_paint_element_type_t.PET_VIEW
+PET_POPUP: Final = cef_paint_element_type_t.PET_POPUP
+
+class cef_mouse_button_type_t(enum.IntEnum):
+    """
+    Mouse button types.
+    """
+
+    MBT_LEFT = 0
+
+    MBT_MIDDLE = 1
+
+    MBT_RIGHT = 2
+
+MBT_LEFT: Final = cef_mouse_button_type_t.MBT_LEFT
+MBT_MIDDLE: Final = cef_mouse_button_type_t.MBT_MIDDLE
+MBT_RIGHT: Final = cef_mouse_button_type_t.MBT_RIGHT
+
+class cef_key_event_type_t(enum.IntEnum):
+    """
+    Key event types.
+    """
+
+    KEYEVENT_RAWKEYDOWN = 0
+    """
+    Notification that a key transitioned from "up" to "down".
+    """
+
+    KEYEVENT_KEYDOWN = 1
+    """
+    Notification that a key was pressed. This does not necessarily correspond
+    to a character depending on the key and language. Use KEYEVENT_CHAR for
+    character input.
+    """
+
+    KEYEVENT_KEYUP = 2
+    """
+    Notification that a key was released.
+    """
+
+    KEYEVENT_CHAR = 3
+    """
+    Notification that a character was typed. Use this for text input. Key
+    down events may generate 0, 1, or more than one character event depending
+    on the key, locale, and operating system.
+    """
+
+KEYEVENT_RAWKEYDOWN: Final = cef_key_event_type_t.KEYEVENT_RAWKEYDOWN
+KEYEVENT_KEYDOWN: Final = cef_key_event_type_t.KEYEVENT_KEYDOWN
+KEYEVENT_KEYUP: Final = cef_key_event_type_t.KEYEVENT_KEYUP
+KEYEVENT_CHAR: Final = cef_key_event_type_t.KEYEVENT_CHAR
+
+class cef_event_flags_t(enum.IntFlag):
+    """
+    Supported event bit flags.
+    """
+
+    EVENTFLAG_NONE = 0
+
+    EVENTFLAG_CAPS_LOCK_ON = 1
+
+    EVENTFLAG_SHIFT_DOWN = 2
+
+    EVENTFLAG_CONTROL_DOWN = 4
+
+    EVENTFLAG_ALT_DOWN = 8
+
+    EVENTFLAG_LEFT_MOUSE_BUTTON = 16
+
+    EVENTFLAG_MIDDLE_MOUSE_BUTTON = 32
+
+    EVENTFLAG_RIGHT_MOUSE_BUTTON = 64
+
+    EVENTFLAG_COMMAND_DOWN = 128
+    """
+    Mac OS-X command key.
+    """
+
+    EVENTFLAG_NUM_LOCK_ON = 0x100
+
+    EVENTFLAG_IS_KEY_PAD = 0x200
+
+    EVENTFLAG_IS_LEFT = 0x400
+
+    EVENTFLAG_IS_RIGHT = 0x800
+
+    EVENTFLAG_ALTGR_DOWN = 0x1000
+
+    EVENTFLAG_IS_REPEAT = 0x2000
+
+    EVENTFLAG_PRECISION_SCROLLING_DELTA = 0x4000
+
+    EVENTFLAG_SCROLL_BY_PAGE = 0x8000
+
+EVENTFLAG_NONE: Final = cef_event_flags_t.EVENTFLAG_NONE
+EVENTFLAG_CAPS_LOCK_ON: Final = cef_event_flags_t.EVENTFLAG_CAPS_LOCK_ON
+EVENTFLAG_SHIFT_DOWN: Final = cef_event_flags_t.EVENTFLAG_SHIFT_DOWN
+EVENTFLAG_CONTROL_DOWN: Final = cef_event_flags_t.EVENTFLAG_CONTROL_DOWN
+EVENTFLAG_ALT_DOWN: Final = cef_event_flags_t.EVENTFLAG_ALT_DOWN
+EVENTFLAG_LEFT_MOUSE_BUTTON: Final = cef_event_flags_t.EVENTFLAG_LEFT_MOUSE_BUTTON
+EVENTFLAG_MIDDLE_MOUSE_BUTTON: Final = cef_event_flags_t.EVENTFLAG_MIDDLE_MOUSE_BUTTON
+EVENTFLAG_RIGHT_MOUSE_BUTTON: Final = cef_event_flags_t.EVENTFLAG_RIGHT_MOUSE_BUTTON
+EVENTFLAG_COMMAND_DOWN: Final = cef_event_flags_t.EVENTFLAG_COMMAND_DOWN
+EVENTFLAG_NUM_LOCK_ON: Final = cef_event_flags_t.EVENTFLAG_NUM_LOCK_ON
+EVENTFLAG_IS_KEY_PAD: Final = cef_event_flags_t.EVENTFLAG_IS_KEY_PAD
+EVENTFLAG_IS_LEFT: Final = cef_event_flags_t.EVENTFLAG_IS_LEFT
+EVENTFLAG_IS_RIGHT: Final = cef_event_flags_t.EVENTFLAG_IS_RIGHT
+EVENTFLAG_ALTGR_DOWN: Final = cef_event_flags_t.EVENTFLAG_ALTGR_DOWN
+EVENTFLAG_IS_REPEAT: Final = cef_event_flags_t.EVENTFLAG_IS_REPEAT
+EVENTFLAG_PRECISION_SCROLLING_DELTA: Final = cef_event_flags_t.EVENTFLAG_PRECISION_SCROLLING_DELTA
+EVENTFLAG_SCROLL_BY_PAGE: Final = cef_event_flags_t.EVENTFLAG_SCROLL_BY_PAGE
+
+class cef_drag_operations_mask_t(enum.IntFlag):
+    """
+    "Verb" of a drag-and-drop operation as negotiated between the source and
+    destination. These constants match their equivalents in WebCore's
+    DragActions.h and should not be renumbered.
+    """
+
+    DRAG_OPERATION_NONE = 0
+
+    DRAG_OPERATION_COPY = 1
+
+    DRAG_OPERATION_LINK = 2
+
+    DRAG_OPERATION_GENERIC = 4
+
+    DRAG_OPERATION_PRIVATE = 8
+
+    DRAG_OPERATION_MOVE = 16
+
+    DRAG_OPERATION_DELETE = 32
+
+    DRAG_OPERATION_EVERY = 0xFFFFFFFF
+
+DRAG_OPERATION_NONE: Final = cef_drag_operations_mask_t.DRAG_OPERATION_NONE
+DRAG_OPERATION_COPY: Final = cef_drag_operations_mask_t.DRAG_OPERATION_COPY
+DRAG_OPERATION_LINK: Final = cef_drag_operations_mask_t.DRAG_OPERATION_LINK
+DRAG_OPERATION_GENERIC: Final = cef_drag_operations_mask_t.DRAG_OPERATION_GENERIC
+DRAG_OPERATION_PRIVATE: Final = cef_drag_operations_mask_t.DRAG_OPERATION_PRIVATE
+DRAG_OPERATION_MOVE: Final = cef_drag_operations_mask_t.DRAG_OPERATION_MOVE
+DRAG_OPERATION_DELETE: Final = cef_drag_operations_mask_t.DRAG_OPERATION_DELETE
+DRAG_OPERATION_EVERY: Final = cef_drag_operations_mask_t.DRAG_OPERATION_EVERY
+
+class cef_menu_id_t(enum.IntEnum):
+    """
+    Supported menu IDs. Non-English translations can be provided for the
+    IDS_MENU_* strings in CefResourceBundleHandler::GetLocalizedString().
+    """
+
+    MENU_ID_BACK = 100
+    """
+    Navigation.
+    """
+
+    MENU_ID_FORWARD = 101
+
+    MENU_ID_RELOAD = 102
+
+    MENU_ID_RELOAD_NOCACHE = 103
+
+    MENU_ID_STOPLOAD = 104
+
+    MENU_ID_UNDO = 110
+    """
+    Editing.
+    """
+
+    MENU_ID_REDO = 111
+
+    MENU_ID_CUT = 112
+
+    MENU_ID_COPY = 113
+
+    MENU_ID_PASTE = 114
+
+    MENU_ID_PASTE_MATCH_STYLE = 115
+
+    MENU_ID_DELETE = 116
+
