@@ -4611,3 +4611,302 @@ class CefSettings:
     implemented to provide parent window information for the new popup.
     """
 
+class CefBrowserSettings:
+    """
+    Browser initialization settings. Specify NULL or 0 to get the recommended
+    default values. The consequences of using custom values may not be well
+    tested. Many of these and other settings can also configured using command-
+    line switches.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    windowless_frame_rate: int
+    """
+    The maximum rate in frames per second (fps) that CefRenderHandler::OnPaint
+    will be called for a windowless browser. The actual fps may be lower if
+    the browser cannot generate frames at the requested rate. The minimum
+    value is 1 and the default value is 30. This value can also be changed
+    dynamically via CefBrowserHost::SetWindowlessFrameRate.
+    """
+
+    standard_font_family: str
+    """
+    Font settings.
+    """
+
+    fixed_font_family: str
+    """
+    Font settings.
+    """
+
+    serif_font_family: str
+    """
+    Font settings.
+    """
+
+    sans_serif_font_family: str
+    """
+    Font settings.
+    """
+
+    cursive_font_family: str
+    """
+    Font settings.
+    """
+
+    fantasy_font_family: str
+    """
+    Font settings.
+    """
+
+    default_font_size: int
+    """
+    Font settings.
+    """
+
+    default_fixed_font_size: int
+    """
+    Font settings.
+    """
+
+    minimum_font_size: int
+    """
+    Font settings.
+    """
+
+    minimum_logical_font_size: int
+    """
+    Font settings.
+    """
+
+    default_encoding: str
+    """
+    Default encoding for Web content. If empty "ISO-8859-1" will be used. Also
+    configurable using the "default-encoding" command-line switch.
+    """
+
+    remote_fonts: cef_state_t
+    """
+    Controls the loading of fonts from remote sources. Also configurable using
+    the "disable-remote-fonts" command-line switch.
+    """
+
+    javascript: cef_state_t
+    """
+    Controls whether JavaScript can be executed. Also configurable using the
+    "disable-javascript" command-line switch.
+    """
+
+    javascript_close_windows: cef_state_t
+    """
+    Controls whether JavaScript can be used to close windows that were not
+    opened via JavaScript. JavaScript can still be used to close windows that
+    were opened via JavaScript or that have no back/forward history. Also
+    configurable using the "disable-javascript-close-windows" command-line
+    switch.
+    """
+
+    javascript_access_clipboard: cef_state_t
+    """
+    Controls whether JavaScript can access the clipboard. Also configurable
+    using the "disable-javascript-access-clipboard" command-line switch.
+    """
+
+    javascript_dom_paste: cef_state_t
+    """
+    Controls whether DOM pasting is supported in the editor via
+    execCommand("paste"). The |javascript_access_clipboard| setting must also
+    be enabled. Also configurable using the "disable-javascript-dom-paste"
+    command-line switch.
+    """
+
+    image_loading: cef_state_t
+    """
+    Controls whether image URLs will be loaded from the network. A cached
+    image will still be rendered if requested. Also configurable using the
+    "disable-image-loading" command-line switch.
+    """
+
+    image_shrink_standalone_to_fit: cef_state_t
+    """
+    Controls whether standalone images will be shrunk to fit the page. Also
+    configurable using the "image-shrink-standalone-to-fit" command-line
+    switch.
+    """
+
+    text_area_resize: cef_state_t
+    """
+    Controls whether text areas can be resized. Also configurable using the
+    "disable-text-area-resize" command-line switch.
+    """
+
+    tab_to_links: cef_state_t
+    """
+    Controls whether the tab key can advance focus to links. Also configurable
+    using the "disable-tab-to-links" command-line switch.
+    """
+
+    local_storage: cef_state_t
+    """
+    Controls whether local storage can be used. Also configurable using the
+    "disable-local-storage" command-line switch.
+    """
+
+    databases_deprecated: cef_state_t
+    """
+    Controls whether databases can be used. Also configurable using the
+    "disable-databases" command-line switch.
+    """
+
+    webgl: cef_state_t
+    """
+    Controls whether WebGL can be used. Note that WebGL requires hardware
+    support and may not work on all systems even when enabled. Also
+    configurable using the "disable-webgl" command-line switch.
+    """
+
+    background_color: int
+    """
+    Background color used for the browser before a document is loaded and when
+    no document color is specified. The alpha component must be either fully
+    opaque (0xFF) or fully transparent (0x00). If the alpha component is fully
+    opaque then the RGB components will be used as the background color. If
+    the alpha component is fully transparent for a windowed browser then the
+    CefSettings.background_color value will be used. If the alpha component is
+    fully transparent for a windowless (off-screen) browser then transparent
+    painting will be enabled.
+    """
+
+    chrome_status_bubble: cef_state_t
+    """
+    Controls whether the Chrome status bubble will be used. Only supported
+    with Chrome style. For details about the status bubble see
+    https://www.chromium.org/user-experience/status-bubble/
+    """
+
+    chrome_zoom_bubble: cef_state_t
+    """
+    Controls whether the Chrome zoom bubble will be shown when zooming. Only
+    supported with Chrome style.
+    """
+
+    ax_viewport_collapse: cef_state_t
+    """
+    Controls whether CDP accessibility tree serialization collapses off-screen
+    nodes. When enabled, off-screen landmarks and headings are serialized as
+    summaries (role + name only) and other off-screen nodes are pruned.
+    This reduces snapshot size for AI agents using Playwright ariaSnapshot().
+    WARNING: This collapses the CDP accessibility tree and disables CDP
+    dynamic tree updates (nodesUpdated events). The DevTools Accessibility
+    panel will show an incomplete tree. Platform screen readers (NVDA, JAWS,
+    VoiceOver) are unaffected - they use a separate code path.
+    Can also be configured at runtime using
+    CefBrowserHost::SetAxViewportCollapse.
+    """
+
+class CefCookie:
+    """
+    Cookie information.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    name: str
+    """
+    The cookie name.
+    """
+
+    value: str
+    """
+    The cookie value.
+    """
+
+    domain: str
+    """
+    If |domain| is empty a host cookie will be created instead of a domain
+    cookie. Domain cookies are stored with a leading "." and are visible to
+    sub-domains whereas host cookies are not.
+    """
+
+    path: str
+    """
+    If |path| is non-empty only URLs at or below the path will get the cookie
+    value.
+    """
+
+    secure: int
+    """
+    If |secure| is true the cookie will only be sent for HTTPS requests.
+    """
+
+    httponly: int
+    """
+    If |httponly| is true the cookie will only be sent for HTTP requests.
+    """
+
+    creation: CefBaseTime
+    """
+    The cookie creation date. This is automatically populated by the system on
+    cookie creation.
+    """
+
+    last_access: CefBaseTime
+    """
+    The cookie last access date. This is automatically populated by the system
+    on access.
+    """
+
+    has_expires: int
+    """
+    The cookie expiration date is only valid if |has_expires| is true.
+    """
+
+    expires: CefBaseTime
+    """
+    The cookie expiration date is only valid if |has_expires| is true.
+    """
+
+    same_site: cef_cookie_same_site_t
+    """
+    Same site.
+    """
+
+    priority: cef_cookie_priority_t
+    """
+    Priority.
+    """
+
+class CefPdfPrintSettings:
+    """
+    Structure representing PDF print settings. These values match the parameters
+    supported by the DevTools Page.printToPDF function. See
+    https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-printToPDF
+    """
+
+    def __init__(self, /) -> None: ...
+
+    landscape: int
+    """
+    Set to true (1) for landscape mode or false (0) for portrait mode.
+    """
+
+    print_background: int
+    """
+    Set to true (1) to print background graphics.
+    """
+
+    scale: float
+    """
+    The percentage to scale the PDF by before printing (e.g. .5 is 50%).
+    If this value is less than or equal to zero the default value of 1.0
+    will be used.
+    """
+
+    paper_width: float
+    """
+    Output paper size in inches. If either of these values is less than or
+    equal to zero then the default paper size (letter, 8.5 x 11 inches) will
+    be used.
+    """
+
