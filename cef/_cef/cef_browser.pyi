@@ -437,3 +437,297 @@ class CefBrowserHost:
         Must be called on the browser process UI thread.
         """
 
+    def SendDevToolsMessage(self, message: Buffer, message_size: int, /) -> bool:
+        """
+        Send a method call message over the DevTools protocol. |message| must be a
+        UTF8-encoded JSON dictionary that contains "id" (int), "method" (string)
+        and "params" (dictionary, optional) values. See the DevTools protocol
+        documentation at https://chromedevtools.github.io/devtools-protocol/ for
+        details of supported methods and the expected "params" dictionary
+        contents. |message| will be copied if necessary. This method will return
+        true if called on the UI thread and the message was successfully submitted
+        for validation, otherwise false. Validation will be applied asynchronously
+        and any messages that fail due to formatting errors or missing parameters
+        may be discarded without notification. Prefer ExecuteDevToolsMethod if a
+        more structured approach to message formatting is desired.
+
+        Every valid method call will result in an asynchronous method result or
+        error message that references the sent message "id". Event messages are
+        received while notifications are enabled (for example, between method
+        calls for "Page.enable" and "Page.disable"). All received messages will be
+        delivered to the observer(s) registered with AddDevToolsMessageObserver.
+        See CefDevToolsMessageObserver::OnDevToolsMessage documentation for
+        details of received message contents.
+
+        Usage of the SendDevToolsMessage, ExecuteDevToolsMethod and
+        AddDevToolsMessageObserver methods does not require an active DevTools
+        front-end or remote-debugging session. Other active DevTools sessions will
+        continue to function independently. However, any modification of global
+        browser state by one session may not be reflected in the UI of other
+        sessions.
+
+        Communication with the DevTools front-end (when displayed) can be logged
+        for development purposes by passing the
+        `--devtools-protocol-log-file=<path>` command-line flag.
+        """
+
+    def ExecuteDevToolsMethod(self, message_id: int, method: str, params: CefDictionaryValue | None, /) -> int:
+        """
+        Execute a method call over the DevTools protocol. This is a more
+        structured version of SendDevToolsMessage. |message_id| is an incremental
+        number that uniquely identifies the message (pass 0 to have the next
+        number assigned automatically based on previous values). |method| is the
+        method name. |params| are the method parameters, which may be empty. See
+        the DevTools protocol documentation (linked above) for details of
+        supported methods and the expected |params| dictionary contents. This
+        method will return the assigned message ID if called on the UI thread and
+        the message was successfully submitted for validation, otherwise 0. See
+        the SendDevToolsMessage documentation for additional usage information.
+        """
+
+    def AddDevToolsMessageObserver(self, observer: CefDevToolsMessageObserver | None, /) -> CefRegistration | None:
+        """
+        Add an observer for DevTools protocol messages (method results and
+        events). The observer will remain registered until the returned
+        Registration object is destroyed. See the SendDevToolsMessage
+        documentation for additional usage information.
+        """
+
+    def ReplaceMisspelling(self, word: str, /) -> None:
+        """
+        If a misspelled word is currently selected in an editable node calling
+        this method will replace it with the specified |word|.
+        """
+
+    def AddWordToDictionary(self, word: str, /) -> None:
+        """
+        Add the specified |word| to the spelling dictionary.
+        """
+
+    def IsWindowRenderingDisabled(self, /) -> bool:
+        """
+        Returns true if window rendering is disabled.
+        """
+
+    def WasResized(self, /) -> None:
+        """
+        Notify the browser that the widget has been resized. The browser will
+        first call CefRenderHandler::GetViewRect to get the new size and then call
+        CefRenderHandler::OnPaint asynchronously with the updated regions. This
+        method is only used when window rendering is disabled.
+        """
+
+    def WasHidden(self, hidden: bool, /) -> None:
+        """
+        Notify the browser that it has been hidden or shown. Layouting and
+        CefRenderHandler::OnPaint notification will stop when the browser is
+        hidden. This method is only used when window rendering is disabled.
+        """
+
+    def NotifyScreenInfoChanged(self, /) -> None:
+        """
+        Notify the browser that screen information has changed. Updated
+        information will be sent to the renderer process to configure screen size
+        and position values used by CSS and JavaScript (window.deviceScaleFactor,
+        window.screenX/Y, window.outerWidth/Height, etc.). For background see
+        https://chromiumembedded.github.io/cef/general_usage#coordinate-systems
+
+        This method is used with (a) windowless rendering and (b) windowed
+        rendering with external (client-provided) root window.
+
+        With windowless rendering the browser will call
+        CefRenderHandler::GetScreenInfo, CefRenderHandler::GetRootScreenRect and
+        CefRenderHandler::GetViewRect. This simulates moving or resizing the root
+        window in the current display, moving the root window from one display to
+        another, or changing the properties of the current display.
+
+        With windowed rendering the browser will call
+        CefDisplayHandler::GetRootWindowScreenRect and use the associated
+        display properties.
+        """
+
+    def Invalidate(self, type: cef_paint_element_type_t, /) -> None:
+        """
+        Invalidate the view. The browser will call CefRenderHandler::OnPaint
+        asynchronously. This method is only used when window rendering is
+        disabled.
+        """
+
+    def SendExternalBeginFrame(self, /) -> None:
+        """
+        Issue a BeginFrame request to Chromium.  Only valid when
+        CefWindowInfo::external_begin_frame_enabled is set to true.
+        """
+
+    def SendKeyEvent(self, event: CefKeyEvent, /) -> None:
+        """
+        Send a key event to the browser.
+        """
+
+    def SendMouseClickEvent(
+        self, event: CefMouseEvent, type: cef_mouse_button_type_t, mouseUp: bool, clickCount: int, /
+    ) -> None:
+        """
+        Send a mouse click event to the browser. The |x| and |y| coordinates are
+        relative to the upper-left corner of the view.
+        """
+
+    def SendMouseMoveEvent(self, event: CefMouseEvent, mouseLeave: bool, /) -> None:
+        """
+        Send a mouse move event to the browser. The |x| and |y| coordinates are
+        relative to the upper-left corner of the view.
+        """
+
+    def SendMouseWheelEvent(self, event: CefMouseEvent, deltaX: int, deltaY: int, /) -> None:
+        """
+        Send a mouse wheel event to the browser. The |x| and |y| coordinates are
+        relative to the upper-left corner of the view. The |deltaX| and |deltaY|
+        values represent the movement delta in the X and Y directions
+        respectively. In order to scroll inside select popups with window
+        rendering disabled CefRenderHandler::GetScreenPoint should be implemented
+        properly.
+        """
+
+    def SendCaptureLostEvent(self, /) -> None:
+        """
+        Send a capture lost event to the browser.
+        """
+
+    def NotifyMoveOrResizeStarted(self, /) -> None:
+        """
+        Notify the browser that the window hosting it is about to be moved or
+        resized. This method is only used on Windows and Linux.
+        """
+
+    def GetWindowlessFrameRate(self, /) -> int:
+        """
+        Returns the maximum rate in frames per second (fps) that
+        CefRenderHandler::OnPaint will be called for a windowless browser. The
+        actual fps may be lower if the browser cannot generate frames at the
+        requested rate. The minimum value is 1 and the default value is 30. This
+        method can only be called on the UI thread.
+        """
+
+    def SetWindowlessFrameRate(self, frame_rate: int, /) -> None:
+        """
+        Set the maximum rate in frames per second (fps) that CefRenderHandler::
+        OnPaint will be called for a windowless browser. The actual fps may be
+        lower if the browser cannot generate frames at the requested rate. The
+        minimum value is 1 and the default value is 30. Can also be set at browser
+        creation via CefBrowserSettings.windowless_frame_rate.
+        """
+
+    def ImeFinishComposingText(self, keep_selection: bool, /) -> None:
+        """
+        Completes the existing composition by applying the current composition
+        node contents. If |keep_selection| is false the current selection, if any,
+        will be discarded. See comments on ImeSetComposition for usage. This
+        method is only used when window rendering is disabled.
+        """
+
+    def ImeCancelComposition(self, /) -> None:
+        """
+        Cancels the existing composition and discards the composition node
+        contents without applying them. See comments on ImeSetComposition for
+        usage.
+        This method is only used when window rendering is disabled.
+        """
+
+    def DragTargetDragEnter(
+        self, drag_data: CefDragData, event: CefMouseEvent, allowed_ops: cef_drag_operations_mask_t, /
+    ) -> None:
+        """
+        Call this method when the user drags the mouse into the web view (before
+        calling DragTargetDragOver/DragTargetLeave/DragTargetDrop).
+        |drag_data| should not contain file contents as this type of data is not
+        allowed to be dragged into the web view. File contents can be removed
+        using CefDragData::ResetFileContents (for example, if |drag_data| comes
+        from CefRenderHandler::StartDragging). This method is only used when
+        window rendering is disabled.
+        """
+
+    def DragTargetDragOver(self, event: CefMouseEvent, allowed_ops: cef_drag_operations_mask_t, /) -> None:
+        """
+        Call this method each time the mouse is moved across the web view during
+        a drag operation (after calling DragTargetDragEnter and before calling
+        DragTargetDragLeave/DragTargetDrop).
+        This method is only used when window rendering is disabled.
+        """
+
+    def DragTargetDragLeave(self, /) -> None:
+        """
+        Call this method when the user drags the mouse out of the web view (after
+        calling DragTargetDragEnter).
+        This method is only used when window rendering is disabled.
+        """
+
+    def DragTargetDrop(self, event: CefMouseEvent, /) -> None:
+        """
+        Call this method when the user completes the drag operation by dropping
+        the object onto the web view (after calling DragTargetDragEnter).
+        The object being dropped is |drag_data|, given as an argument to
+        the previous DragTargetDragEnter call.
+        This method is only used when window rendering is disabled.
+        """
+
+    def DragSourceEndedAt(self, x: int, y: int, op: cef_drag_operations_mask_t, /) -> None:
+        """
+        Call this method when the drag operation started by a
+        CefRenderHandler::StartDragging call has ended either in a drop or
+        by being cancelled. |x| and |y| are mouse coordinates relative to the
+        upper-left corner of the view. If the web view is both the drag source
+        and the drag target then all DragTarget* methods should be called before
+        DragSource* mthods.
+        This method is only used when window rendering is disabled.
+        """
+
+    def DragSourceSystemDragEnded(self, /) -> None:
+        """
+        Call this method when the drag operation started by a
+        CefRenderHandler::StartDragging call has completed. This method may be
+        called immediately without first calling DragSourceEndedAt to cancel a
+        drag operation. If the web view is both the drag source and the drag
+        target then all DragTarget* methods should be called before DragSource*
+        mthods.
+        This method is only used when window rendering is disabled.
+        """
+
+    def SetAccessibilityState(self, accessibility_state: cef_state_t, /) -> None:
+        """
+        Set accessibility state for all frames. |accessibility_state| may be
+        default, enabled or disabled. If |accessibility_state| is STATE_DEFAULT
+        then accessibility will be disabled by default and the state may be
+        further controlled with the "force-renderer-accessibility" and
+        "disable-renderer-accessibility" command-line switches. If
+        |accessibility_state| is STATE_ENABLED then accessibility will be enabled.
+        If |accessibility_state| is STATE_DISABLED then accessibility will be
+        completely disabled.
+
+        For windowed browsers accessibility will be enabled in Complete mode
+        (which corresponds to kAccessibilityModeComplete in Chromium). In this
+        mode all platform accessibility objects will be created and managed by
+        Chromium's internal implementation. The client needs only to detect the
+        screen reader and call this method appropriately. For example, on macOS
+        the client can handle the @"AXEnhancedUserInterface" accessibility
+        attribute to detect VoiceOver state changes and on Windows the client can
+        handle WM_GETOBJECT with OBJID_CLIENT to detect accessibility readers.
+
+        For windowless browsers accessibility will be enabled in TreeOnly mode
+        (which corresponds to kAccessibilityModeWebContentsOnly in Chromium). In
+        this mode renderer accessibility is enabled, the full tree is computed,
+        and events are passed to CefAccessibiltyHandler, but platform
+        accessibility objects are not created. The client may implement platform
+        accessibility objects using CefAccessibiltyHandler callbacks if desired.
+        """
+
+    def SetAudioMuted(self, mute: bool, /) -> None:
+        """
+        Set whether the browser's audio is muted.
+        """
+
+    def IsAudioMuted(self, /) -> bool:
+        """
+        Returns true if the browser's audio is muted.  This method can only be
+        called on the UI thread.
+        """
+
