@@ -1959,3 +1959,298 @@ class cef_transition_type_t(enum.IntFlag):
     TT_KEYWORD for more details. Chrome style only.
     """
 
+    TT_NUM_VALUES = 11
+
+    TT_SOURCE_MASK = 255
+    """
+    General mask defining the bits used for the source values.
+    """
+
+    TT_BLOCKED_FLAG = 0x800000
+    """
+    Attempted to visit a URL but was blocked.
+    """
+
+    TT_FORWARD_BACK_FLAG = 0x1000000
+    """
+    Used the Forward or Back function to navigate among browsing history.
+    Will be ORed to the transition type for the original load.
+    """
+
+    TT_DIRECT_LOAD_FLAG = 0x2000000
+    """
+    Loaded a URL directly via CreateBrowser, LoadURL or LoadRequest.
+    """
+
+    TT_HOME_PAGE_FLAG = 0x4000000
+    """
+    User is navigating to the home page. Chrome style only.
+    """
+
+    TT_FROM_API_FLAG = 0x8000000
+    """
+    The transition originated from an external application; the exact
+    definition of this is embedder dependent. Chrome style only.
+    """
+
+    TT_CHAIN_START_FLAG = 0x10000000
+    """
+    The beginning of a navigation chain.
+    """
+
+    TT_CHAIN_END_FLAG = 0x20000000
+    """
+    The last transition in a redirect chain.
+    """
+
+    TT_CLIENT_REDIRECT_FLAG = 0x40000000
+    """
+    Redirects caused by JavaScript or a meta refresh tag on the page.
+    """
+
+    TT_SERVER_REDIRECT_FLAG = 0x80000000
+    """
+    Redirects sent from the server by HTTP headers.
+    """
+
+    TT_IS_REDIRECT_MASK = 0xC0000000
+    """
+    Used to test whether a transition involves a redirect.
+    """
+
+    TT_QUALIFIER_MASK = 0xFFFFFF00
+    """
+    General mask defining the bits used for the qualifiers.
+    """
+
+TT_LINK: Final = cef_transition_type_t.TT_LINK
+TT_EXPLICIT: Final = cef_transition_type_t.TT_EXPLICIT
+TT_AUTO_BOOKMARK: Final = cef_transition_type_t.TT_AUTO_BOOKMARK
+TT_AUTO_SUBFRAME: Final = cef_transition_type_t.TT_AUTO_SUBFRAME
+TT_MANUAL_SUBFRAME: Final = cef_transition_type_t.TT_MANUAL_SUBFRAME
+TT_GENERATED: Final = cef_transition_type_t.TT_GENERATED
+TT_AUTO_TOPLEVEL: Final = cef_transition_type_t.TT_AUTO_TOPLEVEL
+TT_FORM_SUBMIT: Final = cef_transition_type_t.TT_FORM_SUBMIT
+TT_RELOAD: Final = cef_transition_type_t.TT_RELOAD
+TT_KEYWORD: Final = cef_transition_type_t.TT_KEYWORD
+TT_KEYWORD_GENERATED: Final = cef_transition_type_t.TT_KEYWORD_GENERATED
+TT_NUM_VALUES: Final = cef_transition_type_t.TT_NUM_VALUES
+TT_SOURCE_MASK: Final = cef_transition_type_t.TT_SOURCE_MASK
+TT_BLOCKED_FLAG: Final = cef_transition_type_t.TT_BLOCKED_FLAG
+TT_FORWARD_BACK_FLAG: Final = cef_transition_type_t.TT_FORWARD_BACK_FLAG
+TT_DIRECT_LOAD_FLAG: Final = cef_transition_type_t.TT_DIRECT_LOAD_FLAG
+TT_HOME_PAGE_FLAG: Final = cef_transition_type_t.TT_HOME_PAGE_FLAG
+TT_FROM_API_FLAG: Final = cef_transition_type_t.TT_FROM_API_FLAG
+TT_CHAIN_START_FLAG: Final = cef_transition_type_t.TT_CHAIN_START_FLAG
+TT_CHAIN_END_FLAG: Final = cef_transition_type_t.TT_CHAIN_END_FLAG
+TT_CLIENT_REDIRECT_FLAG: Final = cef_transition_type_t.TT_CLIENT_REDIRECT_FLAG
+TT_SERVER_REDIRECT_FLAG: Final = cef_transition_type_t.TT_SERVER_REDIRECT_FLAG
+TT_IS_REDIRECT_MASK: Final = cef_transition_type_t.TT_IS_REDIRECT_MASK
+TT_QUALIFIER_MASK: Final = cef_transition_type_t.TT_QUALIFIER_MASK
+
+class cef_uri_unescape_rule_t(enum.IntFlag):
+    """
+    URI unescape rules passed to CefURIDecode().
+    """
+
+    UU_NONE = 0
+    """
+    Don't unescape anything at all.
+    """
+
+    UU_NORMAL = 1
+    """
+    Don't unescape anything special, but all normal unescaping will happen.
+    This is a placeholder and can't be combined with other flags (since it's
+    just the absence of them). All other unescape rules imply "normal" in
+    addition to their special meaning. Things like escaped letters, digits,
+    and most symbols will get unescaped with this mode.
+    """
+
+    UU_SPACES = 2
+    """
+    Convert %20 to spaces. In some places where we're showing URLs, we may
+    want this. In places where the URL may be copied and pasted out, then
+    you wouldn't want this since it might not be interpreted in one piece
+    by other applications.
+    """
+
+    UU_PATH_SEPARATORS = 4
+    """
+    Unescapes '/' and '\\\\'. If these characters were unescaped, the resulting
+    URL won't be the same as the source one. Moreover, they are dangerous to
+    unescape in strings that will be used as file paths or names. This value
+    should only be used when slashes don't have special meaning, like data
+    URLs.
+    """
+
+    UU_URL_SPECIAL_CHARS_EXCEPT_PATH_SEPARATORS = 8
+    """
+    Unescapes various characters that will change the meaning of URLs,
+    including '%', '+', '&', '#'. Does not unescape path separators.
+    If these characters were unescaped, the resulting URL won't be the same
+    as the source one. This flag is used when generating final output like
+    filenames for URLs where we won't be interpreting as a URL and want to do
+    as much unescaping as possible.
+    """
+
+    UU_REPLACE_PLUS_WITH_SPACE = 16
+    """
+    URL queries use "+" for space. This flag controls that replacement.
+    """
+
+UU_NONE: Final = cef_uri_unescape_rule_t.UU_NONE
+UU_NORMAL: Final = cef_uri_unescape_rule_t.UU_NORMAL
+UU_SPACES: Final = cef_uri_unescape_rule_t.UU_SPACES
+UU_PATH_SEPARATORS: Final = cef_uri_unescape_rule_t.UU_PATH_SEPARATORS
+UU_URL_SPECIAL_CHARS_EXCEPT_PATH_SEPARATORS: Final = cef_uri_unescape_rule_t.UU_URL_SPECIAL_CHARS_EXCEPT_PATH_SEPARATORS
+UU_REPLACE_PLUS_WITH_SPACE: Final = cef_uri_unescape_rule_t.UU_REPLACE_PLUS_WITH_SPACE
+
+class cef_thread_id_t(enum.IntEnum):
+    """
+    Existing thread IDs.
+    """
+
+    TID_UI = 0
+    """
+    The main thread in the browser. This will be the same as the main
+    application thread if CefInitialize() is called with a
+    CefSettings.multi_threaded_message_loop value of false. Do not perform
+    blocking tasks on this thread. All tasks posted after
+    CefBrowserProcessHandler::OnContextInitialized() and before CefShutdown()
+    are guaranteed to run. This thread will outlive all other CEF threads.
+    """
+
+    TID_FILE_BACKGROUND = 1
+    """
+    Used for blocking tasks like file system access where the user won't
+    notice if the task takes an arbitrarily long time to complete. All tasks
+    posted after CefBrowserProcessHandler::OnContextInitialized() and before
+    CefShutdown() are guaranteed to run.
+    """
+
+    TID_FILE_USER_VISIBLE = 2
+    """
+    Used for blocking tasks like file system access that affect UI or
+    responsiveness of future user interactions. Do not use if an immediate
+    response to a user interaction is expected. All tasks posted after
+    CefBrowserProcessHandler::OnContextInitialized() and before CefShutdown()
+    are guaranteed to run.
+    Examples:
+    - Updating the UI to reflect progress on a long task.
+    - Loading data that might be shown in the UI after a future user
+      interaction.
+    """
+
+    TID_FILE_USER_BLOCKING = 3
+    """
+    Used for blocking tasks like file system access that affect UI
+    immediately after a user interaction. All tasks posted after
+    CefBrowserProcessHandler::OnContextInitialized() and before CefShutdown()
+    are guaranteed to run.
+    Example: Generating data shown in the UI immediately after a click.
+    """
+
+    TID_PROCESS_LAUNCHER = 4
+    """
+    Used to launch and terminate browser processes.
+    """
+
+    TID_IO = 5
+    """
+    Used to process IPC and network messages. Do not perform blocking tasks on
+    this thread. All tasks posted after
+    CefBrowserProcessHandler::OnContextInitialized() and before CefShutdown()
+    are guaranteed to run.
+    """
+
+    TID_RENDERER = 6
+    """
+    The main thread in the renderer. Used for all WebKit and V8 interaction.
+    Tasks may be posted to this thread after
+    CefRenderProcessHandler::OnWebKitInitialized but are not guaranteed to
+    run before sub-process termination (sub-processes may be killed at any
+    time without warning).
+    """
+
+    TID_NUM_VALUES = 7
+
+TID_UI: Final = cef_thread_id_t.TID_UI
+TID_FILE_BACKGROUND: Final = cef_thread_id_t.TID_FILE_BACKGROUND
+TID_FILE_USER_VISIBLE: Final = cef_thread_id_t.TID_FILE_USER_VISIBLE
+TID_FILE_USER_BLOCKING: Final = cef_thread_id_t.TID_FILE_USER_BLOCKING
+TID_PROCESS_LAUNCHER: Final = cef_thread_id_t.TID_PROCESS_LAUNCHER
+TID_IO: Final = cef_thread_id_t.TID_IO
+TID_RENDERER: Final = cef_thread_id_t.TID_RENDERER
+TID_NUM_VALUES: Final = cef_thread_id_t.TID_NUM_VALUES
+
+class cef_chrome_toolbar_type_t(enum.IntEnum):
+    """
+    Chrome toolbar types.
+    """
+
+    CEF_CTT_UNKNOWN = 0
+
+    CEF_CTT_NONE = 1
+
+    CEF_CTT_NORMAL = 2
+
+    CEF_CTT_LOCATION = 3
+
+    CEF_CTT_NUM_VALUES = 4
+
+CEF_CTT_UNKNOWN: Final = cef_chrome_toolbar_type_t.CEF_CTT_UNKNOWN
+CEF_CTT_NONE: Final = cef_chrome_toolbar_type_t.CEF_CTT_NONE
+CEF_CTT_NORMAL: Final = cef_chrome_toolbar_type_t.CEF_CTT_NORMAL
+CEF_CTT_LOCATION: Final = cef_chrome_toolbar_type_t.CEF_CTT_LOCATION
+CEF_CTT_NUM_VALUES: Final = cef_chrome_toolbar_type_t.CEF_CTT_NUM_VALUES
+
+class cef_show_state_t(enum.IntEnum):
+    """
+    Show states supported by CefWindowDelegate::GetInitialShowState.
+    """
+
+    CEF_SHOW_STATE_NORMAL = 0
+    """
+    Show the window as normal.
+    """
+
+    CEF_SHOW_STATE_MINIMIZED = 1
+    """
+    Show the window as minimized.
+    """
+
+    CEF_SHOW_STATE_MAXIMIZED = 2
+    """
+    Show the window as maximized.
+    """
+
+    CEF_SHOW_STATE_FULLSCREEN = 3
+    """
+    Show the window as fullscreen.
+    """
+
+    CEF_SHOW_STATE_HIDDEN = 4
+    """
+    Show the window as hidden (no dock thumbnail).
+    Only supported on MacOS.
+    """
+
+    CEF_SHOW_STATE_NUM_VALUES = 5
+
+CEF_SHOW_STATE_NORMAL: Final = cef_show_state_t.CEF_SHOW_STATE_NORMAL
+CEF_SHOW_STATE_MINIMIZED: Final = cef_show_state_t.CEF_SHOW_STATE_MINIMIZED
+CEF_SHOW_STATE_MAXIMIZED: Final = cef_show_state_t.CEF_SHOW_STATE_MAXIMIZED
+CEF_SHOW_STATE_FULLSCREEN: Final = cef_show_state_t.CEF_SHOW_STATE_FULLSCREEN
+CEF_SHOW_STATE_HIDDEN: Final = cef_show_state_t.CEF_SHOW_STATE_HIDDEN
+CEF_SHOW_STATE_NUM_VALUES: Final = cef_show_state_t.CEF_SHOW_STATE_NUM_VALUES
+
+class cef_gesture_command_t(enum.IntEnum):
+    """
+    Specifies the gesture commands.
+    """
+
+    CEF_GESTURE_COMMAND_BACK = 0
+
+    CEF_GESTURE_COMMAND_FORWARD = 1
+
