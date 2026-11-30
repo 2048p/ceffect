@@ -805,3 +805,295 @@ class cef_errorcode_t(enum.IntEnum):
        defense against active attackers (but foiling passive attackers).
     """
 
+    ERR_CERT_CONTAINS_ERRORS = -203
+    """
+    The server responded with a certificate that contains errors.
+    This error is not recoverable.
+
+    MSDN describes this error as follows:
+      "The SSL certificate contains errors."
+    NOTE: It's unclear how this differs from ERR_CERT_INVALID. For consistency,
+    use that code instead of this one from now on.
+    """
+
+    ERR_CERT_NO_REVOCATION_MECHANISM = -204
+    """
+    The certificate has no mechanism for determining if it is revoked.  In
+    effect, this certificate cannot be revoked.
+    """
+
+    ERR_CERT_UNABLE_TO_CHECK_REVOCATION = -205
+    """
+    Revocation information for the security certificate for this site is not
+    available.  This could mean:
+
+    1. An attacker has compromised the private key in the certificate and is
+       blocking our attempt to find out that the cert was revoked.
+
+    2. The certificate is unrevoked, but the revocation server is busy or
+       unavailable.
+    """
+
+    ERR_CERT_REVOKED = -206
+    """
+    The server responded with a certificate has been revoked.
+    We have the capability to ignore this error, but it is probably not the
+    thing to do.
+    """
+
+    ERR_CERT_INVALID = -207
+    """
+    The server responded with a certificate that is invalid.
+    This error is not recoverable.
+
+    MSDN describes this error as follows:
+      "The SSL certificate is invalid."
+    """
+
+    ERR_CERT_WEAK_SIGNATURE_ALGORITHM = -208
+    """
+    The server responded with a certificate that is signed using a weak
+    signature algorithm.
+    """
+
+    ERR_CERT_NON_UNIQUE_NAME = -210
+    """
+    The host name specified in the certificate is not unique.
+    """
+
+    ERR_CERT_WEAK_KEY = -211
+    """
+    The server responded with a certificate that contains a weak key (e.g.
+    a too-small RSA key).
+    """
+
+    ERR_CERT_NAME_CONSTRAINT_VIOLATION = -212
+    """
+    The certificate claimed DNS names that are in violation of name constraints.
+    """
+
+    ERR_CERT_VALIDITY_TOO_LONG = -213
+    """
+    The certificate's validity period is too long.
+    """
+
+    ERR_CERTIFICATE_TRANSPARENCY_REQUIRED = -214
+    """
+    Certificate Transparency was required for this connection, but the server
+    did not provide CT information that complied with the policy.
+    """
+
+    ERR_CERT_KNOWN_INTERCEPTION_BLOCKED = -217
+    """
+    The certificate is known to be used for interception by an entity other
+    the device owner.
+    """
+
+    ERR_CERT_SELF_SIGNED_LOCAL_NETWORK = -219
+    """
+    The certificate is self signed and it's being used for either an RFC1918 IP
+    literal URL, or a url ending in .local.
+    """
+
+    ERR_CERT_END = -220
+    """
+    The value immediately past the last certificate error code.
+    """
+
+    ERR_INVALID_URL = -300
+    """
+    The URL is invalid.
+    """
+
+    ERR_DISALLOWED_URL_SCHEME = -301
+    """
+    The scheme of the URL is disallowed.
+    """
+
+    ERR_UNKNOWN_URL_SCHEME = -302
+    """
+    The scheme of the URL is unknown.
+    """
+
+    ERR_INVALID_REDIRECT = -303
+    """
+    Attempting to load an URL resulted in a redirect to an invalid URL.
+    """
+
+    ERR_TOO_MANY_REDIRECTS = -310
+    """
+    Attempting to load an URL resulted in too many redirects.
+    """
+
+    ERR_UNSAFE_REDIRECT = -311
+    """
+    Attempting to load an URL resulted in an unsafe redirect (e.g., a redirect
+    to file:// is considered unsafe).
+    """
+
+    ERR_UNSAFE_PORT = -312
+    """
+    Attempting to load an URL with an unsafe port number.  These are port
+    numbers that correspond to services, which are not robust to spurious input
+    that may be constructed as a result of an allowed web construct (e.g., HTTP
+    looks a lot like SMTP, so form submission to port 25 is denied).
+    """
+
+    ERR_INVALID_RESPONSE = -320
+    """
+    The server's response was invalid.
+    """
+
+    ERR_INVALID_CHUNKED_ENCODING = -321
+    """
+    Error in chunked transfer encoding.
+    """
+
+    ERR_METHOD_NOT_SUPPORTED = -322
+    """
+    The server did not support the request method.
+    """
+
+    ERR_UNEXPECTED_PROXY_AUTH = -323
+    """
+    The response was 407 (Proxy Authentication Required), yet we did not send
+    the request to a proxy.
+    """
+
+    ERR_EMPTY_RESPONSE = -324
+    """
+    The server closed the connection without sending any data.
+    """
+
+    ERR_RESPONSE_HEADERS_TOO_BIG = -325
+    """
+    The headers section of the response is too large.
+    """
+
+    ERR_PAC_SCRIPT_FAILED = -327
+    """
+    The evaluation of the PAC script failed.
+    """
+
+    ERR_REQUEST_RANGE_NOT_SATISFIABLE = -328
+    """
+    The response was 416 (Requested range not satisfiable) and the server cannot
+    satisfy the range requested.
+    """
+
+    ERR_MALFORMED_IDENTITY = -329
+    """
+    The identity used for authentication is invalid.
+    """
+
+    ERR_CONTENT_DECODING_FAILED = -330
+    """
+    Content decoding of the response body failed.
+    """
+
+    ERR_NETWORK_IO_SUSPENDED = -331
+    """
+    An operation could not be completed because all network IO
+    is suspended.
+    """
+
+    ERR_NO_SUPPORTED_PROXIES = -336
+    """
+    There are no supported proxies in the provided list.
+    """
+
+    ERR_HTTP2_PROTOCOL_ERROR = -337
+    """
+    There is an HTTP/2 protocol error.
+    """
+
+    ERR_INVALID_AUTH_CREDENTIALS = -338
+    """
+    Credentials could not be established during HTTP Authentication.
+    """
+
+    ERR_UNSUPPORTED_AUTH_SCHEME = -339
+    """
+    An HTTP Authentication scheme was tried which is not supported on this
+    machine.
+    """
+
+    ERR_ENCODING_DETECTION_FAILED = -340
+    """
+    Detecting the encoding of the response failed.
+    """
+
+    ERR_MISSING_AUTH_CREDENTIALS = -341
+    """
+    (GSSAPI) No Kerberos credentials were available during HTTP Authentication.
+    """
+
+    ERR_UNEXPECTED_SECURITY_LIBRARY_STATUS = -342
+    """
+    An unexpected, but documented, SSPI or GSSAPI status code was returned.
+    """
+
+    ERR_MISCONFIGURED_AUTH_ENVIRONMENT = -343
+    """
+    The environment was not set up correctly for authentication (for
+    example, no KDC could be found or the principal is unknown.
+    """
+
+    ERR_UNDOCUMENTED_SECURITY_LIBRARY_STATUS = -344
+    """
+    An undocumented SSPI or GSSAPI status code was returned.
+    """
+
+    ERR_RESPONSE_BODY_TOO_BIG_TO_DRAIN = -345
+    """
+    The HTTP response was too big to drain.
+    """
+
+    ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_LENGTH = -346
+    """
+    The HTTP response contained multiple distinct Content-Length headers.
+    """
+
+    ERR_INCOMPLETE_HTTP2_HEADERS = -347
+    """
+    HTTP/2 headers have been received, but not all of them - status or version
+    headers are missing, so we're expecting additional frames to complete them.
+    """
+
+    ERR_PAC_NOT_IN_DHCP = -348
+    """
+    No PAC URL configuration could be retrieved from DHCP. This can indicate
+    either a failure to retrieve the DHCP configuration, or that there was no
+    PAC URL configured in DHCP.
+    """
+
+    ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION = -349
+    """
+    The HTTP response contained multiple Content-Disposition headers.
+    """
+
+    ERR_RESPONSE_HEADERS_MULTIPLE_LOCATION = -350
+    """
+    The HTTP response contained multiple Location headers.
+    """
+
+    ERR_HTTP2_SERVER_REFUSED_STREAM = -351
+    """
+    HTTP/2 server refused the request without processing, and sent either a
+    GOAWAY frame with error code NO_ERROR and Last-Stream-ID lower than the
+    stream id corresponding to the request indicating that this request has not
+    been processed yet, or a RST_STREAM frame with error code REFUSED_STREAM.
+    Client MAY retry (on a different connection).  See RFC7540 Section 8.1.4.
+    """
+
+    ERR_HTTP2_PING_FAILED = -352
+    """
+    HTTP/2 server didn't respond to the PING message.
+    """
+
+    ERR_CONTENT_LENGTH_MISMATCH = -354
+    """
+    The HTTP response body transferred fewer bytes than were advertised by the
+    Content-Length header when the connection is closed.
+    """
+
