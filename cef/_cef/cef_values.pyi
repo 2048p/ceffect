@@ -237,3 +237,297 @@ class CefDictionaryValue:
         Creates a new object that is not owned by any other object.
         """
 
+    def IsValid(self, /) -> bool:
+        """
+        Returns true if this object is valid. This object may become invalid if
+        the underlying data is owned by another object (e.g. list or dictionary)
+        and that other object is then modified or destroyed. Do not call any other
+        methods if this method returns false.
+        """
+
+    def IsOwned(self, /) -> bool:
+        """
+        Returns true if this object is currently owned by another object.
+        """
+
+    def IsReadOnly(self, /) -> bool:
+        """
+        Returns true if the values of this object are read-only. Some APIs may
+        expose read-only objects.
+        """
+
+    def IsSame(self, that: CefDictionaryValue | None, /) -> bool:
+        """
+        Returns true if this object and |that| object have the same underlying
+        data. If true modifications to this object will also affect |that| object
+        and vice-versa.
+        """
+
+    def IsEqual(self, that: CefDictionaryValue | None, /) -> bool:
+        """
+        Returns true if this object and |that| object have an equivalent
+        underlying value but are not necessarily the same object.
+        """
+
+    def Copy(self, exclude_empty_children: bool, /) -> CefDictionaryValue | None:
+        """
+        Returns a writable copy of this object. If |exclude_empty_children| is
+        true any empty dictionaries or lists will be excluded from the copy.
+        """
+
+    def GetSize(self, /) -> int:
+        """
+        Returns the number of values.
+        """
+
+    def Clear(self, /) -> bool:
+        """
+        Removes all values. Returns true on success.
+        """
+
+    def HasKey(self, key: str, /) -> bool:
+        """
+        Returns true if the current dictionary has a value for the given key.
+        """
+
+    def GetKeys(self, keys: list[str], /) -> bool:
+        """
+        Reads all keys for this dictionary into the specified vector.
+        """
+
+    def Remove(self, key: str, /) -> bool:
+        """
+        Removes the value at the specified key. Returns true is the value was
+        removed successfully.
+        """
+
+    def GetType(self, key: str, /) -> cef_value_type_t:
+        """
+        Returns the value type for the specified key.
+        """
+
+    def GetValue(self, key: str, /) -> CefValue | None:
+        """
+        Returns the value at the specified key. For simple types the returned
+        value will copy existing data and modifications to the value will not
+        modify this object. For complex types (binary, dictionary and list) the
+        returned value will reference existing data and modifications to the value
+        will modify this object.
+        """
+
+    def GetBool(self, key: str, /) -> bool:
+        """
+        Returns the value at the specified key as type bool.
+        """
+
+    def GetInt(self, key: str, /) -> int:
+        """
+        Returns the value at the specified key as type int.
+        """
+
+    def GetDouble(self, key: str, /) -> float:
+        """
+        Returns the value at the specified key as type double.
+        """
+
+    def GetString(self, key: str, /) -> str:
+        """
+        Returns the value at the specified key as type string.
+        """
+
+    def GetBinary(self, key: str, /) -> CefBinaryValue | None:
+        """
+        Returns the value at the specified key as type binary. The returned
+        value will reference existing data.
+        """
+
+    def GetDictionary(self, key: str, /) -> CefDictionaryValue | None:
+        """
+        Returns the value at the specified key as type dictionary. The returned
+        value will reference existing data and modifications to the value will
+        modify this object.
+        """
+
+    def GetList(self, key: str, /) -> CefListValue | None:
+        """
+        Returns the value at the specified key as type list. The returned value
+        will reference existing data and modifications to the value will modify
+        this object.
+        """
+
+    def SetValue(self, key: str, value: CefValue | None, /) -> bool:
+        """
+        Sets the value at the specified key. Returns true if the value was set
+        successfully. If |value| represents simple data then the underlying data
+        will be copied and modifications to |value| will not modify this object.
+        If |value| represents complex data (binary, dictionary or list) then the
+        underlying data will be referenced and modifications to |value| will
+        modify this object.
+        """
+
+    def SetNull(self, key: str, /) -> bool:
+        """
+        Sets the value at the specified key as type null. Returns true if the
+        value was set successfully.
+        """
+
+    def SetBool(self, key: str, value: bool, /) -> bool:
+        """
+        Sets the value at the specified key as type bool. Returns true if the
+        value was set successfully.
+        """
+
+    def SetInt(self, key: str, value: int, /) -> bool:
+        """
+        Sets the value at the specified key as type int. Returns true if the
+        value was set successfully.
+        """
+
+    def SetDouble(self, key: str, value: float, /) -> bool:
+        """
+        Sets the value at the specified key as type double. Returns true if the
+        value was set successfully.
+        """
+
+    def SetString(self, key: str, value: str, /) -> bool:
+        """
+        Sets the value at the specified key as type string. Returns true if the
+        value was set successfully.
+        """
+
+    def SetBinary(self, key: str, value: CefBinaryValue | None, /) -> bool:
+        """
+        Sets the value at the specified key as type binary. Returns true if the
+        value was set successfully. If |value| is currently owned by another
+        object then the value will be copied and the |value| reference will not
+        change. Otherwise, ownership will be transferred to this object and the
+        |value| reference will be invalidated.
+        """
+
+    def SetDictionary(self, key: str, value: CefDictionaryValue | None, /) -> bool:
+        """
+        Sets the value at the specified key as type dict. Returns true if the
+        value was set successfully. If |value| is currently owned by another
+        object then the value will be copied and the |value| reference will not
+        change. Otherwise, ownership will be transferred to this object and the
+        |value| reference will be invalidated.
+        """
+
+    def SetList(self, key: str, value: CefListValue | None, /) -> bool:
+        """
+        Sets the value at the specified key as type list. Returns true if the
+        value was set successfully. If |value| is currently owned by another
+        object then the value will be copied and the |value| reference will not
+        change. Otherwise, ownership will be transferred to this object and the
+        |value| reference will be invalidated.
+        """
+
+class CefListValue:
+    """
+    Class representing a list value. Can be used on any process and thread.
+    """
+
+    @staticmethod
+    def Create() -> CefListValue | None:
+        """
+        Creates a new object that is not owned by any other object.
+        """
+
+    def IsValid(self, /) -> bool:
+        """
+        Returns true if this object is valid. This object may become invalid if
+        the underlying data is owned by another object (e.g. list or dictionary)
+        and that other object is then modified or destroyed. Do not call any other
+        methods if this method returns false.
+        """
+
+    def IsOwned(self, /) -> bool:
+        """
+        Returns true if this object is currently owned by another object.
+        """
+
+    def IsReadOnly(self, /) -> bool:
+        """
+        Returns true if the values of this object are read-only. Some APIs may
+        expose read-only objects.
+        """
+
+    def IsSame(self, that: CefListValue | None, /) -> bool:
+        """
+        Returns true if this object and |that| object have the same underlying
+        data. If true modifications to this object will also affect |that| object
+        and vice-versa.
+        """
+
+    def IsEqual(self, that: CefListValue | None, /) -> bool:
+        """
+        Returns true if this object and |that| object have an equivalent
+        underlying value but are not necessarily the same object.
+        """
+
+    def Copy(self, /) -> CefListValue | None:
+        """
+        Returns a writable copy of this object.
+        """
+
+    def SetSize(self, size: int, /) -> bool:
+        """
+        Sets the number of values. If the number of values is expanded all
+        new value slots will default to type null. Returns true on success.
+        """
+
+    def GetSize(self, /) -> int:
+        """
+        Returns the number of values.
+        """
+
+    def Clear(self, /) -> bool:
+        """
+        Removes all values. Returns true on success.
+        """
+
+    def Remove(self, index: int, /) -> bool:
+        """
+        Removes the value at the specified index.
+        """
+
+    def GetType(self, index: int, /) -> cef_value_type_t:
+        """
+        Returns the value type at the specified index.
+        """
+
+    def GetValue(self, index: int, /) -> CefValue | None:
+        """
+        Returns the value at the specified index. For simple types the returned
+        value will copy existing data and modifications to the value will not
+        modify this object. For complex types (binary, dictionary and list) the
+        returned value will reference existing data and modifications to the value
+        will modify this object.
+        """
+
+    def GetBool(self, index: int, /) -> bool:
+        """
+        Returns the value at the specified index as type bool.
+        """
+
+    def GetInt(self, index: int, /) -> int:
+        """
+        Returns the value at the specified index as type int.
+        """
+
+    def GetDouble(self, index: int, /) -> float:
+        """
+        Returns the value at the specified index as type double.
+        """
+
+    def GetString(self, index: int, /) -> str:
+        """
+        Returns the value at the specified index as type string.
+        """
+
+    def GetBinary(self, index: int, /) -> CefBinaryValue | None:
+        """
+        Returns the value at the specified index as type binary. The returned
+        value will reference existing data.
+        """
+
