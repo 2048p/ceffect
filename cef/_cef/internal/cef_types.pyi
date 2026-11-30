@@ -2553,3 +2553,298 @@ class cef_resource_type_t(enum.IntEnum):
     Media resource.
     """
 
+    RT_WORKER = 9
+    """
+    Main resource of a dedicated worker.
+    """
+
+    RT_SHARED_WORKER = 10
+    """
+    Main resource of a shared worker.
+    """
+
+    RT_PREFETCH = 11
+    """
+    Explicitly requested prefetch.
+    """
+
+    RT_FAVICON = 12
+    """
+    Favicon.
+    """
+
+    RT_XHR = 13
+    """
+    XMLHttpRequest.
+    """
+
+    RT_PING = 14
+    """
+    A request for a "<ping>".
+    """
+
+    RT_SERVICE_WORKER = 15
+    """
+    Main resource of a service worker.
+    """
+
+    RT_CSP_REPORT = 16
+    """
+    A report of Content Security Policy violations.
+    """
+
+    RT_PLUGIN_RESOURCE = 17
+    """
+    A resource that a plugin requested.
+    """
+
+    RT_NAVIGATION_PRELOAD_MAIN_FRAME = 19
+    """
+    A main-frame service worker navigation preload request.
+    """
+
+    RT_NAVIGATION_PRELOAD_SUB_FRAME = 20
+    """
+    A sub-frame service worker navigation preload request.
+    """
+
+    RT_NUM_VALUES = 21
+
+RT_MAIN_FRAME: Final = cef_resource_type_t.RT_MAIN_FRAME
+RT_SUB_FRAME: Final = cef_resource_type_t.RT_SUB_FRAME
+RT_STYLESHEET: Final = cef_resource_type_t.RT_STYLESHEET
+RT_SCRIPT: Final = cef_resource_type_t.RT_SCRIPT
+RT_IMAGE: Final = cef_resource_type_t.RT_IMAGE
+RT_FONT_RESOURCE: Final = cef_resource_type_t.RT_FONT_RESOURCE
+RT_SUB_RESOURCE: Final = cef_resource_type_t.RT_SUB_RESOURCE
+RT_OBJECT: Final = cef_resource_type_t.RT_OBJECT
+RT_MEDIA: Final = cef_resource_type_t.RT_MEDIA
+RT_WORKER: Final = cef_resource_type_t.RT_WORKER
+RT_SHARED_WORKER: Final = cef_resource_type_t.RT_SHARED_WORKER
+RT_PREFETCH: Final = cef_resource_type_t.RT_PREFETCH
+RT_FAVICON: Final = cef_resource_type_t.RT_FAVICON
+RT_XHR: Final = cef_resource_type_t.RT_XHR
+RT_PING: Final = cef_resource_type_t.RT_PING
+RT_SERVICE_WORKER: Final = cef_resource_type_t.RT_SERVICE_WORKER
+RT_CSP_REPORT: Final = cef_resource_type_t.RT_CSP_REPORT
+RT_PLUGIN_RESOURCE: Final = cef_resource_type_t.RT_PLUGIN_RESOURCE
+RT_NAVIGATION_PRELOAD_MAIN_FRAME: Final = cef_resource_type_t.RT_NAVIGATION_PRELOAD_MAIN_FRAME
+RT_NAVIGATION_PRELOAD_SUB_FRAME: Final = cef_resource_type_t.RT_NAVIGATION_PRELOAD_SUB_FRAME
+RT_NUM_VALUES: Final = cef_resource_type_t.RT_NUM_VALUES
+
+class cef_postdataelement_type_t(enum.IntEnum):
+    """
+    Post data elements may represent either bytes or files.
+    """
+
+    PDE_TYPE_EMPTY = 0
+
+    PDE_TYPE_BYTES = 1
+
+    PDE_TYPE_FILE = 2
+
+    PDE_TYPE_NUM_VALUES = 3
+
+PDE_TYPE_EMPTY: Final = cef_postdataelement_type_t.PDE_TYPE_EMPTY
+PDE_TYPE_BYTES: Final = cef_postdataelement_type_t.PDE_TYPE_BYTES
+PDE_TYPE_FILE: Final = cef_postdataelement_type_t.PDE_TYPE_FILE
+PDE_TYPE_NUM_VALUES: Final = cef_postdataelement_type_t.PDE_TYPE_NUM_VALUES
+
+class cef_cert_status_t(enum.IntFlag):
+    """
+    Supported certificate status code values. See net\\cert\\cert_status_flags.h
+    for more information. CERT_STATUS_NONE is new in CEF because we use an
+    enum while cert_status_flags.h uses a typedef and static const variables.
+    """
+
+    CERT_STATUS_NONE = 0
+
+    CERT_STATUS_COMMON_NAME_INVALID = 1
+
+    CERT_STATUS_DATE_INVALID = 2
+
+    CERT_STATUS_AUTHORITY_INVALID = 4
+
+    CERT_STATUS_NO_REVOCATION_MECHANISM = 16
+    """
+    1 << 3 is reserved for ERR_CERT_CONTAINS_ERRORS (not useful with WinHTTP).
+    """
+
+    CERT_STATUS_UNABLE_TO_CHECK_REVOCATION = 32
+
+    CERT_STATUS_REVOKED = 64
+
+    CERT_STATUS_INVALID = 128
+
+    CERT_STATUS_WEAK_SIGNATURE_ALGORITHM = 0x100
+
+    CERT_STATUS_NON_UNIQUE_NAME = 0x400
+    """
+    1 << 9 was used for CERT_STATUS_NOT_IN_DNS
+    """
+
+    CERT_STATUS_WEAK_KEY = 0x800
+
+    CERT_STATUS_PINNED_KEY_MISSING = 0x2000
+    """
+    1 << 12 was used for CERT_STATUS_WEAK_DH_KEY
+    """
+
+    CERT_STATUS_NAME_CONSTRAINT_VIOLATION = 0x4000
+
+    CERT_STATUS_VALIDITY_TOO_LONG = 0x8000
+
+    CERT_STATUS_IS_EV = 0x10000
+    """
+    Bits 16 to 31 are for non-error statuses.
+    """
+
+    CERT_STATUS_REV_CHECKING_ENABLED = 0x20000
+
+    CERT_STATUS_SHA1_SIGNATURE_PRESENT = 0x80000
+    """
+    Bit 18 was CERT_STATUS_IS_DNSSEC
+    """
+
+    CERT_STATUS_CT_COMPLIANCE_FAILED = 0x100000
+
+CERT_STATUS_NONE: Final = cef_cert_status_t.CERT_STATUS_NONE
+CERT_STATUS_COMMON_NAME_INVALID: Final = cef_cert_status_t.CERT_STATUS_COMMON_NAME_INVALID
+CERT_STATUS_DATE_INVALID: Final = cef_cert_status_t.CERT_STATUS_DATE_INVALID
+CERT_STATUS_AUTHORITY_INVALID: Final = cef_cert_status_t.CERT_STATUS_AUTHORITY_INVALID
+CERT_STATUS_NO_REVOCATION_MECHANISM: Final = cef_cert_status_t.CERT_STATUS_NO_REVOCATION_MECHANISM
+CERT_STATUS_UNABLE_TO_CHECK_REVOCATION: Final = cef_cert_status_t.CERT_STATUS_UNABLE_TO_CHECK_REVOCATION
+CERT_STATUS_REVOKED: Final = cef_cert_status_t.CERT_STATUS_REVOKED
+CERT_STATUS_INVALID: Final = cef_cert_status_t.CERT_STATUS_INVALID
+CERT_STATUS_WEAK_SIGNATURE_ALGORITHM: Final = cef_cert_status_t.CERT_STATUS_WEAK_SIGNATURE_ALGORITHM
+CERT_STATUS_NON_UNIQUE_NAME: Final = cef_cert_status_t.CERT_STATUS_NON_UNIQUE_NAME
+CERT_STATUS_WEAK_KEY: Final = cef_cert_status_t.CERT_STATUS_WEAK_KEY
+CERT_STATUS_PINNED_KEY_MISSING: Final = cef_cert_status_t.CERT_STATUS_PINNED_KEY_MISSING
+CERT_STATUS_NAME_CONSTRAINT_VIOLATION: Final = cef_cert_status_t.CERT_STATUS_NAME_CONSTRAINT_VIOLATION
+CERT_STATUS_VALIDITY_TOO_LONG: Final = cef_cert_status_t.CERT_STATUS_VALIDITY_TOO_LONG
+CERT_STATUS_IS_EV: Final = cef_cert_status_t.CERT_STATUS_IS_EV
+CERT_STATUS_REV_CHECKING_ENABLED: Final = cef_cert_status_t.CERT_STATUS_REV_CHECKING_ENABLED
+CERT_STATUS_SHA1_SIGNATURE_PRESENT: Final = cef_cert_status_t.CERT_STATUS_SHA1_SIGNATURE_PRESENT
+CERT_STATUS_CT_COMPLIANCE_FAILED: Final = cef_cert_status_t.CERT_STATUS_CT_COMPLIANCE_FAILED
+
+class cef_termination_status_t(enum.IntEnum):
+    """
+    Process termination status values.
+    """
+
+    TS_ABNORMAL_TERMINATION = 0
+    """
+    Non-zero exit status.
+    """
+
+    TS_PROCESS_WAS_KILLED = 1
+    """
+    SIGKILL or task manager kill.
+    """
+
+    TS_PROCESS_CRASHED = 2
+    """
+    Segmentation fault.
+    """
+
+    TS_PROCESS_OOM = 3
+    """
+    Out of memory. Some platforms may use TS_PROCESS_CRASHED instead.
+    """
+
+    TS_LAUNCH_FAILED = 4
+    """
+    Child process never launched.
+    """
+
+    TS_INTEGRITY_FAILURE = 5
+    """
+    On Windows, the OS terminated the process due to code integrity failure.
+    """
+
+    TS_NUM_VALUES = 6
+
+TS_ABNORMAL_TERMINATION: Final = cef_termination_status_t.TS_ABNORMAL_TERMINATION
+TS_PROCESS_WAS_KILLED: Final = cef_termination_status_t.TS_PROCESS_WAS_KILLED
+TS_PROCESS_CRASHED: Final = cef_termination_status_t.TS_PROCESS_CRASHED
+TS_PROCESS_OOM: Final = cef_termination_status_t.TS_PROCESS_OOM
+TS_LAUNCH_FAILED: Final = cef_termination_status_t.TS_LAUNCH_FAILED
+TS_INTEGRITY_FAILURE: Final = cef_termination_status_t.TS_INTEGRITY_FAILURE
+TS_NUM_VALUES: Final = cef_termination_status_t.TS_NUM_VALUES
+
+class cef_window_open_disposition_t(enum.IntEnum):
+    """
+    The manner in which a link click should be opened. These constants match
+    their equivalents in Chromium's window_open_disposition.h and should not be
+    renumbered.
+    """
+
+    CEF_WOD_UNKNOWN = 0
+
+    CEF_WOD_CURRENT_TAB = 1
+    """
+    Current tab. This is the default in most cases.
+    """
+
+    CEF_WOD_SINGLETON_TAB = 2
+    """
+    Indicates that only one tab with the url should exist in the same window.
+    """
+
+    CEF_WOD_NEW_FOREGROUND_TAB = 3
+    """
+    Shift key + Middle mouse button or meta/ctrl key while clicking.
+    """
+
+    CEF_WOD_NEW_BACKGROUND_TAB = 4
+    """
+    Middle mouse button or meta/ctrl key while clicking.
+    """
+
+    CEF_WOD_NEW_POPUP = 5
+    """
+    New popup window.
+    """
+
+    CEF_WOD_NEW_WINDOW = 6
+    """
+    Shift key while clicking.
+    """
+
+    CEF_WOD_SAVE_TO_DISK = 7
+    """
+    Alt key while clicking.
+    """
+
+    CEF_WOD_OFF_THE_RECORD = 8
+    """
+    New off-the-record (incognito) window.
+    """
+
+    CEF_WOD_IGNORE_ACTION = 9
+    """
+    Special case error condition from the renderer.
+    """
+
+    CEF_WOD_SWITCH_TO_TAB = 10
+    """
+    Activates an existing tab containing the url, rather than navigating.
+    This is similar to SINGLETON_TAB, but searches across all windows from
+    the current profile and anonymity (instead of just the current one);
+    closes the current tab on switching if the current tab was the NTP with
+    no session history; and behaves like CURRENT_TAB instead of
+    NEW_FOREGROUND_TAB when no existing tab is found.
+    """
+
+    CEF_WOD_NEW_PICTURE_IN_PICTURE = 11
+    """
+    Creates a new document picture-in-picture window showing a child WebView.
+    """
+
+    CEF_WOD_NEW_SPLIT_VIEW = 12
+    """
+    Opens a link in a split view alongside the current tab.
+    """
+
+    CEF_WOD_NUM_VALUES = 13
+
