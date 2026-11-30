@@ -218,3 +218,293 @@ class cef_errorcode_t(enum.IntEnum):
     The socket is not connected.
     """
 
+    ERR_FILE_EXISTS = -16
+    """
+    The file already exists.
+    """
+
+    ERR_FILE_PATH_TOO_LONG = -17
+    """
+    The path or file name is too long.
+    """
+
+    ERR_FILE_NO_SPACE = -18
+    """
+    Not enough room left on the disk.
+    """
+
+    ERR_FILE_VIRUS_INFECTED = -19
+    """
+    The file has a virus.
+    """
+
+    ERR_BLOCKED_BY_CLIENT = -20
+    """
+    The client chose to block the request.
+    """
+
+    ERR_NETWORK_CHANGED = -21
+    """
+    The network changed.
+    """
+
+    ERR_BLOCKED_BY_ADMINISTRATOR = -22
+    """
+    The request was blocked by the URL block list configured by the domain
+    administrator.
+    """
+
+    ERR_SOCKET_IS_CONNECTED = -23
+    """
+    The socket is already connected.
+    """
+
+    ERR_UPLOAD_STREAM_REWIND_NOT_SUPPORTED = -25
+    """
+    The upload failed because the upload stream needed to be re-read, due to a
+    retry or a redirect, but the upload stream doesn't support that operation.
+    """
+
+    ERR_CONTEXT_SHUT_DOWN = -26
+    """
+    The request failed because the URLRequestContext is shutting down, or has
+    been shut down.
+    """
+
+    ERR_BLOCKED_BY_RESPONSE = -27
+    """
+    The request failed because the response was delivered along with requirements
+    which are not met ('X-Frame-Options' and 'Content-Security-Policy' ancestor
+    checks and 'Cross-Origin-Resource-Policy' for instance).
+    """
+
+    ERR_CLEARTEXT_NOT_PERMITTED = -29
+    """
+    The request was blocked by system policy disallowing some or all cleartext
+    requests. Used for NetworkSecurityPolicy on Android.
+    """
+
+    ERR_BLOCKED_BY_CSP = -30
+    """
+    The request was blocked by a Content Security Policy
+    """
+
+    ERR_BLOCKED_BY_ORB = -32
+    """
+    The request was blocked by CORB or ORB.
+    """
+
+    ERR_NETWORK_ACCESS_REVOKED = -33
+    """
+    The request was blocked because it originated from a frame that has disabled
+    network access.
+    """
+
+    ERR_BLOCKED_BY_FINGERPRINTING_PROTECTION = -34
+    """
+    The request was blocked by fingerprinting protections.
+    """
+
+    ERR_BLOCKED_IN_INCOGNITO_BY_ADMINISTRATOR = -35
+    """
+    The request was blocked by the Incognito Mode URL block list configured by
+    the domain administrator.
+    """
+
+    ERR_LOCAL_NETWORK_PERMISSION_MISSING = -36
+    """
+    The request was blocked because the local network permission is missing.
+    Note that this is different from BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS
+    which is specifically for a CORS error code.
+    """
+
+    ERR_STRICT_ECH_REQUIRED = -37
+    """
+    The request was blocked because ECH is strictly required, but:
+     - The client could not obtain a valid ECH configuration.
+     - The server rejected the ECH, and the client failed to establish a new ECH
+       connection after retrying with retry_configs.
+    """
+
+    ERR_CONNECTION_CLOSED = -100
+    """
+    A connection was closed (corresponding to a TCP FIN).
+    """
+
+    ERR_CONNECTION_RESET = -101
+    """
+    A connection was reset (corresponding to a TCP RST).
+    """
+
+    ERR_CONNECTION_REFUSED = -102
+    """
+    A connection attempt was refused.
+    """
+
+    ERR_CONNECTION_ABORTED = -103
+    """
+    A connection timed out as a result of not receiving an ACK for data sent.
+    This can include a FIN packet that did not get ACK'd.
+    """
+
+    ERR_CONNECTION_FAILED = -104
+    """
+    A connection attempt failed.
+    """
+
+    ERR_NAME_NOT_RESOLVED = -105
+    """
+    The host name could not be resolved.
+    """
+
+    ERR_INTERNET_DISCONNECTED = -106
+    """
+    The Internet connection has been lost.
+    """
+
+    ERR_SSL_PROTOCOL_ERROR = -107
+    """
+    An SSL protocol error occurred.
+    """
+
+    ERR_ADDRESS_INVALID = -108
+    """
+    The IP address or port number is invalid (e.g., cannot connect to the IP
+    address 0 or the port 0).
+    """
+
+    ERR_ADDRESS_UNREACHABLE = -109
+    """
+    The IP address is unreachable.  This usually means that there is no route to
+    the specified host or network.
+    """
+
+    ERR_SSL_CLIENT_AUTH_CERT_NEEDED = -110
+    """
+    The server requested a client certificate for SSL client authentication.
+    """
+
+    ERR_TUNNEL_CONNECTION_FAILED = -111
+    """
+    A tunnel connection through the proxy could not be established. For more info
+    see the comment on PROXY_UNABLE_TO_CONNECT_TO_DESTINATION.
+    """
+
+    ERR_SSL_VERSION_OR_CIPHER_MISMATCH = -113
+    """
+    The client and server don't support a common SSL protocol version or
+    cipher suite.
+    """
+
+    ERR_SSL_RENEGOTIATION_REQUESTED = -114
+    """
+    The server requested a renegotiation (rehandshake).
+    """
+
+    ERR_PROXY_AUTH_UNSUPPORTED = -115
+    """
+    The proxy requested authentication (for tunnel establishment) with an
+    unsupported method.
+    """
+
+    ERR_BAD_SSL_CLIENT_AUTH_CERT = -117
+    """
+    The SSL handshake failed because of a bad or missing client certificate.
+    """
+
+    ERR_CONNECTION_TIMED_OUT = -118
+    """
+    A connection attempt timed out.
+    """
+
+    ERR_HOST_RESOLVER_QUEUE_TOO_LARGE = -119
+    """
+    There are too many pending DNS resolves, so a request in the queue was
+    aborted.
+    """
+
+    ERR_SOCKS_CONNECTION_FAILED = -120
+    """
+    Failed establishing a connection to the SOCKS proxy server for a target host.
+    """
+
+    ERR_SOCKS_CONNECTION_HOST_UNREACHABLE = -121
+    """
+    The SOCKS proxy server failed establishing connection to the target host
+    because that host is unreachable.
+    """
+
+    ERR_ALPN_NEGOTIATION_FAILED = -122
+    """
+    The request to negotiate an alternate protocol failed.
+    """
+
+    ERR_SSL_NO_RENEGOTIATION = -123
+    """
+    The peer sent an SSL no_renegotiation alert message.
+    """
+
+    ERR_WINSOCK_UNEXPECTED_WRITTEN_BYTES = -124
+    """
+    Winsock sometimes reports more data written than passed.  This is probably
+    due to a broken LSP.
+    """
+
+    ERR_SSL_DECOMPRESSION_FAILURE_ALERT = -125
+    """
+    An SSL peer sent us a fatal decompression_failure alert. This typically
+    occurs when a peer selects DEFLATE compression in the mistaken belief that
+    it supports it.
+    """
+
+    ERR_SSL_BAD_RECORD_MAC_ALERT = -126
+    """
+    An SSL peer sent us a fatal bad_record_mac alert. This has been observed
+    from servers with buggy DEFLATE support.
+    """
+
+    ERR_PROXY_AUTH_REQUESTED = -127
+    """
+    The proxy requested authentication (for tunnel establishment).
+    """
+
+    ERR_PROXY_CONNECTION_FAILED = -130
+    """
+    Could not create a connection to the proxy server. An error occurred
+    either in resolving its name, or in connecting a socket to it.
+    Note that this does NOT include failures during the actual "CONNECT" method
+    of an HTTP proxy.
+    """
+
+    ERR_MANDATORY_PROXY_CONFIGURATION_FAILED = -131
+    """
+    A mandatory proxy configuration could not be used. Currently this means
+    that a mandatory PAC script could not be fetched, parsed or executed.
+    """
+
+    ERR_PRECONNECT_MAX_SOCKET_LIMIT = -133
+    """
+    We've hit the max socket limit for the socket pool while preconnecting.  We
+    don't bother trying to preconnect more sockets.
+    """
+
+    ERR_SSL_CLIENT_AUTH_PRIVATE_KEY_ACCESS_DENIED = -134
+    """
+    The permission to use the SSL client certificate's private key was denied.
+    """
+
+    ERR_SSL_CLIENT_AUTH_CERT_NO_PRIVATE_KEY = -135
+    """
+    The SSL client certificate has no private key.
+    """
+
+    ERR_PROXY_CERTIFICATE_INVALID = -136
+    """
+    The certificate presented by the HTTPS Proxy was invalid.
+    """
+
+    ERR_NAME_RESOLUTION_FAILED = -137
+    """
+    An error occurred when trying to do a name resolution (DNS).
+    """
+
