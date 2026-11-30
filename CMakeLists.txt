@@ -51,6 +51,16 @@ add_executable(cef_subprocess WIN32 src/subprocess.cpp)
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
 target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper)
 
+# CEF delay loads DLLs this small executable never imports (LNK4199).
+target_link_options(cef_subprocess PRIVATE /IGNORE:4199)
+
+# CEF requires a manifest declaring Windows 10+ support, CEF's linker flags
+# disable the default one so it's embedded after linking.
+add_custom_command(TARGET cef_subprocess POST_BUILD
+    COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/compatibility.manifest"
+            "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
+)
+
 #
 # Python module. CEF's target properties aren't used, they disable RTTI and
 # exceptions which pybind11 needs.

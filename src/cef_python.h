@@ -1,0 +1,143 @@
+#pragma once
+
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
+
+#include <atomic>
+#include <cstdint>
+#include <optional>
+#include <utility>
+
+#include "include/cef_base.h"
+
+namespace py = pybind11;
+
+PYBIND11_DECLARE_HOLDER_TYPE(T, CefRefPtr<T>, true);
+
+template <class T>
+class PyRefCounted : public T
+{
+public:
+    void
+    AddRef() const override
+    {
+        if (count_.fetch_add(1, std::memory_order_relaxed) == 1)
+            KeepAlive();
+    }
+
+    bool
+    Release() const override
+    {
+        int count = count_.fetch_sub(1, std::memory_order_acq_rel);
+
+        if (count == 1)
+        {
+            delete this;
+            return true;
+        }
+
+        if (count == 2)
+            KeepAlive();
+
+        return false;
+    }
+
+    bool
+    HasOneRef() const override
+    {
+        return count_.load(std::memory_order_acquire) == 1;
+    }
+
+    bool
+    HasAtLeastOneRef() const override
+    {
+        return count_.load(std::memory_order_acquire) >= 1;
+    }
+
+protected:
+    template <class Return, class... Args>
+    Return
+    Override(const char* name, Args&&... args)
+    {
+        py::gil_scoped_acquire gil;
+
+        if (py::function override = py::get_override(static_cast<const T*>(this), name))
+        {
+            try
+            {
+                if constexpr (std::is_void_v<Return>)
+                    override(std::forward<Args>(args)...);
+                else
+                    return override(std::forward<Args>(args)...).template cast<Return>();
+            }
+            catch (py::error_already_set& error)
+            {
+                error.discard_as_unraisable(name);
+            }
+        }
+
+        return Return();
+    }
+
+private:
+    void
+    KeepAlive() const
+    {
+        py::gil_scoped_acquire gil;
+
+        bool held = count_.load(std::memory_order_acquire) > 1;
+
+        if (held && !self_)
+            self_ = py::cast(static_cast<const T*>(this)).release().ptr();
+        else if (!held && self_)
+            Py_DECREF(std::exchange(self_, nullptr));
+    }
+
+    mutable std::atomic<int> count_ = 0;
+    mutable PyObject*        self_  = nullptr;
+};
+
+template <class T, class... Options>
+class CefClass : public py::class_<T, Options...>
+{
+public:
+    using py::class_<T, Options...>::class_;
+
+    template <class Struct>
+    CefClass&
+    def_string(const char* name, cef_string_t Struct::*field)
+    {
+        this->def_property(
+            name,
+            [field](const T& self) { return CefString(&(self.*field)).ToString(); },
+            [field](T& self, const std::string& value) { CefString(&(self.*field)).FromString(value); }
+        );
+        return *this;
+    }
+
+    template <class Struct, class Handle>
+    CefClass&
+    def_handle(const char* name, Handle Struct::*field)
+    {
+        this->def_property(
+            name,
+            [field](const T& self) { return reinterpret_cast<std::uintptr_t>(self.*field); },
+            [field](T& self, std::uintptr_t value) { self.*field = reinterpret_cast<Handle>(value); }
+        );
+        return *this;
+    }
+};
+
+template <class Handle>
+Handle
+ToHandle(std::optional<std::uintptr_t> value)
+{
+    return reinterpret_cast<Handle>(value.value_or(0));
+}
+
+template <class Handle>
+std::uintptr_t
+FromHandle(Handle handle)
+{
+    return reinterpret_cast<std::uintptr_t>(handle);
+}
