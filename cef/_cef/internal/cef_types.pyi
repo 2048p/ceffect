@@ -1097,3 +1097,302 @@ class cef_errorcode_t(enum.IntEnum):
     Content-Length header when the connection is closed.
     """
 
+    ERR_INCOMPLETE_CHUNKED_ENCODING = -355
+    """
+    The HTTP response body is transferred with Chunked-Encoding, but the
+    terminating zero-length chunk was never sent when the connection is closed.
+    """
+
+    ERR_QUIC_PROTOCOL_ERROR = -356
+    """
+    There is a QUIC protocol error.
+    """
+
+    ERR_RESPONSE_HEADERS_TRUNCATED = -357
+    """
+    The HTTP headers were truncated by an EOF.
+    """
+
+    ERR_QUIC_HANDSHAKE_FAILED = -358
+    """
+    The QUIC crypto handshake failed.  This means that the server was unable
+    to read any requests sent, so they may be resent.
+    """
+
+    ERR_HTTP2_INADEQUATE_TRANSPORT_SECURITY = -360
+    """
+    Transport security is inadequate for the HTTP/2 version.
+    """
+
+    ERR_HTTP2_FLOW_CONTROL_ERROR = -361
+    """
+    The peer violated HTTP/2 flow control.
+    """
+
+    ERR_HTTP2_FRAME_SIZE_ERROR = -362
+    """
+    The peer sent an improperly sized HTTP/2 frame.
+    """
+
+    ERR_HTTP2_COMPRESSION_ERROR = -363
+    """
+    Decoding or encoding of compressed HTTP/2 headers failed.
+    """
+
+    ERR_PROXY_AUTH_REQUESTED_WITH_NO_CONNECTION = -364
+    """
+    Proxy Auth Requested without a valid Client Socket Handle.
+    """
+
+    ERR_HTTP_1_1_REQUIRED = -365
+    """
+    HTTP_1_1_REQUIRED error code received on HTTP/2 session.
+    """
+
+    ERR_PROXY_HTTP_1_1_REQUIRED = -366
+    """
+    HTTP_1_1_REQUIRED error code received on HTTP/2 session to proxy.
+    """
+
+    ERR_PAC_SCRIPT_TERMINATED = -367
+    """
+    The PAC script terminated fatally and must be reloaded.
+    """
+
+    ERR_INVALID_HTTP_RESPONSE = -370
+    """
+    The server was expected to return an HTTP/1.x response, but did not. Rather
+    than treat it as HTTP/0.9, this error is returned.
+    """
+
+    ERR_CONTENT_DECODING_INIT_FAILED = -371
+    """
+    Initializing content decoding failed.
+    """
+
+    ERR_HTTP2_RST_STREAM_NO_ERROR_RECEIVED = -372
+    """
+    Received HTTP/2 RST_STREAM frame with NO_ERROR error code.  This error should
+    be handled internally by HTTP/2 code, and should not make it above the
+    SpdyStream layer.
+    """
+
+    ERR_TOO_MANY_RETRIES = -375
+    """
+    An HTTP transaction was retried too many times due for authentication or
+    invalid certificates. This may be due to a bug in the net stack that would
+    otherwise infinite loop, or if the server or proxy continually requests fresh
+    credentials or presents a fresh invalid certificate.
+    """
+
+    ERR_HTTP2_STREAM_CLOSED = -376
+    """
+    Received an HTTP/2 frame on a closed stream.
+    """
+
+    ERR_HTTP_RESPONSE_CODE_FAILURE = -379
+    """
+    The server returned a non-2xx HTTP response code.
+
+    Note that this error is only used by certain APIs that interpret the HTTP
+    response itself. URLRequest for instance just passes most non-2xx
+    response back as success.
+    """
+
+    ERR_QUIC_CERT_ROOT_NOT_KNOWN = -380
+    """
+    The certificate presented on a QUIC connection does not chain to a known root
+    and the origin connected to is not on a list of domains where unknown roots
+    are allowed.
+    """
+
+    ERR_QUIC_GOAWAY_REQUEST_CAN_BE_RETRIED = -381
+    """
+    A GOAWAY frame has been received indicating that the request has not been
+    processed and is therefore safe to retry on a different connection.
+    """
+
+    ERR_TOO_MANY_ACCEPT_CH_RESTARTS = -382
+    """
+    The ACCEPT_CH restart has been triggered too many times
+    """
+
+    ERR_INCONSISTENT_IP_ADDRESS_SPACE = -383
+    """
+    The IP address space of the remote endpoint differed from the previous
+    observed value during the same request. Any cache entry for the affected
+    request should be invalidated.
+    """
+
+    ERR_CACHED_IP_ADDRESS_SPACE_BLOCKED_BY_LOCAL_NETWORK_ACCESS_POLICY = -384
+    """
+    The IP address space of the cached remote endpoint is blocked by private
+    network access check.
+    """
+
+    ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS = -385
+    """
+    The connection is blocked by private network access checks.
+    """
+
+    ERR_ZSTD_WINDOW_SIZE_TOO_BIG = -386
+    """
+    Content decoding failed due to the zstd window size being too big (over 8MB).
+    """
+
+    ERR_DICTIONARY_LOAD_FAILED = -387
+    """
+    The compression dictionary cannot be loaded.
+    """
+
+    ERR_UNEXPECTED_CONTENT_DICTIONARY_HEADER = -388
+    """
+    The header of dictionary compressed stream does not match the expected value.
+    """
+
+    ERR_CACHE_MISS = -400
+    """
+    The cache does not have the requested entry.
+    """
+
+    ERR_CACHE_READ_FAILURE = -401
+    """
+    Unable to read from the disk cache.
+    """
+
+    ERR_CACHE_WRITE_FAILURE = -402
+    """
+    Unable to write to the disk cache.
+    """
+
+    ERR_CACHE_OPERATION_NOT_SUPPORTED = -403
+    """
+    The operation is not supported for this entry.
+    """
+
+    ERR_CACHE_OPEN_FAILURE = -404
+    """
+    The disk cache is unable to open this entry.
+    """
+
+    ERR_CACHE_CREATE_FAILURE = -405
+    """
+    The disk cache is unable to create this entry.
+    """
+
+    ERR_CACHE_RACE = -406
+    """
+    Multiple transactions are racing to create disk cache entries. This is an
+    internal error returned from the HttpCache to the HttpCacheTransaction that
+    tells the transaction to restart the entry-creation logic because the state
+    of the cache has changed.
+    """
+
+    ERR_CACHE_CHECKSUM_READ_FAILURE = -407
+    """
+    The cache was unable to read a checksum record on an entry. This can be
+    returned from attempts to read from the cache. It is an internal error,
+    returned by the SimpleCache backend, but not by any URLRequest methods
+    or members.
+    """
+
+    ERR_CACHE_CHECKSUM_MISMATCH = -408
+    """
+    The cache found an entry with an invalid checksum. This can be returned from
+    attempts to read from the cache. It is an internal error, returned by the
+    SimpleCache backend, but not by any URLRequest methods or members.
+    """
+
+    ERR_CACHE_LOCK_TIMEOUT = -409
+    """
+    Internal error code for the HTTP cache. The cache lock timeout has fired.
+    """
+
+    ERR_CACHE_AUTH_FAILURE_AFTER_READ = -410
+    """
+    Received a challenge after the transaction has read some data, and the
+    credentials aren't available.  There isn't a way to get them at that point.
+    """
+
+    ERR_CACHE_ENTRY_NOT_SUITABLE = -411
+    """
+    Internal not-quite error code for the HTTP cache. In-memory hints suggest
+    that the cache entry would not have been usable with the transaction's
+    current configuration (e.g. load flags, mode, etc.)
+    """
+
+    ERR_CACHE_DOOM_FAILURE = -412
+    """
+    The disk cache is unable to doom this entry.
+    """
+
+    ERR_CACHE_OPEN_OR_CREATE_FAILURE = -413
+    """
+    The disk cache is unable to open or create this entry.
+    """
+
+    ERR_CACHE_COMPRESSION_FAILURE = -414
+    """
+    Zstd compression of a cache entry body failed.
+    """
+
+    ERR_INSECURE_RESPONSE = -501
+    """
+    The server's response was insecure (e.g. there was a cert error).
+    """
+
+    ERR_NO_PRIVATE_KEY_FOR_CERT = -502
+    """
+    An attempt to import a client certificate failed, as the user's key
+    database lacked a corresponding private key.
+    """
+
+    ERR_ADD_USER_CERT_FAILED = -503
+    """
+    An error adding a certificate to the OS certificate database.
+    """
+
+    ERR_INVALID_SIGNED_EXCHANGE = -504
+    """
+    An error occurred while handling a signed exchange.
+    """
+
+    ERR_INVALID_WEB_BUNDLE = -505
+    """
+    An error occurred while handling a Web Bundle source.
+    """
+
+    ERR_TRUST_TOKEN_OPERATION_FAILED = -506
+    """
+    A Trust Tokens protocol operation-executing request failed for one of a
+    number of reasons (precondition failure, internal error, bad response).
+    """
+
+    ERR_TRUST_TOKEN_OPERATION_SUCCESS_WITHOUT_SENDING_REQUEST = -507
+    """
+    When handling a Trust Tokens protocol operation-executing request, the system
+    was able to execute the request's Trust Tokens operation without sending the
+    request to its destination: for instance, the results could have been present
+    in a local cache (for redemption) or the operation could have been diverted
+    to a local provider (for "platform-provided" issuance).
+    """
+
+    ERR_HTTPENGINE_PROVIDER_IN_USE = -508
+    """
+    This is a placeholder value that should never be used within //net.
+
+    When Cronet APIs are being backed by HttpEngine (i.e., HttpEngineProvider is
+    being used), org.chromium.net.NetworkException#getCronetInternalErrorCode is
+    not supported (android.net.http.NetworkException#getCronetInternalErrorCode
+    does not exist). In this scenario, getCronetInternalErrorCode will always
+    return this error. This is a first step towards the deprecation of
+    getCronetInternalErrorCode.
+
+    Temporarily terminate, then restart, ITTT to avoid unsupported nesting.
+    LINT.ThenChange(
+         //tools/metrics/histograms/enums.xml:HTTPResponseAndNetErrorCodes,
+         //tools/metrics/histograms/enums.xml:NetErrorCodes,
+    )
+    LINT.IfChange(HTTPENGINE_PROVIDER_IN_USE)
+    """
+
