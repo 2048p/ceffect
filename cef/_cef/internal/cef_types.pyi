@@ -3147,3 +3147,289 @@ class cef_dom_form_control_type_t(enum.IntEnum):
 
     DOM_FORM_CONTROL_TYPE_BUTTON_RESET = 3
 
+    DOM_FORM_CONTROL_TYPE_BUTTON_POPOVER = 4
+
+    DOM_FORM_CONTROL_TYPE_FIELDSET = 5
+
+    DOM_FORM_CONTROL_TYPE_INPUT_BUTTON = 6
+
+    DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX = 7
+
+    DOM_FORM_CONTROL_TYPE_INPUT_COLOR = 8
+
+    DOM_FORM_CONTROL_TYPE_INPUT_DATE = 9
+
+    DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL = 10
+
+    DOM_FORM_CONTROL_TYPE_INPUT_EMAIL = 11
+
+    DOM_FORM_CONTROL_TYPE_INPUT_FILE = 12
+
+    DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN = 13
+
+    DOM_FORM_CONTROL_TYPE_INPUT_IMAGE = 14
+
+    DOM_FORM_CONTROL_TYPE_INPUT_MONTH = 15
+
+    DOM_FORM_CONTROL_TYPE_INPUT_NUMBER = 16
+
+    DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD = 17
+
+    DOM_FORM_CONTROL_TYPE_INPUT_RADIO = 18
+
+    DOM_FORM_CONTROL_TYPE_INPUT_RANGE = 19
+
+    DOM_FORM_CONTROL_TYPE_INPUT_RESET = 20
+
+    DOM_FORM_CONTROL_TYPE_INPUT_SEARCH = 21
+
+    DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT = 22
+
+    DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE = 23
+
+    DOM_FORM_CONTROL_TYPE_INPUT_TEXT = 24
+
+    DOM_FORM_CONTROL_TYPE_INPUT_TIME = 25
+
+    DOM_FORM_CONTROL_TYPE_INPUT_URL = 26
+
+    DOM_FORM_CONTROL_TYPE_INPUT_WEEK = 27
+
+    DOM_FORM_CONTROL_TYPE_OUTPUT = 28
+
+    DOM_FORM_CONTROL_TYPE_SELECT_ONE = 29
+
+    DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE = 30
+
+    DOM_FORM_CONTROL_TYPE_TEXT_AREA = 31
+
+    DOM_FORM_CONTROL_TYPE_NUM_VALUES = 32
+
+DOM_FORM_CONTROL_TYPE_UNSUPPORTED: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_UNSUPPORTED
+DOM_FORM_CONTROL_TYPE_BUTTON_BUTTON: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_BUTTON_BUTTON
+DOM_FORM_CONTROL_TYPE_BUTTON_SUBMIT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_BUTTON_SUBMIT
+DOM_FORM_CONTROL_TYPE_BUTTON_RESET: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_BUTTON_RESET
+DOM_FORM_CONTROL_TYPE_BUTTON_POPOVER: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_BUTTON_POPOVER
+DOM_FORM_CONTROL_TYPE_FIELDSET: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_FIELDSET
+DOM_FORM_CONTROL_TYPE_INPUT_BUTTON: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_BUTTON
+DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX
+DOM_FORM_CONTROL_TYPE_INPUT_COLOR: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_COLOR
+DOM_FORM_CONTROL_TYPE_INPUT_DATE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_DATE
+DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL
+DOM_FORM_CONTROL_TYPE_INPUT_EMAIL: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_EMAIL
+DOM_FORM_CONTROL_TYPE_INPUT_FILE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_FILE
+DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN
+DOM_FORM_CONTROL_TYPE_INPUT_IMAGE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_IMAGE
+DOM_FORM_CONTROL_TYPE_INPUT_MONTH: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_MONTH
+DOM_FORM_CONTROL_TYPE_INPUT_NUMBER: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_NUMBER
+DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD
+DOM_FORM_CONTROL_TYPE_INPUT_RADIO: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RADIO
+DOM_FORM_CONTROL_TYPE_INPUT_RANGE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RANGE
+DOM_FORM_CONTROL_TYPE_INPUT_RESET: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RESET
+DOM_FORM_CONTROL_TYPE_INPUT_SEARCH: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_SEARCH
+DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT
+DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE
+DOM_FORM_CONTROL_TYPE_INPUT_TEXT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TEXT
+DOM_FORM_CONTROL_TYPE_INPUT_TIME: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TIME
+DOM_FORM_CONTROL_TYPE_INPUT_URL: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_URL
+DOM_FORM_CONTROL_TYPE_INPUT_WEEK: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_WEEK
+DOM_FORM_CONTROL_TYPE_OUTPUT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_OUTPUT
+DOM_FORM_CONTROL_TYPE_SELECT_ONE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_SELECT_ONE
+DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE
+DOM_FORM_CONTROL_TYPE_TEXT_AREA: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_TEXT_AREA
+DOM_FORM_CONTROL_TYPE_NUM_VALUES: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_NUM_VALUES
+
+class cef_navigation_type_t(enum.IntEnum):
+    """
+    Navigation types.
+    """
+
+    NAVIGATION_LINK_CLICKED = 0
+
+    NAVIGATION_FORM_SUBMITTED = 1
+
+    NAVIGATION_BACK_FORWARD = 2
+
+    NAVIGATION_RELOAD = 3
+
+    NAVIGATION_FORM_RESUBMITTED = 4
+
+    NAVIGATION_OTHER = 5
+
+    NAVIGATION_NUM_VALUES = 6
+
+NAVIGATION_LINK_CLICKED: Final = cef_navigation_type_t.NAVIGATION_LINK_CLICKED
+NAVIGATION_FORM_SUBMITTED: Final = cef_navigation_type_t.NAVIGATION_FORM_SUBMITTED
+NAVIGATION_BACK_FORWARD: Final = cef_navigation_type_t.NAVIGATION_BACK_FORWARD
+NAVIGATION_RELOAD: Final = cef_navigation_type_t.NAVIGATION_RELOAD
+NAVIGATION_FORM_RESUBMITTED: Final = cef_navigation_type_t.NAVIGATION_FORM_RESUBMITTED
+NAVIGATION_OTHER: Final = cef_navigation_type_t.NAVIGATION_OTHER
+NAVIGATION_NUM_VALUES: Final = cef_navigation_type_t.NAVIGATION_NUM_VALUES
+
+class cef_download_interrupt_reason_t(enum.IntEnum):
+    """
+    Download interrupt reasons. Should be kept in sync with
+    Chromium's download::DownloadInterruptReason type.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_NONE = 0
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED = 1
+    """
+    Generic file operation failure.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_ACCESS_DENIED = 2
+    """
+    The file cannot be accessed due to security restrictions.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_NO_SPACE = 3
+    """
+    There is not enough room on the drive.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_NAME_TOO_LONG = 5
+    """
+    The directory or file name is too long.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TOO_LARGE = 6
+    """
+    The file is too large for the file system to handle.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_VIRUS_INFECTED = 7
+    """
+    The file contains a virus.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TRANSIENT_ERROR = 10
+    """
+    The file was in use. Too many files are opened at once. We have run out of
+    memory.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_BLOCKED = 11
+    """
+    The file was blocked due to local policy.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_SECURITY_CHECK_FAILED = 12
+    """
+    An attempt to check the safety of the download failed due to unexpected
+    reasons. See http://crbug.com/153212.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_TOO_SHORT = 13
+    """
+    An attempt was made to seek past the end of a file in opening
+    a file (as part of resuming a previously interrupted download).
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_HASH_MISMATCH = 14
+    """
+    The partial file didn't match the expected hash.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_FILE_SAME_AS_SOURCE = 15
+    """
+    The source and the target of the download were the same.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_FAILED = 20
+    """
+    Generic network failure.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_TIMEOUT = 21
+    """
+    The network operation timed out.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_DISCONNECTED = 22
+    """
+    The network connection has been lost.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_SERVER_DOWN = 23
+    """
+    The server has gone down.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_NETWORK_INVALID_REQUEST = 24
+    """
+    The network request was invalid. This may be due to the original URL or a
+    redirected URL:
+    - Having an unsupported scheme.
+    - Being an invalid URL.
+    - Being disallowed by policy.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_FAILED = 30
+    """
+    The server indicates that the operation has failed (generic).
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_NO_RANGE = 31
+    """
+    The server does not support range requests.
+    Internal use only:  must restart from the beginning.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_BAD_CONTENT = 33
+    """
+    The server does not have the requested data.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_UNAUTHORIZED = 34
+    """
+    Server didn't authorize access to resource.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CERT_PROBLEM = 35
+    """
+    Server certificate problem.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_FORBIDDEN = 36
+    """
+    Server access forbidden.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_UNREACHABLE = 37
+    """
+    Unexpected server response. This might indicate that the responding server
+    may not be the intended server.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CONTENT_LENGTH_MISMATCH = 38
+    """
+    The server sent fewer bytes than the content-length header. It may
+    indicate that the connection was closed prematurely, or the Content-Length
+    header was invalid. The download is only interrupted if strong validators
+    are present. Otherwise, it is treated as finished.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_SERVER_CROSS_ORIGIN_REDIRECT = 39
+    """
+    An unexpected cross-origin redirect happened.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED = 40
+    """
+    The user canceled the download.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN = 41
+    """
+    The user shut down the browser.
+    Internal use only:  resume pending downloads if possible.
+    """
+
+    CEF_DOWNLOAD_INTERRUPT_REASON_CRASH = 50
+    """
+    The browser crashed.
+    Internal use only:  resume pending downloads if possible.
+    """
+
