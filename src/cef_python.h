@@ -14,6 +14,38 @@ namespace py = pybind11;
 
 PYBIND11_DECLARE_HOLDER_TYPE(T, CefRefPtr<T>, true);
 
+namespace pybind11::detail
+{
+    template <>
+    struct type_caster<CefString>
+    {
+        PYBIND11_TYPE_CASTER(CefString, const_name("str"));
+
+        bool
+        load(handle source, bool)
+        {
+            Py_ssize_t length;
+            wchar_t*   data = PyUnicode_AsWideCharString(source.ptr(), &length);
+
+            if (!data)
+            {
+                PyErr_Clear();
+                return false;
+            }
+
+            value.FromWString(data, length);
+            PyMem_Free(data);
+            return true;
+        }
+
+        static handle
+        cast(const CefString& source, return_value_policy, handle)
+        {
+            return PyUnicode_FromWideChar(reinterpret_cast<const wchar_t*>(source.c_str()), source.length());
+        }
+    };
+}
+
 template <class T>
 class PyRefCounted : public T
 {
@@ -109,8 +141,8 @@ public:
     {
         this->def_property(
             name,
-            [field](const T& self) { return CefString(&(self.*field)).ToString(); },
-            [field](T& self, const std::string& value) { CefString(&(self.*field)).FromString(value); }
+            [field](const T& self) { return CefString(&(self.*field)); },
+            [field](T& self, const CefString& value) { CefString(&(self.*field)) = value; }
         );
         return *this;
     }
