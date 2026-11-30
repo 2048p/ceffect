@@ -1669,3 +1669,293 @@ ERR_SSL_NO_RENEGOTIATION: Final = cef_errorcode_t.ERR_SSL_NO_RENEGOTIATION
 ERR_WINSOCK_UNEXPECTED_WRITTEN_BYTES: Final = cef_errorcode_t.ERR_WINSOCK_UNEXPECTED_WRITTEN_BYTES
 ERR_SSL_DECOMPRESSION_FAILURE_ALERT: Final = cef_errorcode_t.ERR_SSL_DECOMPRESSION_FAILURE_ALERT
 ERR_SSL_BAD_RECORD_MAC_ALERT: Final = cef_errorcode_t.ERR_SSL_BAD_RECORD_MAC_ALERT
+ERR_PROXY_AUTH_REQUESTED: Final = cef_errorcode_t.ERR_PROXY_AUTH_REQUESTED
+ERR_PROXY_CONNECTION_FAILED: Final = cef_errorcode_t.ERR_PROXY_CONNECTION_FAILED
+ERR_MANDATORY_PROXY_CONFIGURATION_FAILED: Final = cef_errorcode_t.ERR_MANDATORY_PROXY_CONFIGURATION_FAILED
+ERR_PRECONNECT_MAX_SOCKET_LIMIT: Final = cef_errorcode_t.ERR_PRECONNECT_MAX_SOCKET_LIMIT
+ERR_SSL_CLIENT_AUTH_PRIVATE_KEY_ACCESS_DENIED: Final = cef_errorcode_t.ERR_SSL_CLIENT_AUTH_PRIVATE_KEY_ACCESS_DENIED
+ERR_SSL_CLIENT_AUTH_CERT_NO_PRIVATE_KEY: Final = cef_errorcode_t.ERR_SSL_CLIENT_AUTH_CERT_NO_PRIVATE_KEY
+ERR_PROXY_CERTIFICATE_INVALID: Final = cef_errorcode_t.ERR_PROXY_CERTIFICATE_INVALID
+ERR_NAME_RESOLUTION_FAILED: Final = cef_errorcode_t.ERR_NAME_RESOLUTION_FAILED
+ERR_NETWORK_ACCESS_DENIED: Final = cef_errorcode_t.ERR_NETWORK_ACCESS_DENIED
+ERR_TEMPORARILY_THROTTLED: Final = cef_errorcode_t.ERR_TEMPORARILY_THROTTLED
+ERR_SSL_CLIENT_AUTH_SIGNATURE_FAILED: Final = cef_errorcode_t.ERR_SSL_CLIENT_AUTH_SIGNATURE_FAILED
+ERR_MSG_TOO_BIG: Final = cef_errorcode_t.ERR_MSG_TOO_BIG
+ERR_WS_PROTOCOL_ERROR: Final = cef_errorcode_t.ERR_WS_PROTOCOL_ERROR
+ERR_ADDRESS_IN_USE: Final = cef_errorcode_t.ERR_ADDRESS_IN_USE
+ERR_SSL_PINNED_KEY_NOT_IN_CERT_CHAIN: Final = cef_errorcode_t.ERR_SSL_PINNED_KEY_NOT_IN_CERT_CHAIN
+ERR_CLIENT_AUTH_CERT_TYPE_UNSUPPORTED: Final = cef_errorcode_t.ERR_CLIENT_AUTH_CERT_TYPE_UNSUPPORTED
+ERR_SSL_DECRYPT_ERROR_ALERT: Final = cef_errorcode_t.ERR_SSL_DECRYPT_ERROR_ALERT
+ERR_WS_THROTTLE_QUEUE_TOO_LARGE: Final = cef_errorcode_t.ERR_WS_THROTTLE_QUEUE_TOO_LARGE
+ERR_SSL_SERVER_CERT_CHANGED: Final = cef_errorcode_t.ERR_SSL_SERVER_CERT_CHANGED
+ERR_SSL_UNRECOGNIZED_NAME_ALERT: Final = cef_errorcode_t.ERR_SSL_UNRECOGNIZED_NAME_ALERT
+ERR_SOCKET_SET_RECEIVE_BUFFER_SIZE_ERROR: Final = cef_errorcode_t.ERR_SOCKET_SET_RECEIVE_BUFFER_SIZE_ERROR
+ERR_SOCKET_SET_SEND_BUFFER_SIZE_ERROR: Final = cef_errorcode_t.ERR_SOCKET_SET_SEND_BUFFER_SIZE_ERROR
+ERR_SOCKET_RECEIVE_BUFFER_SIZE_UNCHANGEABLE: Final = cef_errorcode_t.ERR_SOCKET_RECEIVE_BUFFER_SIZE_UNCHANGEABLE
+ERR_SOCKET_SEND_BUFFER_SIZE_UNCHANGEABLE: Final = cef_errorcode_t.ERR_SOCKET_SEND_BUFFER_SIZE_UNCHANGEABLE
+ERR_SSL_CLIENT_AUTH_CERT_BAD_FORMAT: Final = cef_errorcode_t.ERR_SSL_CLIENT_AUTH_CERT_BAD_FORMAT
+ERR_ICANN_NAME_COLLISION: Final = cef_errorcode_t.ERR_ICANN_NAME_COLLISION
+ERR_SSL_SERVER_CERT_BAD_FORMAT: Final = cef_errorcode_t.ERR_SSL_SERVER_CERT_BAD_FORMAT
+ERR_CT_STH_PARSING_FAILED: Final = cef_errorcode_t.ERR_CT_STH_PARSING_FAILED
+ERR_CT_STH_INCOMPLETE: Final = cef_errorcode_t.ERR_CT_STH_INCOMPLETE
+ERR_UNABLE_TO_REUSE_CONNECTION_FOR_PROXY_AUTH: Final = cef_errorcode_t.ERR_UNABLE_TO_REUSE_CONNECTION_FOR_PROXY_AUTH
+ERR_CT_CONSISTENCY_PROOF_PARSING_FAILED: Final = cef_errorcode_t.ERR_CT_CONSISTENCY_PROOF_PARSING_FAILED
+ERR_SSL_OBSOLETE_CIPHER: Final = cef_errorcode_t.ERR_SSL_OBSOLETE_CIPHER
+ERR_WS_UPGRADE: Final = cef_errorcode_t.ERR_WS_UPGRADE
+ERR_READ_IF_READY_NOT_IMPLEMENTED: Final = cef_errorcode_t.ERR_READ_IF_READY_NOT_IMPLEMENTED
+ERR_NO_BUFFER_SPACE: Final = cef_errorcode_t.ERR_NO_BUFFER_SPACE
+ERR_SSL_CLIENT_AUTH_NO_COMMON_ALGORITHMS: Final = cef_errorcode_t.ERR_SSL_CLIENT_AUTH_NO_COMMON_ALGORITHMS
+ERR_EARLY_DATA_REJECTED: Final = cef_errorcode_t.ERR_EARLY_DATA_REJECTED
+ERR_WRONG_VERSION_ON_EARLY_DATA: Final = cef_errorcode_t.ERR_WRONG_VERSION_ON_EARLY_DATA
+ERR_TLS13_DOWNGRADE_DETECTED: Final = cef_errorcode_t.ERR_TLS13_DOWNGRADE_DETECTED
+ERR_SSL_KEY_USAGE_INCOMPATIBLE: Final = cef_errorcode_t.ERR_SSL_KEY_USAGE_INCOMPATIBLE
+ERR_INVALID_ECH_CONFIG_LIST: Final = cef_errorcode_t.ERR_INVALID_ECH_CONFIG_LIST
+ERR_ECH_NOT_NEGOTIATED: Final = cef_errorcode_t.ERR_ECH_NOT_NEGOTIATED
+ERR_ECH_FALLBACK_CERTIFICATE_INVALID: Final = cef_errorcode_t.ERR_ECH_FALLBACK_CERTIFICATE_INVALID
+ERR_PROXY_UNABLE_TO_CONNECT_TO_DESTINATION: Final = cef_errorcode_t.ERR_PROXY_UNABLE_TO_CONNECT_TO_DESTINATION
+ERR_PROXY_DELEGATE_CANCELED_CONNECT_REQUEST: Final = cef_errorcode_t.ERR_PROXY_DELEGATE_CANCELED_CONNECT_REQUEST
+ERR_PROXY_DELEGATE_CANCELED_CONNECT_RESPONSE: Final = cef_errorcode_t.ERR_PROXY_DELEGATE_CANCELED_CONNECT_RESPONSE
+ERR_CERT_COMMON_NAME_INVALID: Final = cef_errorcode_t.ERR_CERT_COMMON_NAME_INVALID
+ERR_CERT_DATE_INVALID: Final = cef_errorcode_t.ERR_CERT_DATE_INVALID
+ERR_CERT_AUTHORITY_INVALID: Final = cef_errorcode_t.ERR_CERT_AUTHORITY_INVALID
+ERR_CERT_CONTAINS_ERRORS: Final = cef_errorcode_t.ERR_CERT_CONTAINS_ERRORS
+ERR_CERT_NO_REVOCATION_MECHANISM: Final = cef_errorcode_t.ERR_CERT_NO_REVOCATION_MECHANISM
+ERR_CERT_UNABLE_TO_CHECK_REVOCATION: Final = cef_errorcode_t.ERR_CERT_UNABLE_TO_CHECK_REVOCATION
+ERR_CERT_REVOKED: Final = cef_errorcode_t.ERR_CERT_REVOKED
+ERR_CERT_INVALID: Final = cef_errorcode_t.ERR_CERT_INVALID
+ERR_CERT_WEAK_SIGNATURE_ALGORITHM: Final = cef_errorcode_t.ERR_CERT_WEAK_SIGNATURE_ALGORITHM
+ERR_CERT_NON_UNIQUE_NAME: Final = cef_errorcode_t.ERR_CERT_NON_UNIQUE_NAME
+ERR_CERT_WEAK_KEY: Final = cef_errorcode_t.ERR_CERT_WEAK_KEY
+ERR_CERT_NAME_CONSTRAINT_VIOLATION: Final = cef_errorcode_t.ERR_CERT_NAME_CONSTRAINT_VIOLATION
+ERR_CERT_VALIDITY_TOO_LONG: Final = cef_errorcode_t.ERR_CERT_VALIDITY_TOO_LONG
+ERR_CERTIFICATE_TRANSPARENCY_REQUIRED: Final = cef_errorcode_t.ERR_CERTIFICATE_TRANSPARENCY_REQUIRED
+ERR_CERT_KNOWN_INTERCEPTION_BLOCKED: Final = cef_errorcode_t.ERR_CERT_KNOWN_INTERCEPTION_BLOCKED
+ERR_CERT_SELF_SIGNED_LOCAL_NETWORK: Final = cef_errorcode_t.ERR_CERT_SELF_SIGNED_LOCAL_NETWORK
+ERR_CERT_END: Final = cef_errorcode_t.ERR_CERT_END
+ERR_INVALID_URL: Final = cef_errorcode_t.ERR_INVALID_URL
+ERR_DISALLOWED_URL_SCHEME: Final = cef_errorcode_t.ERR_DISALLOWED_URL_SCHEME
+ERR_UNKNOWN_URL_SCHEME: Final = cef_errorcode_t.ERR_UNKNOWN_URL_SCHEME
+ERR_INVALID_REDIRECT: Final = cef_errorcode_t.ERR_INVALID_REDIRECT
+ERR_TOO_MANY_REDIRECTS: Final = cef_errorcode_t.ERR_TOO_MANY_REDIRECTS
+ERR_UNSAFE_REDIRECT: Final = cef_errorcode_t.ERR_UNSAFE_REDIRECT
+ERR_UNSAFE_PORT: Final = cef_errorcode_t.ERR_UNSAFE_PORT
+ERR_INVALID_RESPONSE: Final = cef_errorcode_t.ERR_INVALID_RESPONSE
+ERR_INVALID_CHUNKED_ENCODING: Final = cef_errorcode_t.ERR_INVALID_CHUNKED_ENCODING
+ERR_METHOD_NOT_SUPPORTED: Final = cef_errorcode_t.ERR_METHOD_NOT_SUPPORTED
+ERR_UNEXPECTED_PROXY_AUTH: Final = cef_errorcode_t.ERR_UNEXPECTED_PROXY_AUTH
+ERR_EMPTY_RESPONSE: Final = cef_errorcode_t.ERR_EMPTY_RESPONSE
+ERR_RESPONSE_HEADERS_TOO_BIG: Final = cef_errorcode_t.ERR_RESPONSE_HEADERS_TOO_BIG
+ERR_PAC_SCRIPT_FAILED: Final = cef_errorcode_t.ERR_PAC_SCRIPT_FAILED
+ERR_REQUEST_RANGE_NOT_SATISFIABLE: Final = cef_errorcode_t.ERR_REQUEST_RANGE_NOT_SATISFIABLE
+ERR_MALFORMED_IDENTITY: Final = cef_errorcode_t.ERR_MALFORMED_IDENTITY
+ERR_CONTENT_DECODING_FAILED: Final = cef_errorcode_t.ERR_CONTENT_DECODING_FAILED
+ERR_NETWORK_IO_SUSPENDED: Final = cef_errorcode_t.ERR_NETWORK_IO_SUSPENDED
+ERR_NO_SUPPORTED_PROXIES: Final = cef_errorcode_t.ERR_NO_SUPPORTED_PROXIES
+ERR_HTTP2_PROTOCOL_ERROR: Final = cef_errorcode_t.ERR_HTTP2_PROTOCOL_ERROR
+ERR_INVALID_AUTH_CREDENTIALS: Final = cef_errorcode_t.ERR_INVALID_AUTH_CREDENTIALS
+ERR_UNSUPPORTED_AUTH_SCHEME: Final = cef_errorcode_t.ERR_UNSUPPORTED_AUTH_SCHEME
+ERR_ENCODING_DETECTION_FAILED: Final = cef_errorcode_t.ERR_ENCODING_DETECTION_FAILED
+ERR_MISSING_AUTH_CREDENTIALS: Final = cef_errorcode_t.ERR_MISSING_AUTH_CREDENTIALS
+ERR_UNEXPECTED_SECURITY_LIBRARY_STATUS: Final = cef_errorcode_t.ERR_UNEXPECTED_SECURITY_LIBRARY_STATUS
+ERR_MISCONFIGURED_AUTH_ENVIRONMENT: Final = cef_errorcode_t.ERR_MISCONFIGURED_AUTH_ENVIRONMENT
+ERR_UNDOCUMENTED_SECURITY_LIBRARY_STATUS: Final = cef_errorcode_t.ERR_UNDOCUMENTED_SECURITY_LIBRARY_STATUS
+ERR_RESPONSE_BODY_TOO_BIG_TO_DRAIN: Final = cef_errorcode_t.ERR_RESPONSE_BODY_TOO_BIG_TO_DRAIN
+ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_LENGTH: Final = cef_errorcode_t.ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_LENGTH
+ERR_INCOMPLETE_HTTP2_HEADERS: Final = cef_errorcode_t.ERR_INCOMPLETE_HTTP2_HEADERS
+ERR_PAC_NOT_IN_DHCP: Final = cef_errorcode_t.ERR_PAC_NOT_IN_DHCP
+ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION: Final = cef_errorcode_t.ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION
+ERR_RESPONSE_HEADERS_MULTIPLE_LOCATION: Final = cef_errorcode_t.ERR_RESPONSE_HEADERS_MULTIPLE_LOCATION
+ERR_HTTP2_SERVER_REFUSED_STREAM: Final = cef_errorcode_t.ERR_HTTP2_SERVER_REFUSED_STREAM
+ERR_HTTP2_PING_FAILED: Final = cef_errorcode_t.ERR_HTTP2_PING_FAILED
+ERR_CONTENT_LENGTH_MISMATCH: Final = cef_errorcode_t.ERR_CONTENT_LENGTH_MISMATCH
+ERR_INCOMPLETE_CHUNKED_ENCODING: Final = cef_errorcode_t.ERR_INCOMPLETE_CHUNKED_ENCODING
+ERR_QUIC_PROTOCOL_ERROR: Final = cef_errorcode_t.ERR_QUIC_PROTOCOL_ERROR
+ERR_RESPONSE_HEADERS_TRUNCATED: Final = cef_errorcode_t.ERR_RESPONSE_HEADERS_TRUNCATED
+ERR_QUIC_HANDSHAKE_FAILED: Final = cef_errorcode_t.ERR_QUIC_HANDSHAKE_FAILED
+ERR_HTTP2_INADEQUATE_TRANSPORT_SECURITY: Final = cef_errorcode_t.ERR_HTTP2_INADEQUATE_TRANSPORT_SECURITY
+ERR_HTTP2_FLOW_CONTROL_ERROR: Final = cef_errorcode_t.ERR_HTTP2_FLOW_CONTROL_ERROR
+ERR_HTTP2_FRAME_SIZE_ERROR: Final = cef_errorcode_t.ERR_HTTP2_FRAME_SIZE_ERROR
+ERR_HTTP2_COMPRESSION_ERROR: Final = cef_errorcode_t.ERR_HTTP2_COMPRESSION_ERROR
+ERR_PROXY_AUTH_REQUESTED_WITH_NO_CONNECTION: Final = cef_errorcode_t.ERR_PROXY_AUTH_REQUESTED_WITH_NO_CONNECTION
+ERR_HTTP_1_1_REQUIRED: Final = cef_errorcode_t.ERR_HTTP_1_1_REQUIRED
+ERR_PROXY_HTTP_1_1_REQUIRED: Final = cef_errorcode_t.ERR_PROXY_HTTP_1_1_REQUIRED
+ERR_PAC_SCRIPT_TERMINATED: Final = cef_errorcode_t.ERR_PAC_SCRIPT_TERMINATED
+ERR_INVALID_HTTP_RESPONSE: Final = cef_errorcode_t.ERR_INVALID_HTTP_RESPONSE
+ERR_CONTENT_DECODING_INIT_FAILED: Final = cef_errorcode_t.ERR_CONTENT_DECODING_INIT_FAILED
+ERR_HTTP2_RST_STREAM_NO_ERROR_RECEIVED: Final = cef_errorcode_t.ERR_HTTP2_RST_STREAM_NO_ERROR_RECEIVED
+ERR_TOO_MANY_RETRIES: Final = cef_errorcode_t.ERR_TOO_MANY_RETRIES
+ERR_HTTP2_STREAM_CLOSED: Final = cef_errorcode_t.ERR_HTTP2_STREAM_CLOSED
+ERR_HTTP_RESPONSE_CODE_FAILURE: Final = cef_errorcode_t.ERR_HTTP_RESPONSE_CODE_FAILURE
+ERR_QUIC_CERT_ROOT_NOT_KNOWN: Final = cef_errorcode_t.ERR_QUIC_CERT_ROOT_NOT_KNOWN
+ERR_QUIC_GOAWAY_REQUEST_CAN_BE_RETRIED: Final = cef_errorcode_t.ERR_QUIC_GOAWAY_REQUEST_CAN_BE_RETRIED
+ERR_TOO_MANY_ACCEPT_CH_RESTARTS: Final = cef_errorcode_t.ERR_TOO_MANY_ACCEPT_CH_RESTARTS
+ERR_INCONSISTENT_IP_ADDRESS_SPACE: Final = cef_errorcode_t.ERR_INCONSISTENT_IP_ADDRESS_SPACE
+ERR_CACHED_IP_ADDRESS_SPACE_BLOCKED_BY_LOCAL_NETWORK_ACCESS_POLICY: Final = (
+    cef_errorcode_t.ERR_CACHED_IP_ADDRESS_SPACE_BLOCKED_BY_LOCAL_NETWORK_ACCESS_POLICY
+)
+ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS: Final = cef_errorcode_t.ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS
+ERR_ZSTD_WINDOW_SIZE_TOO_BIG: Final = cef_errorcode_t.ERR_ZSTD_WINDOW_SIZE_TOO_BIG
+ERR_DICTIONARY_LOAD_FAILED: Final = cef_errorcode_t.ERR_DICTIONARY_LOAD_FAILED
+ERR_UNEXPECTED_CONTENT_DICTIONARY_HEADER: Final = cef_errorcode_t.ERR_UNEXPECTED_CONTENT_DICTIONARY_HEADER
+ERR_CACHE_MISS: Final = cef_errorcode_t.ERR_CACHE_MISS
+ERR_CACHE_READ_FAILURE: Final = cef_errorcode_t.ERR_CACHE_READ_FAILURE
+ERR_CACHE_WRITE_FAILURE: Final = cef_errorcode_t.ERR_CACHE_WRITE_FAILURE
+ERR_CACHE_OPERATION_NOT_SUPPORTED: Final = cef_errorcode_t.ERR_CACHE_OPERATION_NOT_SUPPORTED
+ERR_CACHE_OPEN_FAILURE: Final = cef_errorcode_t.ERR_CACHE_OPEN_FAILURE
+ERR_CACHE_CREATE_FAILURE: Final = cef_errorcode_t.ERR_CACHE_CREATE_FAILURE
+ERR_CACHE_RACE: Final = cef_errorcode_t.ERR_CACHE_RACE
+ERR_CACHE_CHECKSUM_READ_FAILURE: Final = cef_errorcode_t.ERR_CACHE_CHECKSUM_READ_FAILURE
+ERR_CACHE_CHECKSUM_MISMATCH: Final = cef_errorcode_t.ERR_CACHE_CHECKSUM_MISMATCH
+ERR_CACHE_LOCK_TIMEOUT: Final = cef_errorcode_t.ERR_CACHE_LOCK_TIMEOUT
+ERR_CACHE_AUTH_FAILURE_AFTER_READ: Final = cef_errorcode_t.ERR_CACHE_AUTH_FAILURE_AFTER_READ
+ERR_CACHE_ENTRY_NOT_SUITABLE: Final = cef_errorcode_t.ERR_CACHE_ENTRY_NOT_SUITABLE
+ERR_CACHE_DOOM_FAILURE: Final = cef_errorcode_t.ERR_CACHE_DOOM_FAILURE
+ERR_CACHE_OPEN_OR_CREATE_FAILURE: Final = cef_errorcode_t.ERR_CACHE_OPEN_OR_CREATE_FAILURE
+ERR_CACHE_COMPRESSION_FAILURE: Final = cef_errorcode_t.ERR_CACHE_COMPRESSION_FAILURE
+ERR_INSECURE_RESPONSE: Final = cef_errorcode_t.ERR_INSECURE_RESPONSE
+ERR_NO_PRIVATE_KEY_FOR_CERT: Final = cef_errorcode_t.ERR_NO_PRIVATE_KEY_FOR_CERT
+ERR_ADD_USER_CERT_FAILED: Final = cef_errorcode_t.ERR_ADD_USER_CERT_FAILED
+ERR_INVALID_SIGNED_EXCHANGE: Final = cef_errorcode_t.ERR_INVALID_SIGNED_EXCHANGE
+ERR_INVALID_WEB_BUNDLE: Final = cef_errorcode_t.ERR_INVALID_WEB_BUNDLE
+ERR_TRUST_TOKEN_OPERATION_FAILED: Final = cef_errorcode_t.ERR_TRUST_TOKEN_OPERATION_FAILED
+ERR_TRUST_TOKEN_OPERATION_SUCCESS_WITHOUT_SENDING_REQUEST: Final = (
+    cef_errorcode_t.ERR_TRUST_TOKEN_OPERATION_SUCCESS_WITHOUT_SENDING_REQUEST
+)
+ERR_HTTPENGINE_PROVIDER_IN_USE: Final = cef_errorcode_t.ERR_HTTPENGINE_PROVIDER_IN_USE
+ERR_PKCS12_IMPORT_BAD_PASSWORD: Final = cef_errorcode_t.ERR_PKCS12_IMPORT_BAD_PASSWORD
+ERR_PKCS12_IMPORT_FAILED: Final = cef_errorcode_t.ERR_PKCS12_IMPORT_FAILED
+ERR_IMPORT_CA_CERT_NOT_CA: Final = cef_errorcode_t.ERR_IMPORT_CA_CERT_NOT_CA
+ERR_IMPORT_CERT_ALREADY_EXISTS: Final = cef_errorcode_t.ERR_IMPORT_CERT_ALREADY_EXISTS
+ERR_IMPORT_CA_CERT_FAILED: Final = cef_errorcode_t.ERR_IMPORT_CA_CERT_FAILED
+ERR_IMPORT_SERVER_CERT_FAILED: Final = cef_errorcode_t.ERR_IMPORT_SERVER_CERT_FAILED
+ERR_PKCS12_IMPORT_INVALID_MAC: Final = cef_errorcode_t.ERR_PKCS12_IMPORT_INVALID_MAC
+ERR_PKCS12_IMPORT_INVALID_FILE: Final = cef_errorcode_t.ERR_PKCS12_IMPORT_INVALID_FILE
+ERR_PKCS12_IMPORT_UNSUPPORTED: Final = cef_errorcode_t.ERR_PKCS12_IMPORT_UNSUPPORTED
+ERR_KEY_GENERATION_FAILED: Final = cef_errorcode_t.ERR_KEY_GENERATION_FAILED
+ERR_PRIVATE_KEY_EXPORT_FAILED: Final = cef_errorcode_t.ERR_PRIVATE_KEY_EXPORT_FAILED
+ERR_SELF_SIGNED_CERT_GENERATION_FAILED: Final = cef_errorcode_t.ERR_SELF_SIGNED_CERT_GENERATION_FAILED
+ERR_CERT_DATABASE_CHANGED: Final = cef_errorcode_t.ERR_CERT_DATABASE_CHANGED
+ERR_CERT_VERIFIER_CHANGED: Final = cef_errorcode_t.ERR_CERT_VERIFIER_CHANGED
+ERR_DNS_MALFORMED_RESPONSE: Final = cef_errorcode_t.ERR_DNS_MALFORMED_RESPONSE
+ERR_DNS_SERVER_REQUIRES_TCP: Final = cef_errorcode_t.ERR_DNS_SERVER_REQUIRES_TCP
+ERR_DNS_TIMED_OUT: Final = cef_errorcode_t.ERR_DNS_TIMED_OUT
+ERR_DNS_CACHE_MISS: Final = cef_errorcode_t.ERR_DNS_CACHE_MISS
+ERR_DNS_SEARCH_EMPTY: Final = cef_errorcode_t.ERR_DNS_SEARCH_EMPTY
+ERR_DNS_SORT_ERROR: Final = cef_errorcode_t.ERR_DNS_SORT_ERROR
+ERR_DNS_SECURE_RESOLVER_HOSTNAME_RESOLUTION_FAILED: Final = (
+    cef_errorcode_t.ERR_DNS_SECURE_RESOLVER_HOSTNAME_RESOLUTION_FAILED
+)
+ERR_DNS_NAME_HTTPS_ONLY: Final = cef_errorcode_t.ERR_DNS_NAME_HTTPS_ONLY
+ERR_DNS_REQUEST_CANCELLED: Final = cef_errorcode_t.ERR_DNS_REQUEST_CANCELLED
+ERR_DNS_NO_MATCHING_SUPPORTED_ALPN: Final = cef_errorcode_t.ERR_DNS_NO_MATCHING_SUPPORTED_ALPN
+ERR_DNS_SECURE_PROBE_RECORD_INVALID: Final = cef_errorcode_t.ERR_DNS_SECURE_PROBE_RECORD_INVALID
+ERR_DNS_CACHE_INVALIDATION_IN_PROGRESS: Final = cef_errorcode_t.ERR_DNS_CACHE_INVALIDATION_IN_PROGRESS
+ERR_DNS_FORMAT_ERROR: Final = cef_errorcode_t.ERR_DNS_FORMAT_ERROR
+ERR_DNS_SERVER_FAILURE: Final = cef_errorcode_t.ERR_DNS_SERVER_FAILURE
+ERR_DNS_NOT_IMPLEMENTED: Final = cef_errorcode_t.ERR_DNS_NOT_IMPLEMENTED
+ERR_DNS_REFUSED: Final = cef_errorcode_t.ERR_DNS_REFUSED
+ERR_DNS_OTHER_FAILURE: Final = cef_errorcode_t.ERR_DNS_OTHER_FAILURE
+ERR_BLOB_INVALID_CONSTRUCTION_ARGUMENTS: Final = cef_errorcode_t.ERR_BLOB_INVALID_CONSTRUCTION_ARGUMENTS
+ERR_BLOB_OUT_OF_MEMORY: Final = cef_errorcode_t.ERR_BLOB_OUT_OF_MEMORY
+ERR_BLOB_FILE_WRITE_FAILED: Final = cef_errorcode_t.ERR_BLOB_FILE_WRITE_FAILED
+ERR_BLOB_SOURCE_DIED_IN_TRANSIT: Final = cef_errorcode_t.ERR_BLOB_SOURCE_DIED_IN_TRANSIT
+ERR_BLOB_DEREFERENCED_WHILE_BUILDING: Final = cef_errorcode_t.ERR_BLOB_DEREFERENCED_WHILE_BUILDING
+ERR_BLOB_REFERENCED_BLOB_BROKEN: Final = cef_errorcode_t.ERR_BLOB_REFERENCED_BLOB_BROKEN
+ERR_BLOB_REFERENCED_FILE_UNAVAILABLE: Final = cef_errorcode_t.ERR_BLOB_REFERENCED_FILE_UNAVAILABLE
+
+class cef_transition_type_t(enum.IntFlag):
+    """
+    Transition type for a request. Made up of one source value and 0 or more
+    qualifiers.
+    """
+
+    TT_LINK = 0
+    """
+    Source is a link click or the JavaScript window.open function. This is
+    also the default value for requests like sub-resource loads that are not
+    navigations.
+    """
+
+    TT_EXPLICIT = 1
+    """
+    Source is some other "explicit" navigation. This is the default value for
+    navigations where the actual type is unknown. See also
+    TT_DIRECT_LOAD_FLAG.
+    """
+
+    TT_AUTO_BOOKMARK = 2
+    """
+    User got to this page through a suggestion in the UI (for example, via the
+    destinations page). Chrome style only.
+    """
+
+    TT_AUTO_SUBFRAME = 3
+    """
+    Source is a subframe navigation. This is any content that is automatically
+    loaded in a non-toplevel frame. For example, if a page consists of several
+    frames containing ads, those ad URLs will have this transition type.
+    The user may not even realize the content in these pages is a separate
+    frame, so may not care about the URL.
+    """
+
+    TT_MANUAL_SUBFRAME = 4
+    """
+    Source is a subframe navigation explicitly requested by the user that will
+    generate new navigation entries in the back/forward list. These are
+    probably more important than frames that were automatically loaded in
+    the background because the user probably cares about the fact that this
+    link was loaded.
+    """
+
+    TT_GENERATED = 5
+    """
+    User got to this page by typing in the URL bar and selecting an entry
+    that did not look like a URL.  For example, a match might have the URL
+    of a Google search result page, but appear like "Search Google for ...".
+    These are not quite the same as EXPLICIT navigations because the user
+    didn't type or see the destination URL. Chrome style only.
+    See also TT_KEYWORD.
+    """
+
+    TT_AUTO_TOPLEVEL = 6
+    """
+    This is a toplevel navigation. This is any content that is automatically
+    loaded in a toplevel frame.  For example, opening a tab to show the ASH
+    screen saver, opening the devtools window, opening the NTP after the safe
+    browsing warning, opening web-based dialog boxes are examples of
+    AUTO_TOPLEVEL navigations. Chrome style only.
+    """
+
+    TT_FORM_SUBMIT = 7
+    """
+    Source is a form submission by the user. NOTE: In some situations
+    submitting a form does not result in this transition type. This can happen
+    if the form uses a script to submit the contents.
+    """
+
+    TT_RELOAD = 8
+    """
+    Source is a "reload" of the page via the Reload function or by re-visiting
+    the same URL. NOTE: This is distinct from the concept of whether a
+    particular load uses "reload semantics" (i.e. bypasses cached data).
+    """
+
+    TT_KEYWORD = 9
+    """
+    The url was generated from a replaceable keyword other than the default
+    search provider. If the user types a keyword (which also applies to
+    tab-to-search) in the omnibox this qualifier is applied to the transition
+    type of the generated url. TemplateURLModel then may generate an
+    additional visit with a transition type of TT_KEYWORD_GENERATED against
+    the url 'http://' + keyword. For example, if you do a tab-to-search
+    against wikipedia the generated url has a transition qualifer of
+    TT_KEYWORD, and TemplateURLModel generates a visit for 'wikipedia.org'
+    with a transition type of TT_KEYWORD_GENERATED. Chrome style only.
+    """
+
+    TT_KEYWORD_GENERATED = 10
+    """
+    Corresponds to a visit generated for a keyword. See description of
+    TT_KEYWORD for more details. Chrome style only.
+    """
+
