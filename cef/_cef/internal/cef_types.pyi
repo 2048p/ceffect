@@ -2254,3 +2254,302 @@ class cef_gesture_command_t(enum.IntEnum):
 
     CEF_GESTURE_COMMAND_FORWARD = 1
 
+CEF_GESTURE_COMMAND_BACK: Final = cef_gesture_command_t.CEF_GESTURE_COMMAND_BACK
+CEF_GESTURE_COMMAND_FORWARD: Final = cef_gesture_command_t.CEF_GESTURE_COMMAND_FORWARD
+
+class cef_scheme_options_t(enum.IntFlag):
+    """
+    Configuration options for registering a custom scheme.
+    These values are used when calling AddCustomScheme.
+    """
+
+    CEF_SCHEME_OPTION_NONE = 0
+
+    CEF_SCHEME_OPTION_STANDARD = 1
+    """
+    If CEF_SCHEME_OPTION_STANDARD is set the scheme will be treated as a
+    standard scheme. Standard schemes are subject to URL canonicalization and
+    parsing rules as defined in the Common Internet Scheme Syntax RFC 1738
+    Section 3.1 available at http://www.ietf.org/rfc/rfc1738.txt
+
+    In particular, the syntax for standard scheme URLs must be of the form:
+    <pre>
+     [scheme]://[username]:[password]@[host]:[port]/[url-path]
+    </pre> Standard scheme URLs must have a host component that is a fully
+    qualified domain name as defined in Section 3.5 of RFC 1034 [13] and
+    Section 2.1 of RFC 1123. These URLs will be canonicalized to
+    "scheme://host/path" in the simplest case and
+    "scheme://username:password@host:port/path" in the most explicit case. For
+    example, "scheme:host/path" and "scheme:///host/path" will both be
+    canonicalized to "scheme://host/path". The origin of a standard scheme URL
+    is the combination of scheme, host and port (i.e., "scheme://host:port" in
+    the most explicit case).
+
+    For non-standard scheme URLs only the "scheme:" component is parsed and
+    canonicalized. The remainder of the URL will be passed to the handler as-
+    is. For example, "scheme:///some%20text" will remain the same.
+    Non-standard scheme URLs cannot be used as a target for form submission.
+    """
+
+    CEF_SCHEME_OPTION_LOCAL = 2
+    """
+    If CEF_SCHEME_OPTION_LOCAL is set the scheme will be treated with the same
+    security rules as those applied to "file" URLs. Normal pages cannot link
+    to or access local URLs. Also, by default, local URLs can only perform
+    XMLHttpRequest calls to the same URL (origin + path) that originated the
+    request. To allow XMLHttpRequest calls from a local URL to other URLs with
+    the same origin set the CefSettings.file_access_from_file_urls_allowed
+    value to true (1). To allow XMLHttpRequest calls from a local URL to all
+    origins set the CefSettings.universal_access_from_file_urls_allowed value
+    to true (1).
+    """
+
+    CEF_SCHEME_OPTION_DISPLAY_ISOLATED = 4
+    """
+    If CEF_SCHEME_OPTION_DISPLAY_ISOLATED is set the scheme can only be
+    displayed from other content hosted with the same scheme. For example,
+    pages in other origins cannot create iframes or hyperlinks to URLs with
+    the scheme. For schemes that must be accessible from other schemes don't
+    set this, set CEF_SCHEME_OPTION_CORS_ENABLED, and use CORS
+    "Access-Control-Allow-Origin" headers to further restrict access.
+    """
+
+    CEF_SCHEME_OPTION_SECURE = 8
+    """
+    If CEF_SCHEME_OPTION_SECURE is set the scheme will be treated with the
+    same security rules as those applied to "https" URLs. For example, loading
+    this scheme from other secure schemes will not trigger mixed content
+    warnings.
+    """
+
+    CEF_SCHEME_OPTION_CORS_ENABLED = 16
+    """
+    If CEF_SCHEME_OPTION_CORS_ENABLED is set the scheme can be sent CORS
+    requests. This value should be set in most cases where
+    CEF_SCHEME_OPTION_STANDARD is set.
+    """
+
+    CEF_SCHEME_OPTION_CSP_BYPASSING = 32
+    """
+    If CEF_SCHEME_OPTION_CSP_BYPASSING is set the scheme can bypass Content-
+    Security-Policy (CSP) checks. This value should not be set in most cases
+    where CEF_SCHEME_OPTION_STANDARD is set.
+    """
+
+    CEF_SCHEME_OPTION_FETCH_ENABLED = 64
+    """
+    If CEF_SCHEME_OPTION_FETCH_ENABLED is set the scheme can perform Fetch API
+    requests.
+    """
+
+CEF_SCHEME_OPTION_NONE: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_NONE
+CEF_SCHEME_OPTION_STANDARD: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_STANDARD
+CEF_SCHEME_OPTION_LOCAL: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_LOCAL
+CEF_SCHEME_OPTION_DISPLAY_ISOLATED: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_DISPLAY_ISOLATED
+CEF_SCHEME_OPTION_SECURE: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_SECURE
+CEF_SCHEME_OPTION_CORS_ENABLED: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_CORS_ENABLED
+CEF_SCHEME_OPTION_CSP_BYPASSING: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_CSP_BYPASSING
+CEF_SCHEME_OPTION_FETCH_ENABLED: Final = cef_scheme_options_t.CEF_SCHEME_OPTION_FETCH_ENABLED
+
+class cef_referrer_policy_t(enum.IntEnum):
+    """
+    Policy for how the Referrer HTTP header value will be sent during
+    navigation. If the `--no-referrers` command-line flag is specified then the
+    policy value will be ignored and the Referrer value will never be sent. Must
+    be kept synchronized with net::URLRequest::ReferrerPolicy from Chromium.
+    """
+
+    REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE = 0
+    """
+    Clear the referrer header if the header value is HTTPS but the request
+    destination is HTTP. This is the default behavior.
+    """
+
+    REFERRER_POLICY_DEFAULT = 0
+
+    REFERRER_POLICY_REDUCE_REFERRER_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN = 1
+    """
+    A slight variant on CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE:
+    If the request destination is HTTP, an HTTPS referrer will be cleared. If
+    the request's destination is cross-origin with the referrer (but does not
+    downgrade), the referrer's granularity will be stripped down to an origin
+    rather than a full URL. Same-origin requests will send the full referrer.
+    """
+
+    REFERRER_POLICY_ORIGIN_ONLY_ON_TRANSITION_CROSS_ORIGIN = 2
+    """
+    Strip the referrer down to an origin when the origin of the referrer is
+    different from the destination's origin.
+    """
+
+    REFERRER_POLICY_NEVER_CLEAR_REFERRER = 3
+    """
+    Never change the referrer.
+    """
+
+    REFERRER_POLICY_ORIGIN = 4
+    """
+    Strip the referrer down to the origin regardless of the redirect location.
+    """
+
+    REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_CROSS_ORIGIN = 5
+    """
+    Clear the referrer when the request's referrer is cross-origin with the
+    request's destination.
+    """
+
+    REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE = 6
+    """
+    Strip the referrer down to the origin, but clear it entirely if the
+    referrer value is HTTPS and the destination is HTTP.
+    """
+
+    REFERRER_POLICY_NO_REFERRER = 7
+    """
+    Always clear the referrer regardless of the request destination.
+    """
+
+    REFERRER_POLICY_NUM_VALUES = 8
+    """
+    Always the last value in this enumeration.
+    """
+
+REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE: Final = (
+    cef_referrer_policy_t.REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE
+)
+REFERRER_POLICY_DEFAULT: Final = cef_referrer_policy_t.REFERRER_POLICY_DEFAULT
+REFERRER_POLICY_REDUCE_REFERRER_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN: Final = (
+    cef_referrer_policy_t.REFERRER_POLICY_REDUCE_REFERRER_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN
+)
+REFERRER_POLICY_ORIGIN_ONLY_ON_TRANSITION_CROSS_ORIGIN: Final = (
+    cef_referrer_policy_t.REFERRER_POLICY_ORIGIN_ONLY_ON_TRANSITION_CROSS_ORIGIN
+)
+REFERRER_POLICY_NEVER_CLEAR_REFERRER: Final = cef_referrer_policy_t.REFERRER_POLICY_NEVER_CLEAR_REFERRER
+REFERRER_POLICY_ORIGIN: Final = cef_referrer_policy_t.REFERRER_POLICY_ORIGIN
+REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_CROSS_ORIGIN: Final = (
+    cef_referrer_policy_t.REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_CROSS_ORIGIN
+)
+REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE: Final = (
+    cef_referrer_policy_t.REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE
+)
+REFERRER_POLICY_NO_REFERRER: Final = cef_referrer_policy_t.REFERRER_POLICY_NO_REFERRER
+REFERRER_POLICY_NUM_VALUES: Final = cef_referrer_policy_t.REFERRER_POLICY_NUM_VALUES
+
+class cef_urlrequest_flags_t(enum.IntFlag):
+    """
+    Flags used to customize the behavior of CefURLRequest.
+    """
+
+    UR_FLAG_NONE = 0
+    """
+    Default behavior.
+    """
+
+    UR_FLAG_SKIP_CACHE = 1
+    """
+    If set the cache will be skipped when handling the request. Setting this
+    value is equivalent to specifying the "Cache-Control: no-cache" request
+    header. Setting this value in combination with UR_FLAG_ONLY_FROM_CACHE
+    will cause the request to fail.
+    """
+
+    UR_FLAG_ONLY_FROM_CACHE = 2
+    """
+    If set the request will fail if it cannot be served from the cache (or
+    some equivalent local store). Setting this value is equivalent to
+    specifying the "Cache-Control: only-if-cached" request header. Setting
+    this value in combination with UR_FLAG_SKIP_CACHE or UR_FLAG_DISABLE_CACHE
+    will cause the request to fail.
+    """
+
+    UR_FLAG_DISABLE_CACHE = 4
+    """
+    If set the cache will not be used at all. Setting this value is equivalent
+    to specifying the "Cache-Control: no-store" request header. Setting this
+    value in combination with UR_FLAG_ONLY_FROM_CACHE will cause the request
+    to fail.
+    """
+
+    UR_FLAG_ALLOW_STORED_CREDENTIALS = 8
+    """
+    If set user name, password, and cookies may be sent with the request, and
+    cookies may be saved from the response.
+    """
+
+    UR_FLAG_REPORT_UPLOAD_PROGRESS = 16
+    """
+    If set upload progress events will be generated when a request has a body.
+    """
+
+    UR_FLAG_NO_DOWNLOAD_DATA = 32
+    """
+    If set the CefURLRequestClient::OnDownloadData method will not be called.
+    """
+
+    UR_FLAG_STOP_ON_REDIRECT = 128
+    """
+    If set 3XX responses will cause the fetch to halt immediately rather than
+    continue through the redirect.
+    """
+
+UR_FLAG_NONE: Final = cef_urlrequest_flags_t.UR_FLAG_NONE
+UR_FLAG_SKIP_CACHE: Final = cef_urlrequest_flags_t.UR_FLAG_SKIP_CACHE
+UR_FLAG_ONLY_FROM_CACHE: Final = cef_urlrequest_flags_t.UR_FLAG_ONLY_FROM_CACHE
+UR_FLAG_DISABLE_CACHE: Final = cef_urlrequest_flags_t.UR_FLAG_DISABLE_CACHE
+UR_FLAG_ALLOW_STORED_CREDENTIALS: Final = cef_urlrequest_flags_t.UR_FLAG_ALLOW_STORED_CREDENTIALS
+UR_FLAG_REPORT_UPLOAD_PROGRESS: Final = cef_urlrequest_flags_t.UR_FLAG_REPORT_UPLOAD_PROGRESS
+UR_FLAG_NO_DOWNLOAD_DATA: Final = cef_urlrequest_flags_t.UR_FLAG_NO_DOWNLOAD_DATA
+UR_FLAG_STOP_ON_REDIRECT: Final = cef_urlrequest_flags_t.UR_FLAG_STOP_ON_REDIRECT
+
+class cef_resource_type_t(enum.IntEnum):
+    """
+    Resource type for a request. These constants match their equivalents in
+    Chromium's ResourceType and should not be renumbered.
+    """
+
+    RT_MAIN_FRAME = 0
+    """
+    Top level page.
+    """
+
+    RT_SUB_FRAME = 1
+    """
+    Frame or iframe.
+    """
+
+    RT_STYLESHEET = 2
+    """
+    CSS stylesheet.
+    """
+
+    RT_SCRIPT = 3
+    """
+    External script.
+    """
+
+    RT_IMAGE = 4
+    """
+    Image (jpg/gif/png/etc).
+    """
+
+    RT_FONT_RESOURCE = 5
+    """
+    Font.
+    """
+
+    RT_SUB_RESOURCE = 6
+    """
+    Some other subresource. This is the default type if the actual type is
+    unknown.
+    """
+
+    RT_OBJECT = 7
+    """
+    Object (or embed) tag for a plugin, or a resource that a plugin requested.
+    """
+
+    RT_MEDIA = 8
+    """
+    Media resource.
+    """
+
