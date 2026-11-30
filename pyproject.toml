@@ -1,17 +1,74 @@
 [build-system]
-requires = ["scikit-build-core", "pybind11"]
+requires = ["scikit-build-core>=0.11", "pybind11>=3"]
 build-backend = "scikit_build_core.build"
 
 [project]
 name = "cef.py"
 version = "0.1.0"
-description = "Bindings for the Chromium Embedded Framework (CEF)"
-readme = "README.rst"
-license = "MIT"
+description = "Bindings for the Chromium Embedded Framework (CEF) in Python."
+readme = { file = "README.rst", content-type = "text/x-rst" }
 requires-python = ">=3.10"
+authors = [{ name = "mrcingo" }]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Internet :: WWW/HTTP :: Browsers",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+"Issue tracker" = "https://github.com/mrcingo/cef.py/issues"
+
+[project.optional-dependencies]
+dev = [
+    "ruff==0.12",
+]
 
 [tool.scikit-build]
-minimum-version = "build-system.requires"
 build-dir = "build/{wheel_tag}"
-cmake.build-type = "Release"
-wheel.packages = ["src/cef"]
+wheel.packages = ["cef"]
+
+[tool.black]
+line-length = 125
+skip-string-normalization = true
+
+[tool.ruff]
+line-length = 125
+
+[tool.ruff.format]
+line-ending = "lf"
+quote-style = "single"
+
+[tool.isort]
+profile = "black"
+combine_as_imports = true
+combine_star = true
+line_length = 125
+
+[tool.pyright]
+include = [
+    "cef",
+]
+exclude = [
+    "**/.*",
+    "**/__pycache__",
+    "build",
+    "dist",
+    "third_party",
+]
+reportUnnecessaryTypeIgnoreComment = "warning"
+reportUnusedImport = "error"
+pythonVersion = "3.15"
+typeCheckingMode = "basic"

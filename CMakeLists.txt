@@ -1,76 +1,65 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.28)
 
-project(cefpy LANGUAGES C CXX)
+project(cefpy LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
-# Currently the only platform supported is Windows, it can be 64 or 32 bits
-# depending on the compiler used.
+#
+# Chromium Embedded Framework. Only Windows is supported for now, 64 or 32 bits
+# depending on the compiler.
+#
+
+set(CEF_VERSION "150.0.25+g326fdac+chromium-150.0.7871.290")
+
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(CEF_PLATFORM "windows64")
+    set(CEF_SHA1     "da097cdd92aeb35b0f5f79791144428d8e6949e2")
 else()
     set(CEF_PLATFORM "windows32")
+    set(CEF_SHA1     "b5c60baae448d65daf6dd57fafcda9e0c8af149e")
 endif()
 
-#
-# Download the Chromium Embedded Framework, only once per version.
-#
+string(REPLACE "+" "%2B" CEF_URL "https://cef-builds.spotifycdn.com/cef_binary_${CEF_VERSION}_${CEF_PLATFORM}_minimal.tar.bz2")
 
-set(CEF_VERSION      "150.0.25+g326fdac+chromium-150.0.7871.290")
-set(CEF_DISTRIBUTION "cef_binary_${CEF_VERSION}_${CEF_PLATFORM}_minimal")
-set(CEF_DOWNLOAD_DIR "${CMAKE_SOURCE_DIR}/third_party")
-set(CEF_ROOT         "${CEF_DOWNLOAD_DIR}/${CEF_DISTRIBUTION}")
+# Only downloaded and extracted, CEF's own CMakeLists.txt isn't used.
+include(FetchContent)
+FetchContent_Declare(cef URL "${CEF_URL}" URL_HASH SHA1=${CEF_SHA1} SOURCE_SUBDIR none)
+FetchContent_MakeAvailable(cef)
 
-if(NOT EXISTS ${CEF_ROOT})
-    set(CEF_ARCHIVE "${CEF_DOWNLOAD_DIR}/${CEF_DISTRIBUTION}.tar.bz2")
-    string(REPLACE "+" "%2B" CEF_URL "https://cef-builds.spotifycdn.com/${CEF_DISTRIBUTION}.tar.bz2")
-
-    file(DOWNLOAD "${CEF_URL}.sha1" "${CEF_ARCHIVE}.sha1")
-    file(STRINGS  "${CEF_ARCHIVE}.sha1" CEF_SHA1)
-    file(DOWNLOAD "${CEF_URL}" "${CEF_ARCHIVE}" EXPECTED_HASH SHA1=${CEF_SHA1} SHOW_PROGRESS)
-
-    file(ARCHIVE_EXTRACT INPUT "${CEF_ARCHIVE}" DESTINATION ${CEF_DOWNLOAD_DIR})
-    file(REMOVE "${CEF_ARCHIVE}" "${CEF_ARCHIVE}.sha1")
-endif()
-
-#
-# Setup CEF without the sandbox and with the same runtime as Python (/MD).
-#
-
-set(USE_SANDBOX              OFF  CACHE BOOL   "" FORCE)
+# No sandbox, no ATL (only CEF's samples use it) and the same runtime as Python
+# (/MD). They must be set before find_package.
+set(USE_SANDBOX              OFF   CACHE BOOL   "" FORCE)
+set(USE_ATL                  OFF   CACHE BOOL   "" FORCE)
 set(CEF_RUNTIME_LIBRARY_FLAG "/MD" CACHE STRING "" FORCE)
 
+set(CEF_ROOT "${cef_SOURCE_DIR}")
 list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
 find_package(CEF REQUIRED)
 
-add_subdirectory(${CEF_LIBCEF_DLL_WRAPPER_PATH} libcef_dll_wrapper)
-target_include_directories(libcef_dll_wrapper PUBLIC ${CEF_INCLUDE_PATH})
+add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
+
+# Linking the wrapper is then enough to use CEF.
+target_include_directories(libcef_dll_wrapper PUBLIC "${CEF_INCLUDE_PATH}")
+target_link_libraries(libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
 
 #
-# CEF launches this executable for its renderer, GPU... processes, otherwise it
+# Subprocess. CEF launches it for its renderer, GPU... processes, otherwise it
 # would launch python.exe again.
 #
 
 add_executable(cef_subprocess WIN32 src/subprocess.cpp)
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
-target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper ${CEF_LIB_RELEASE} ${CEF_STANDARD_LIBS})
-
-# CEF requires the executable to declare Windows 10+ support with a manifest.
-add_custom_command(
-    TARGET  cef_subprocess POST_BUILD
-    COMMAND mt.exe -nologo -manifest "${CMAKE_SOURCE_DIR}/src/compatibility.manifest" "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
-)
+target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper)
 
 #
-# Python module. CEF's target properties aren't used here because they disable
-# RTTI and exceptions, which pybind11 needs.
+# Python module. CEF's target properties aren't used, they disable RTTI and
+# exceptions which pybind11 needs.
 #
 
-find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
 find_package(pybind11 CONFIG REQUIRED)
 
 pybind11_add_module(_cef src/module.cpp)
-target_link_libraries(_cef PRIVATE libcef_dll_wrapper ${CEF_LIB_RELEASE})
+target_link_libraries(_cef PRIVATE libcef_dll_wrapper)
 
 #
 # Everything goes inside the cef package, CEF needs its files next to each other.
@@ -78,6 +67,6 @@ target_link_libraries(_cef PRIVATE libcef_dll_wrapper ${CEF_LIB_RELEASE})
 
 list(TRANSFORM CEF_BINARY_FILES PREPEND "${CEF_BINARY_DIR_RELEASE}/")
 
-install(TARGETS   _cef cef_subprocess     DESTINATION cef)
-install(FILES     ${CEF_BINARY_FILES}     DESTINATION cef)
-install(DIRECTORY "${CEF_RESOURCE_DIR}/"  DESTINATION cef)
+install(TARGETS   _cef cef_subprocess    DESTINATION cef)
+install(FILES     ${CEF_BINARY_FILES}    DESTINATION cef)
+install(DIRECTORY "${CEF_RESOURCE_DIR}/" DESTINATION cef)
