@@ -2848,3 +2848,302 @@ class cef_window_open_disposition_t(enum.IntEnum):
 
     CEF_WOD_NUM_VALUES = 13
 
+CEF_WOD_UNKNOWN: Final = cef_window_open_disposition_t.CEF_WOD_UNKNOWN
+CEF_WOD_CURRENT_TAB: Final = cef_window_open_disposition_t.CEF_WOD_CURRENT_TAB
+CEF_WOD_SINGLETON_TAB: Final = cef_window_open_disposition_t.CEF_WOD_SINGLETON_TAB
+CEF_WOD_NEW_FOREGROUND_TAB: Final = cef_window_open_disposition_t.CEF_WOD_NEW_FOREGROUND_TAB
+CEF_WOD_NEW_BACKGROUND_TAB: Final = cef_window_open_disposition_t.CEF_WOD_NEW_BACKGROUND_TAB
+CEF_WOD_NEW_POPUP: Final = cef_window_open_disposition_t.CEF_WOD_NEW_POPUP
+CEF_WOD_NEW_WINDOW: Final = cef_window_open_disposition_t.CEF_WOD_NEW_WINDOW
+CEF_WOD_SAVE_TO_DISK: Final = cef_window_open_disposition_t.CEF_WOD_SAVE_TO_DISK
+CEF_WOD_OFF_THE_RECORD: Final = cef_window_open_disposition_t.CEF_WOD_OFF_THE_RECORD
+CEF_WOD_IGNORE_ACTION: Final = cef_window_open_disposition_t.CEF_WOD_IGNORE_ACTION
+CEF_WOD_SWITCH_TO_TAB: Final = cef_window_open_disposition_t.CEF_WOD_SWITCH_TO_TAB
+CEF_WOD_NEW_PICTURE_IN_PICTURE: Final = cef_window_open_disposition_t.CEF_WOD_NEW_PICTURE_IN_PICTURE
+CEF_WOD_NEW_SPLIT_VIEW: Final = cef_window_open_disposition_t.CEF_WOD_NEW_SPLIT_VIEW
+CEF_WOD_NUM_VALUES: Final = cef_window_open_disposition_t.CEF_WOD_NUM_VALUES
+
+class cef_urlrequest_status_t(enum.IntEnum):
+    """
+    Flags that represent CefURLRequest status.
+    """
+
+    UR_UNKNOWN = 0
+    """
+    Unknown status.
+    """
+
+    UR_SUCCESS = 1
+    """
+    Request succeeded.
+    """
+
+    UR_IO_PENDING = 2
+    """
+    An IO request is pending, and the caller will be informed when it is
+    completed.
+    """
+
+    UR_CANCELED = 3
+    """
+    Request was canceled programatically.
+    """
+
+    UR_FAILED = 4
+    """
+    Request failed for some reason.
+    """
+
+    UR_NUM_VALUES = 5
+
+UR_UNKNOWN: Final = cef_urlrequest_status_t.UR_UNKNOWN
+UR_SUCCESS: Final = cef_urlrequest_status_t.UR_SUCCESS
+UR_IO_PENDING: Final = cef_urlrequest_status_t.UR_IO_PENDING
+UR_CANCELED: Final = cef_urlrequest_status_t.UR_CANCELED
+UR_FAILED: Final = cef_urlrequest_status_t.UR_FAILED
+UR_NUM_VALUES: Final = cef_urlrequest_status_t.UR_NUM_VALUES
+
+class cef_response_filter_status_t(enum.IntEnum):
+    """
+    Return values for CefResponseFilter::Filter().
+    """
+
+    RESPONSE_FILTER_NEED_MORE_DATA = 0
+    """
+    Some or all of the pre-filter data was read successfully but more data is
+    needed in order to continue filtering (filtered output is pending).
+    """
+
+    RESPONSE_FILTER_DONE = 1
+    """
+    Some or all of the pre-filter data was read successfully and all available
+    filtered output has been written.
+    """
+
+    RESPONSE_FILTER_ERROR = 2
+    """
+    An error occurred during filtering.
+    """
+
+RESPONSE_FILTER_NEED_MORE_DATA: Final = cef_response_filter_status_t.RESPONSE_FILTER_NEED_MORE_DATA
+RESPONSE_FILTER_DONE: Final = cef_response_filter_status_t.RESPONSE_FILTER_DONE
+RESPONSE_FILTER_ERROR: Final = cef_response_filter_status_t.RESPONSE_FILTER_ERROR
+
+class cef_return_value_t(enum.IntEnum):
+    """
+    Return value types.
+    """
+
+    RV_CANCEL = 0
+    """
+    Cancel immediately.
+    """
+
+    RV_CONTINUE = 1
+    """
+    Continue immediately.
+    """
+
+    RV_CONTINUE_ASYNC = 2
+    """
+    Continue asynchronously (usually via a callback).
+    """
+
+RV_CANCEL: Final = cef_return_value_t.RV_CANCEL
+RV_CONTINUE: Final = cef_return_value_t.RV_CONTINUE
+RV_CONTINUE_ASYNC: Final = cef_return_value_t.RV_CONTINUE_ASYNC
+
+class cef_cookie_same_site_t(enum.IntEnum):
+    """
+    Cookie same site values.
+    """
+
+    CEF_COOKIE_SAME_SITE_UNSPECIFIED = 0
+
+    CEF_COOKIE_SAME_SITE_NO_RESTRICTION = 1
+
+    CEF_COOKIE_SAME_SITE_LAX_MODE = 2
+
+    CEF_COOKIE_SAME_SITE_STRICT_MODE = 3
+
+    CEF_COOKIE_SAME_SITE_NUM_VALUES = 4
+
+CEF_COOKIE_SAME_SITE_UNSPECIFIED: Final = cef_cookie_same_site_t.CEF_COOKIE_SAME_SITE_UNSPECIFIED
+CEF_COOKIE_SAME_SITE_NO_RESTRICTION: Final = cef_cookie_same_site_t.CEF_COOKIE_SAME_SITE_NO_RESTRICTION
+CEF_COOKIE_SAME_SITE_LAX_MODE: Final = cef_cookie_same_site_t.CEF_COOKIE_SAME_SITE_LAX_MODE
+CEF_COOKIE_SAME_SITE_STRICT_MODE: Final = cef_cookie_same_site_t.CEF_COOKIE_SAME_SITE_STRICT_MODE
+CEF_COOKIE_SAME_SITE_NUM_VALUES: Final = cef_cookie_same_site_t.CEF_COOKIE_SAME_SITE_NUM_VALUES
+
+class cef_cookie_priority_t(enum.IntEnum):
+    """
+    Cookie priority values.
+    """
+
+    CEF_COOKIE_PRIORITY_LOW = -1
+
+    CEF_COOKIE_PRIORITY_MEDIUM = 0
+
+    CEF_COOKIE_PRIORITY_HIGH = 1
+
+CEF_COOKIE_PRIORITY_LOW: Final = cef_cookie_priority_t.CEF_COOKIE_PRIORITY_LOW
+CEF_COOKIE_PRIORITY_MEDIUM: Final = cef_cookie_priority_t.CEF_COOKIE_PRIORITY_MEDIUM
+CEF_COOKIE_PRIORITY_HIGH: Final = cef_cookie_priority_t.CEF_COOKIE_PRIORITY_HIGH
+
+class cef_v8_propertyattribute_t(enum.IntFlag):
+    """
+    V8 property attribute values.
+    """
+
+    V8_PROPERTY_ATTRIBUTE_NONE = 0
+    """
+    Writeable, Enumerable, Configurable
+    """
+
+    V8_PROPERTY_ATTRIBUTE_READONLY = 1
+    """
+    Not writeable
+    """
+
+    V8_PROPERTY_ATTRIBUTE_DONTENUM = 2
+    """
+    Not enumerable
+    """
+
+    V8_PROPERTY_ATTRIBUTE_DONTDELETE = 4
+    """
+    Not configurable
+    """
+
+V8_PROPERTY_ATTRIBUTE_NONE: Final = cef_v8_propertyattribute_t.V8_PROPERTY_ATTRIBUTE_NONE
+V8_PROPERTY_ATTRIBUTE_READONLY: Final = cef_v8_propertyattribute_t.V8_PROPERTY_ATTRIBUTE_READONLY
+V8_PROPERTY_ATTRIBUTE_DONTENUM: Final = cef_v8_propertyattribute_t.V8_PROPERTY_ATTRIBUTE_DONTENUM
+V8_PROPERTY_ATTRIBUTE_DONTDELETE: Final = cef_v8_propertyattribute_t.V8_PROPERTY_ATTRIBUTE_DONTDELETE
+
+class cef_process_id_t(enum.IntEnum):
+    """
+    Existing process IDs.
+    """
+
+    PID_BROWSER = 0
+    """
+    Browser process.
+    """
+
+    PID_RENDERER = 1
+    """
+    Renderer process.
+    """
+
+PID_BROWSER: Final = cef_process_id_t.PID_BROWSER
+PID_RENDERER: Final = cef_process_id_t.PID_RENDERER
+
+class cef_value_type_t(enum.IntEnum):
+    """
+    Supported value types.
+    """
+
+    VTYPE_INVALID = 0
+
+    VTYPE_NULL = 1
+
+    VTYPE_BOOL = 2
+
+    VTYPE_INT = 3
+
+    VTYPE_DOUBLE = 4
+
+    VTYPE_STRING = 5
+
+    VTYPE_BINARY = 6
+
+    VTYPE_DICTIONARY = 7
+
+    VTYPE_LIST = 8
+
+    VTYPE_NUM_VALUES = 9
+
+VTYPE_INVALID: Final = cef_value_type_t.VTYPE_INVALID
+VTYPE_NULL: Final = cef_value_type_t.VTYPE_NULL
+VTYPE_BOOL: Final = cef_value_type_t.VTYPE_BOOL
+VTYPE_INT: Final = cef_value_type_t.VTYPE_INT
+VTYPE_DOUBLE: Final = cef_value_type_t.VTYPE_DOUBLE
+VTYPE_STRING: Final = cef_value_type_t.VTYPE_STRING
+VTYPE_BINARY: Final = cef_value_type_t.VTYPE_BINARY
+VTYPE_DICTIONARY: Final = cef_value_type_t.VTYPE_DICTIONARY
+VTYPE_LIST: Final = cef_value_type_t.VTYPE_LIST
+VTYPE_NUM_VALUES: Final = cef_value_type_t.VTYPE_NUM_VALUES
+
+class cef_dom_document_type_t(enum.IntEnum):
+    """
+    DOM document types.
+    """
+
+    DOM_DOCUMENT_TYPE_UNKNOWN = 0
+
+    DOM_DOCUMENT_TYPE_HTML = 1
+
+    DOM_DOCUMENT_TYPE_XHTML = 2
+
+    DOM_DOCUMENT_TYPE_PLUGIN = 3
+
+    DOM_DOCUMENT_TYPE_NUM_VALUES = 4
+
+DOM_DOCUMENT_TYPE_UNKNOWN: Final = cef_dom_document_type_t.DOM_DOCUMENT_TYPE_UNKNOWN
+DOM_DOCUMENT_TYPE_HTML: Final = cef_dom_document_type_t.DOM_DOCUMENT_TYPE_HTML
+DOM_DOCUMENT_TYPE_XHTML: Final = cef_dom_document_type_t.DOM_DOCUMENT_TYPE_XHTML
+DOM_DOCUMENT_TYPE_PLUGIN: Final = cef_dom_document_type_t.DOM_DOCUMENT_TYPE_PLUGIN
+DOM_DOCUMENT_TYPE_NUM_VALUES: Final = cef_dom_document_type_t.DOM_DOCUMENT_TYPE_NUM_VALUES
+
+class cef_dom_node_type_t(enum.IntEnum):
+    """
+    DOM node types.
+    """
+
+    DOM_NODE_TYPE_UNSUPPORTED = 0
+
+    DOM_NODE_TYPE_ELEMENT = 1
+
+    DOM_NODE_TYPE_ATTRIBUTE = 2
+
+    DOM_NODE_TYPE_TEXT = 3
+
+    DOM_NODE_TYPE_CDATA_SECTION = 4
+
+    DOM_NODE_TYPE_PROCESSING_INSTRUCTIONS = 5
+
+    DOM_NODE_TYPE_COMMENT = 6
+
+    DOM_NODE_TYPE_DOCUMENT = 7
+
+    DOM_NODE_TYPE_DOCUMENT_TYPE = 8
+
+    DOM_NODE_TYPE_DOCUMENT_FRAGMENT = 9
+
+    DOM_NODE_TYPE_NUM_VALUES = 10
+
+DOM_NODE_TYPE_UNSUPPORTED: Final = cef_dom_node_type_t.DOM_NODE_TYPE_UNSUPPORTED
+DOM_NODE_TYPE_ELEMENT: Final = cef_dom_node_type_t.DOM_NODE_TYPE_ELEMENT
+DOM_NODE_TYPE_ATTRIBUTE: Final = cef_dom_node_type_t.DOM_NODE_TYPE_ATTRIBUTE
+DOM_NODE_TYPE_TEXT: Final = cef_dom_node_type_t.DOM_NODE_TYPE_TEXT
+DOM_NODE_TYPE_CDATA_SECTION: Final = cef_dom_node_type_t.DOM_NODE_TYPE_CDATA_SECTION
+DOM_NODE_TYPE_PROCESSING_INSTRUCTIONS: Final = cef_dom_node_type_t.DOM_NODE_TYPE_PROCESSING_INSTRUCTIONS
+DOM_NODE_TYPE_COMMENT: Final = cef_dom_node_type_t.DOM_NODE_TYPE_COMMENT
+DOM_NODE_TYPE_DOCUMENT: Final = cef_dom_node_type_t.DOM_NODE_TYPE_DOCUMENT
+DOM_NODE_TYPE_DOCUMENT_TYPE: Final = cef_dom_node_type_t.DOM_NODE_TYPE_DOCUMENT_TYPE
+DOM_NODE_TYPE_DOCUMENT_FRAGMENT: Final = cef_dom_node_type_t.DOM_NODE_TYPE_DOCUMENT_FRAGMENT
+DOM_NODE_TYPE_NUM_VALUES: Final = cef_dom_node_type_t.DOM_NODE_TYPE_NUM_VALUES
+
+class cef_dom_form_control_type_t(enum.IntEnum):
+    """
+    DOM form control types. Should be kept in sync with Chromium's
+    blink::mojom::FormControlType type.
+    """
+
+    DOM_FORM_CONTROL_TYPE_UNSUPPORTED = 0
+
+    DOM_FORM_CONTROL_TYPE_BUTTON_BUTTON = 1
+
+    DOM_FORM_CONTROL_TYPE_BUTTON_SUBMIT = 2
+
+    DOM_FORM_CONTROL_TYPE_BUTTON_RESET = 3
+
