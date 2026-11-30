@@ -1,6 +1,7 @@
 #include "cef_python.h"
 
 #include "include/cef_browser.h"
+#include "include/cef_client.h"
 
 void
 BindCefBrowser(py::module_& m)

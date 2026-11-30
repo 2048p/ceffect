@@ -14,12 +14,17 @@ else()
     set(CEF_SHA1     "b5c60baae448d65daf6dd57fafcda9e0c8af149e")
 endif()
 
+# The CDN reads the "+" in the version as a space, so it has to be escaped.
 string(REPLACE "+" "%2B" CEF_URL "https://cef-builds.spotifycdn.com/cef_binary_${CEF_VERSION}_${CEF_PLATFORM}_minimal.tar.bz2")
 
+# SOURCE_SUBDIR points to nothing so CEF is only downloaded, its own
+# CMakeLists.txt would build the samples too.
 include(FetchContent)
 FetchContent_Declare(cef URL "${CEF_URL}" URL_HASH SHA1=${CEF_SHA1} SOURCE_SUBDIR none)
 FetchContent_MakeAvailable(cef)
 
+# No sandbox, no ATL (only the CEF samples use it) and the same runtime as
+# Python (/MD), these have to be set before find_package.
 set(CEF_ROOT                 "${cef_SOURCE_DIR}")
 set(USE_SANDBOX              OFF   CACHE BOOL   "" FORCE)
 set(USE_ATL                  OFF   CACHE BOOL   "" FORCE)
@@ -30,19 +35,28 @@ find_package(CEF REQUIRED)
 
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
 
+# Everything needed to use CEF goes through the wrapper. NOMINMAX because
+# windows.h defines min and max as macros, breaking the C++ headers.
 target_include_directories(libcef_dll_wrapper PUBLIC "${CEF_INCLUDE_PATH}")
+target_compile_definitions(libcef_dll_wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
 target_link_libraries(libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
 
+# CEF launches this for its renderer, GPU... processes, otherwise it would
+# launch python.exe again. CEF delay loads DLLs it never imports (LNK4199).
 add_executable(cef_subprocess WIN32 src/subprocess.cpp)
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
 target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper)
 target_link_options(cef_subprocess PRIVATE /IGNORE:4199)
 
+# CEF requires a manifest declaring Windows 10+ support, its linker flags
+# disable the default one so it's embedded after linking.
 add_custom_command(TARGET cef_subprocess POST_BUILD
     COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/compatibility.manifest"
             "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
 )
 
+# CEF's target properties aren't used here, they disable RTTI and exceptions
+# which pybind11 needs.
 find_package(pybind11 CONFIG REQUIRED)
 
 pybind11_add_module(_cef

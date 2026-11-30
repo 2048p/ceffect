@@ -531,3 +531,85 @@ class CefListValue:
         value will reference existing data.
         """
 
+    def GetDictionary(self, index: int, /) -> CefDictionaryValue | None:
+        """
+        Returns the value at the specified index as type dictionary. The returned
+        value will reference existing data and modifications to the value will
+        modify this object.
+        """
+
+    def GetList(self, index: int, /) -> CefListValue | None:
+        """
+        Returns the value at the specified index as type list. The returned
+        value will reference existing data and modifications to the value will
+        modify this object.
+        """
+
+    def SetValue(self, index: int, value: CefValue | None, /) -> bool:
+        """
+        Sets the value at the specified index. Returns true if the value was set
+        successfully. If |value| represents simple data then the underlying data
+        will be copied and modifications to |value| will not modify this object.
+        If |value| represents complex data (binary, dictionary or list) then the
+        underlying data will be referenced and modifications to |value| will
+        modify this object.
+        """
+
+    def SetNull(self, index: int, /) -> bool:
+        """
+        Sets the value at the specified index as type null. Returns true if the
+        value was set successfully.
+        """
+
+    def SetBool(self, index: int, value: bool, /) -> bool:
+        """
+        Sets the value at the specified index as type bool. Returns true if the
+        value was set successfully.
+        """
+
+    def SetInt(self, index: int, value: int, /) -> bool:
+        """
+        Sets the value at the specified index as type int. Returns true if the
+        value was set successfully.
+        """
+
+    def SetDouble(self, index: int, value: float, /) -> bool:
+        """
+        Sets the value at the specified index as type double. Returns true if the
+        value was set successfully.
+        """
+
+    def SetString(self, index: int, value: str, /) -> bool:
+        """
+        Sets the value at the specified index as type string. Returns true if the
+        value was set successfully.
+        """
+
+    def SetBinary(self, index: int, value: CefBinaryValue | None, /) -> bool:
+        """
+        Sets the value at the specified index as type binary. Returns true if the
+        value was set successfully. If |value| is currently owned by another
+        object then the value will be copied and the |value| reference will not
+        change. Otherwise, ownership will be transferred to this object and the
+        |value| reference will be invalidated.
+        """
+
+    def SetDictionary(self, index: int, value: CefDictionaryValue | None, /) -> bool:
+        """
+        Sets the value at the specified index as type dict. Returns true if the
+        value was set successfully. If |value| is currently owned by another
+        object then the value will be copied and the |value| reference will not
+        change. Otherwise, ownership will be transferred to this object and the
+        |value| reference will be invalidated.
+        """
+
+    def SetList(self, index: int, value: CefListValue | None, /) -> bool:
+        """
+        Sets the value at the specified index as type list. Returns true if the
+        value was set successfully. If |value| is currently owned by another
+        object then the value will be copied and the |value| reference will not
+        change. Otherwise, ownership will be transferred to this object and the
+        |value| reference will be invalidated.
+        """
+
+CefValueType: TypeAlias = cef_value_type_t

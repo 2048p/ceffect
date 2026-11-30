@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pybind11/pybind11.h>
+#include <pybind11/native_enum.h>
 #include <pybind11/stl.h>
 
 #include <atomic>
@@ -132,8 +133,34 @@ private:
 template <class T, class... Options>
 class CefClass : public py::class_<T, Options...>
 {
+    using Base = py::class_<T, Options...>;
+
 public:
-    using py::class_<T, Options...>::class_;
+    using Base::Base;
+
+    template <class... Args>
+    CefClass&
+    def(Args&&... args)
+    {
+        Base::def(std::forward<Args>(args)...);
+        return *this;
+    }
+
+    template <class... Args>
+    CefClass&
+    def_readwrite(Args&&... args)
+    {
+        Base::def_readwrite(std::forward<Args>(args)...);
+        return *this;
+    }
+
+    template <class... Args>
+    CefClass&
+    def_property(Args&&... args)
+    {
+        Base::def_property(std::forward<Args>(args)...);
+        return *this;
+    }
 
     template <class Struct>
     CefClass&
