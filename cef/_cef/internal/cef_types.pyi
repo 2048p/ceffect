@@ -4018,3 +4018,302 @@ CM_EDITFLAG_CAN_SELECT_ALL: Final = cef_context_menu_edit_state_flags_t.CM_EDITF
 CM_EDITFLAG_CAN_TRANSLATE: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_TRANSLATE
 CM_EDITFLAG_CAN_EDIT_RICHLY: Final = cef_context_menu_edit_state_flags_t.CM_EDITFLAG_CAN_EDIT_RICHLY
 
+class cef_quick_menu_edit_state_flags_t(enum.IntFlag):
+    """
+    Supported quick menu state bit flags.
+    """
+
+    QM_EDITFLAG_NONE = 0
+
+    QM_EDITFLAG_CAN_ELLIPSIS = 1
+
+    QM_EDITFLAG_CAN_CUT = 2
+
+    QM_EDITFLAG_CAN_COPY = 4
+
+    QM_EDITFLAG_CAN_PASTE = 8
+
+QM_EDITFLAG_NONE: Final = cef_quick_menu_edit_state_flags_t.QM_EDITFLAG_NONE
+QM_EDITFLAG_CAN_ELLIPSIS: Final = cef_quick_menu_edit_state_flags_t.QM_EDITFLAG_CAN_ELLIPSIS
+QM_EDITFLAG_CAN_CUT: Final = cef_quick_menu_edit_state_flags_t.QM_EDITFLAG_CAN_CUT
+QM_EDITFLAG_CAN_COPY: Final = cef_quick_menu_edit_state_flags_t.QM_EDITFLAG_CAN_COPY
+QM_EDITFLAG_CAN_PASTE: Final = cef_quick_menu_edit_state_flags_t.QM_EDITFLAG_CAN_PASTE
+
+class cef_focus_source_t(enum.IntEnum):
+    """
+    Focus sources.
+    """
+
+    FOCUS_SOURCE_NAVIGATION = 0
+    """
+    The source is explicit navigation via the API (LoadURL(), etc).
+    """
+
+    FOCUS_SOURCE_SYSTEM = 1
+    """
+    The source is a system-generated focus event.
+    """
+
+    FOCUS_SOURCE_NUM_VALUES = 2
+
+FOCUS_SOURCE_NAVIGATION: Final = cef_focus_source_t.FOCUS_SOURCE_NAVIGATION
+FOCUS_SOURCE_SYSTEM: Final = cef_focus_source_t.FOCUS_SOURCE_SYSTEM
+FOCUS_SOURCE_NUM_VALUES: Final = cef_focus_source_t.FOCUS_SOURCE_NUM_VALUES
+
+class cef_alpha_type_t(enum.IntEnum):
+    """
+    Describes how to interpret the alpha component of a pixel.
+    """
+
+    CEF_ALPHA_TYPE_OPAQUE = 0
+    """
+    No transparency. The alpha component is ignored.
+    """
+
+    CEF_ALPHA_TYPE_PREMULTIPLIED = 1
+    """
+    Transparency with pre-multiplied alpha component.
+    """
+
+    CEF_ALPHA_TYPE_POSTMULTIPLIED = 2
+    """
+    Transparency with post-multiplied alpha component.
+    """
+
+CEF_ALPHA_TYPE_OPAQUE: Final = cef_alpha_type_t.CEF_ALPHA_TYPE_OPAQUE
+CEF_ALPHA_TYPE_PREMULTIPLIED: Final = cef_alpha_type_t.CEF_ALPHA_TYPE_PREMULTIPLIED
+CEF_ALPHA_TYPE_POSTMULTIPLIED: Final = cef_alpha_type_t.CEF_ALPHA_TYPE_POSTMULTIPLIED
+
+class cef_menu_anchor_position_t(enum.IntEnum):
+    """
+    Specifies how a menu will be anchored for non-RTL languages. The opposite
+    position will be used for RTL languages.
+    """
+
+    CEF_MENU_ANCHOR_TOPLEFT = 0
+
+    CEF_MENU_ANCHOR_TOPRIGHT = 1
+
+    CEF_MENU_ANCHOR_BOTTOMCENTER = 2
+
+    CEF_MENU_ANCHOR_NUM_VALUES = 3
+
+CEF_MENU_ANCHOR_TOPLEFT: Final = cef_menu_anchor_position_t.CEF_MENU_ANCHOR_TOPLEFT
+CEF_MENU_ANCHOR_TOPRIGHT: Final = cef_menu_anchor_position_t.CEF_MENU_ANCHOR_TOPRIGHT
+CEF_MENU_ANCHOR_BOTTOMCENTER: Final = cef_menu_anchor_position_t.CEF_MENU_ANCHOR_BOTTOMCENTER
+CEF_MENU_ANCHOR_NUM_VALUES: Final = cef_menu_anchor_position_t.CEF_MENU_ANCHOR_NUM_VALUES
+
+class cef_menu_color_type_t(enum.IntEnum):
+    """
+    Supported color types for menu items.
+    """
+
+    CEF_MENU_COLOR_TEXT = 0
+
+    CEF_MENU_COLOR_TEXT_HOVERED = 1
+
+    CEF_MENU_COLOR_TEXT_ACCELERATOR = 2
+
+    CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED = 3
+
+    CEF_MENU_COLOR_BACKGROUND = 4
+
+    CEF_MENU_COLOR_BACKGROUND_HOVERED = 5
+
+    CEF_MENU_COLOR_NUM_VALUES = 6
+
+CEF_MENU_COLOR_TEXT: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT
+CEF_MENU_COLOR_TEXT_HOVERED: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_HOVERED
+CEF_MENU_COLOR_TEXT_ACCELERATOR: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_ACCELERATOR
+CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED
+CEF_MENU_COLOR_BACKGROUND: Final = cef_menu_color_type_t.CEF_MENU_COLOR_BACKGROUND
+CEF_MENU_COLOR_BACKGROUND_HOVERED: Final = cef_menu_color_type_t.CEF_MENU_COLOR_BACKGROUND_HOVERED
+CEF_MENU_COLOR_NUM_VALUES: Final = cef_menu_color_type_t.CEF_MENU_COLOR_NUM_VALUES
+
+class cef_cursor_type_t(enum.IntEnum):
+    """
+    Cursor type values.
+    """
+
+    CT_POINTER = 0
+
+    CT_CROSS = 1
+
+    CT_HAND = 2
+
+    CT_IBEAM = 3
+
+    CT_WAIT = 4
+
+    CT_HELP = 5
+
+    CT_EASTRESIZE = 6
+
+    CT_NORTHRESIZE = 7
+
+    CT_NORTHEASTRESIZE = 8
+
+    CT_NORTHWESTRESIZE = 9
+
+    CT_SOUTHRESIZE = 10
+
+    CT_SOUTHEASTRESIZE = 11
+
+    CT_SOUTHWESTRESIZE = 12
+
+    CT_WESTRESIZE = 13
+
+    CT_NORTHSOUTHRESIZE = 14
+
+    CT_EASTWESTRESIZE = 15
+
+    CT_NORTHEASTSOUTHWESTRESIZE = 16
+
+    CT_NORTHWESTSOUTHEASTRESIZE = 17
+
+    CT_COLUMNRESIZE = 18
+
+    CT_ROWRESIZE = 19
+
+    CT_MIDDLEPANNING = 20
+
+    CT_EASTPANNING = 21
+
+    CT_NORTHPANNING = 22
+
+    CT_NORTHEASTPANNING = 23
+
+    CT_NORTHWESTPANNING = 24
+
+    CT_SOUTHPANNING = 25
+
+    CT_SOUTHEASTPANNING = 26
+
+    CT_SOUTHWESTPANNING = 27
+
+    CT_WESTPANNING = 28
+
+    CT_MOVE = 29
+
+    CT_VERTICALTEXT = 30
+
+    CT_CELL = 31
+
+    CT_CONTEXTMENU = 32
+
+    CT_ALIAS = 33
+
+    CT_PROGRESS = 34
+
+    CT_NODROP = 35
+
+    CT_COPY = 36
+
+    CT_NONE = 37
+
+    CT_NOTALLOWED = 38
+
+    CT_ZOOMIN = 39
+
+    CT_ZOOMOUT = 40
+
+    CT_GRAB = 41
+
+    CT_GRABBING = 42
+
+    CT_MIDDLE_PANNING_VERTICAL = 43
+
+    CT_MIDDLE_PANNING_HORIZONTAL = 44
+
+    CT_CUSTOM = 45
+
+    CT_DND_NONE = 46
+
+    CT_DND_MOVE = 47
+
+    CT_DND_COPY = 48
+
+    CT_DND_LINK = 49
+
+    CT_NUM_VALUES = 50
+
+CT_POINTER: Final = cef_cursor_type_t.CT_POINTER
+CT_CROSS: Final = cef_cursor_type_t.CT_CROSS
+CT_HAND: Final = cef_cursor_type_t.CT_HAND
+CT_IBEAM: Final = cef_cursor_type_t.CT_IBEAM
+CT_WAIT: Final = cef_cursor_type_t.CT_WAIT
+CT_HELP: Final = cef_cursor_type_t.CT_HELP
+CT_EASTRESIZE: Final = cef_cursor_type_t.CT_EASTRESIZE
+CT_NORTHRESIZE: Final = cef_cursor_type_t.CT_NORTHRESIZE
+CT_NORTHEASTRESIZE: Final = cef_cursor_type_t.CT_NORTHEASTRESIZE
+CT_NORTHWESTRESIZE: Final = cef_cursor_type_t.CT_NORTHWESTRESIZE
+CT_SOUTHRESIZE: Final = cef_cursor_type_t.CT_SOUTHRESIZE
+CT_SOUTHEASTRESIZE: Final = cef_cursor_type_t.CT_SOUTHEASTRESIZE
+CT_SOUTHWESTRESIZE: Final = cef_cursor_type_t.CT_SOUTHWESTRESIZE
+CT_WESTRESIZE: Final = cef_cursor_type_t.CT_WESTRESIZE
+CT_NORTHSOUTHRESIZE: Final = cef_cursor_type_t.CT_NORTHSOUTHRESIZE
+CT_EASTWESTRESIZE: Final = cef_cursor_type_t.CT_EASTWESTRESIZE
+CT_NORTHEASTSOUTHWESTRESIZE: Final = cef_cursor_type_t.CT_NORTHEASTSOUTHWESTRESIZE
+CT_NORTHWESTSOUTHEASTRESIZE: Final = cef_cursor_type_t.CT_NORTHWESTSOUTHEASTRESIZE
+CT_COLUMNRESIZE: Final = cef_cursor_type_t.CT_COLUMNRESIZE
+CT_ROWRESIZE: Final = cef_cursor_type_t.CT_ROWRESIZE
+CT_MIDDLEPANNING: Final = cef_cursor_type_t.CT_MIDDLEPANNING
+CT_EASTPANNING: Final = cef_cursor_type_t.CT_EASTPANNING
+CT_NORTHPANNING: Final = cef_cursor_type_t.CT_NORTHPANNING
+CT_NORTHEASTPANNING: Final = cef_cursor_type_t.CT_NORTHEASTPANNING
+CT_NORTHWESTPANNING: Final = cef_cursor_type_t.CT_NORTHWESTPANNING
+CT_SOUTHPANNING: Final = cef_cursor_type_t.CT_SOUTHPANNING
+CT_SOUTHEASTPANNING: Final = cef_cursor_type_t.CT_SOUTHEASTPANNING
+CT_SOUTHWESTPANNING: Final = cef_cursor_type_t.CT_SOUTHWESTPANNING
+CT_WESTPANNING: Final = cef_cursor_type_t.CT_WESTPANNING
+CT_MOVE: Final = cef_cursor_type_t.CT_MOVE
+CT_VERTICALTEXT: Final = cef_cursor_type_t.CT_VERTICALTEXT
+CT_CELL: Final = cef_cursor_type_t.CT_CELL
+CT_CONTEXTMENU: Final = cef_cursor_type_t.CT_CONTEXTMENU
+CT_ALIAS: Final = cef_cursor_type_t.CT_ALIAS
+CT_PROGRESS: Final = cef_cursor_type_t.CT_PROGRESS
+CT_NODROP: Final = cef_cursor_type_t.CT_NODROP
+CT_COPY: Final = cef_cursor_type_t.CT_COPY
+CT_NONE: Final = cef_cursor_type_t.CT_NONE
+CT_NOTALLOWED: Final = cef_cursor_type_t.CT_NOTALLOWED
+CT_ZOOMIN: Final = cef_cursor_type_t.CT_ZOOMIN
+CT_ZOOMOUT: Final = cef_cursor_type_t.CT_ZOOMOUT
+CT_GRAB: Final = cef_cursor_type_t.CT_GRAB
+CT_GRABBING: Final = cef_cursor_type_t.CT_GRABBING
+CT_MIDDLE_PANNING_VERTICAL: Final = cef_cursor_type_t.CT_MIDDLE_PANNING_VERTICAL
+CT_MIDDLE_PANNING_HORIZONTAL: Final = cef_cursor_type_t.CT_MIDDLE_PANNING_HORIZONTAL
+CT_CUSTOM: Final = cef_cursor_type_t.CT_CUSTOM
+CT_DND_NONE: Final = cef_cursor_type_t.CT_DND_NONE
+CT_DND_MOVE: Final = cef_cursor_type_t.CT_DND_MOVE
+CT_DND_COPY: Final = cef_cursor_type_t.CT_DND_COPY
+CT_DND_LINK: Final = cef_cursor_type_t.CT_DND_LINK
+CT_NUM_VALUES: Final = cef_cursor_type_t.CT_NUM_VALUES
+
+class CefSettings:
+    """
+    Initialization settings. Specify NULL or 0 to get the recommended default
+    values. Many of these and other settings can also configured using command-
+    line switches.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    no_sandbox: int
+    """
+    Set to true (1) to disable the sandbox for sub-processes. See
+    cef_sandbox_win.h for requirements to enable the sandbox on Windows. Also
+    configurable using the "no-sandbox" command-line switch.
+    """
+
+    browser_subprocess_path: str
+    """
+    The path to a separate executable that will be launched for sub-processes.
+    If this value is empty on Windows or Linux then the main process
+    executable will be used. If this value is empty on macOS then a helper
+    executable must exist at "Contents/Frameworks/<app>
+    Helper.app/Contents/MacOS/<app> Helper" in the top-level app bundle. See
+    the comments on CefExecuteProcess() for details. If this value is
+    non-empty then it must be an absolute path. Also configurable using the
+    "browser-subprocess-path" command-line switch.
+    """
+
