@@ -508,3 +508,300 @@ class cef_errorcode_t(enum.IntEnum):
     An error occurred when trying to do a name resolution (DNS).
     """
 
+    ERR_NETWORK_ACCESS_DENIED = -138
+    """
+    Permission to access the network was denied. This is used to distinguish
+    errors that were most likely caused by a firewall from other access denied
+    errors. See also ERR_ACCESS_DENIED.
+    """
+
+    ERR_TEMPORARILY_THROTTLED = -139
+    """
+    The request throttler module cancelled this request to avoid DDOS.
+    """
+
+    ERR_SSL_CLIENT_AUTH_SIGNATURE_FAILED = -141
+    """
+    We were unable to sign the CertificateVerify data of an SSL client auth
+    handshake with the client certificate's private key.
+
+    Possible causes for this include the user implicitly or explicitly
+    denying access to the private key, the private key may not be valid for
+    signing, the key may be relying on a cached handle which is no longer
+    valid, or the CSP won't allow arbitrary data to be signed.
+    """
+
+    ERR_MSG_TOO_BIG = -142
+    """
+    The message was too large for the transport.  (for example a UDP message
+    which exceeds size threshold).
+    """
+
+    ERR_WS_PROTOCOL_ERROR = -145
+    """
+    Websocket protocol error. Indicates that we are terminating the connection
+    due to a malformed frame or other protocol violation.
+    """
+
+    ERR_ADDRESS_IN_USE = -147
+    """
+    Returned when attempting to bind an address that is already in use.
+    """
+
+    ERR_SSL_PINNED_KEY_NOT_IN_CERT_CHAIN = -150
+    """
+    The certificate didn't match the built-in public key pins for the host name.
+    The pins are set in net/http/transport_security_state.cc and require that
+    one of a set of public keys exist on the path from the leaf to the root.
+    """
+
+    ERR_CLIENT_AUTH_CERT_TYPE_UNSUPPORTED = -151
+    """
+    Server request for client certificate did not contain any types we support.
+    """
+
+    ERR_SSL_DECRYPT_ERROR_ALERT = -153
+    """
+    An SSL peer sent us a fatal decrypt_error alert. This typically occurs when
+    a peer could not correctly verify a signature (in CertificateVerify or
+    ServerKeyExchange) or validate a Finished message.
+    """
+
+    ERR_WS_THROTTLE_QUEUE_TOO_LARGE = -154
+    """
+    There are too many pending WebSocketJob instances, so the new job was not
+    pushed to the queue.
+    """
+
+    ERR_SSL_SERVER_CERT_CHANGED = -156
+    """
+    The SSL server certificate changed in a renegotiation.
+    """
+
+    ERR_SSL_UNRECOGNIZED_NAME_ALERT = -159
+    """
+    The SSL server sent us a fatal unrecognized_name alert.
+    """
+
+    ERR_SOCKET_SET_RECEIVE_BUFFER_SIZE_ERROR = -160
+    """
+    Failed to set the socket's receive buffer size as requested.
+    """
+
+    ERR_SOCKET_SET_SEND_BUFFER_SIZE_ERROR = -161
+    """
+    Failed to set the socket's send buffer size as requested.
+    """
+
+    ERR_SOCKET_RECEIVE_BUFFER_SIZE_UNCHANGEABLE = -162
+    """
+    Failed to set the socket's receive buffer size as requested, despite success
+    return code from setsockopt.
+    """
+
+    ERR_SOCKET_SEND_BUFFER_SIZE_UNCHANGEABLE = -163
+    """
+    Failed to set the socket's send buffer size as requested, despite success
+    return code from setsockopt.
+    """
+
+    ERR_SSL_CLIENT_AUTH_CERT_BAD_FORMAT = -164
+    """
+    Failed to import a client certificate from the platform store into the SSL
+    library.
+    """
+
+    ERR_ICANN_NAME_COLLISION = -166
+    """
+    Resolving a hostname to an IP address list included the IPv4 address
+    "127.0.53.53". This is a special IP address which ICANN has recommended to
+    indicate there was a name collision, and alert admins to a potential
+    problem.
+    """
+
+    ERR_SSL_SERVER_CERT_BAD_FORMAT = -167
+    """
+    The SSL server presented a certificate which could not be decoded. This is
+    not a certificate error code as no X509Certificate object is available. This
+    error is fatal.
+    """
+
+    ERR_CT_STH_PARSING_FAILED = -168
+    """
+    Certificate Transparency: Received a signed tree head that failed to parse.
+    """
+
+    ERR_CT_STH_INCOMPLETE = -169
+    """
+    Certificate Transparency: Received a signed tree head whose JSON parsing was
+    OK but was missing some of the fields.
+    """
+
+    ERR_UNABLE_TO_REUSE_CONNECTION_FOR_PROXY_AUTH = -170
+    """
+    The attempt to reuse a connection to send proxy auth credentials failed
+    before the AuthController was used to generate credentials. The caller should
+    reuse the controller with a new connection. This error is only used
+    internally by the network stack.
+    """
+
+    ERR_CT_CONSISTENCY_PROOF_PARSING_FAILED = -171
+    """
+    Certificate Transparency: Failed to parse the received consistency proof.
+    """
+
+    ERR_SSL_OBSOLETE_CIPHER = -172
+    """
+    The SSL server required an unsupported cipher suite that has since been
+    removed. This error will temporarily be signaled on a fallback for one or two
+    releases immediately following a cipher suite's removal, after which the
+    fallback will be removed.
+    """
+
+    ERR_WS_UPGRADE = -173
+    """
+    When a WebSocket handshake is done successfully and the connection has been
+    upgraded, the URLRequest is cancelled with this error code.
+    """
+
+    ERR_READ_IF_READY_NOT_IMPLEMENTED = -174
+    """
+    Socket ReadIfReady support is not implemented. This error should not be user
+    visible, because the normal Read() method is used as a fallback.
+    """
+
+    ERR_NO_BUFFER_SPACE = -176
+    """
+    No socket buffer space is available.
+    """
+
+    ERR_SSL_CLIENT_AUTH_NO_COMMON_ALGORITHMS = -177
+    """
+    There were no common signature algorithms between our client certificate
+    private key and the server's preferences.
+    """
+
+    ERR_EARLY_DATA_REJECTED = -178
+    """
+    TLS 1.3 early data was rejected by the server. This will be received before
+    any data is returned from the socket. The request should be retried with
+    early data disabled.
+    """
+
+    ERR_WRONG_VERSION_ON_EARLY_DATA = -179
+    """
+    TLS 1.3 early data was offered, but the server responded with TLS 1.2 or
+    earlier. This is an internal error code to account for a
+    backwards-compatibility issue with early data and TLS 1.2. It will be
+    received before any data is returned from the socket. The request should be
+    retried with early data disabled.
+
+    See https://tools.ietf.org/html/rfc8446#appendix-D.3 for details.
+    """
+
+    ERR_TLS13_DOWNGRADE_DETECTED = -180
+    """
+    TLS 1.3 was enabled, but a lower version was negotiated and the server
+    returned a value indicating it supported TLS 1.3. This is part of a security
+    check in TLS 1.3, but it may also indicate the user is behind a buggy
+    TLS-terminating proxy which implemented TLS 1.2 incorrectly. (See
+    https://crbug.com/boringssl/226.)
+    """
+
+    ERR_SSL_KEY_USAGE_INCOMPATIBLE = -181
+    """
+    The server's certificate has a keyUsage extension incompatible with the
+    negotiated TLS key exchange method.
+    """
+
+    ERR_INVALID_ECH_CONFIG_LIST = -182
+    """
+    The ECHConfigList fetched over DNS cannot be parsed.
+    """
+
+    ERR_ECH_NOT_NEGOTIATED = -183
+    """
+    ECH was enabled, but the server was unable to decrypt the encrypted
+    ClientHello.
+    """
+
+    ERR_ECH_FALLBACK_CERTIFICATE_INVALID = -184
+    """
+    ECH was enabled, the server was unable to decrypt the encrypted ClientHello,
+    and additionally did not present a certificate valid for the public name.
+    """
+
+    ERR_PROXY_UNABLE_TO_CONNECT_TO_DESTINATION = -186
+    """
+    An attempt to proxy a request failed because the proxy wasn't able to
+    successfully connect to the destination. This likely indicates an issue with
+    the request itself (for instance, the hostname failed to resolve to an IP
+    address or the destination server refused the connection). This error code
+    is used to indicate that the error is outside the control of the proxy server
+    and thus the proxy chain should not be marked as bad. This is in contrast to
+    ERR_TUNNEL_CONNECTION_FAILED which is used for general purpose errors
+    connecting to the proxy and by the proxy request response handling when a
+    proxy delegate doesn't indicate via a different error code whether proxy
+    fallback should occur. Note that for IP Protection proxies this error code
+    causes the proxy to be marked as bad since the preference is to fail open for
+    general purpose errors, but for other proxies this error does not cause the
+    proxy to be marked as bad.
+    """
+
+    ERR_PROXY_DELEGATE_CANCELED_CONNECT_REQUEST = -187
+    """
+    Some implementations of ProxyDelegate query a separate entity to know whether
+    it should cancel tunnel prior to:
+    - The HTTP CONNECT requests being sent out
+    - The HTTP CONNECT response being parsed by //net
+    An example is CronetProxyDelegate: Cronet allows developers to decide whether
+    the tunnel being established should be canceled.
+    """
+
+    ERR_PROXY_DELEGATE_CANCELED_CONNECT_RESPONSE = -188
+
+    ERR_CERT_COMMON_NAME_INVALID = -200
+    """
+    The server responded with a certificate whose common name did not match
+    the host name.  This could mean:
+
+    1. An attacker has redirected our traffic to their server and is
+       presenting a certificate for which they know the private key.
+
+    2. The server is misconfigured and responding with the wrong cert.
+
+    3. The user is on a wireless network and is being redirected to the
+       network's login page.
+
+    4. The OS has used a DNS search suffix and the server doesn't have
+       a certificate for the abbreviated name in the address bar.
+    """
+
+    ERR_CERT_DATE_INVALID = -201
+    """
+    The server responded with a certificate that, by our clock, appears to
+    either not yet be valid or to have expired.  This could mean:
+
+    1. An attacker is presenting an old certificate for which they have
+       managed to obtain the private key.
+
+    2. The server is misconfigured and is not presenting a valid cert.
+
+    3. Our clock is wrong.
+    """
+
+    ERR_CERT_AUTHORITY_INVALID = -202
+    """
+    The server responded with a certificate that is signed by an authority
+    we don't trust.  The could mean:
+
+    1. An attacker has substituted the real certificate for a cert that
+       contains their public key and is signed by their cousin.
+
+    2. The server operator has a legitimate certificate from a CA we don't
+       know about, but should trust.
+
+    3. The server is presenting a self-signed certificate, providing no
+       defense against active attackers (but foiling passive attackers).
+    """
+
