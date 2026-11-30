@@ -4910,3 +4910,270 @@ class CefPdfPrintSettings:
     be used.
     """
 
+    paper_height: float
+    """
+    Output paper size in inches. If either of these values is less than or
+    equal to zero then the default paper size (letter, 8.5 x 11 inches) will
+    be used.
+    """
+
+    prefer_css_page_size: int
+    """
+    Set to true (1) to prefer page size as defined by css. Defaults to false
+    (0), in which case the content will be scaled to fit the paper size.
+    """
+
+    margin_type: cef_pdf_print_margin_type_t
+    """
+    Margin type.
+    """
+
+    margin_top: float
+    """
+    Margins in inches. Only used if |margin_type| is set to
+    PDF_PRINT_MARGIN_CUSTOM.
+    """
+
+    margin_right: float
+    """
+    Margins in inches. Only used if |margin_type| is set to
+    PDF_PRINT_MARGIN_CUSTOM.
+    """
+
+    margin_bottom: float
+    """
+    Margins in inches. Only used if |margin_type| is set to
+    PDF_PRINT_MARGIN_CUSTOM.
+    """
+
+    margin_left: float
+    """
+    Margins in inches. Only used if |margin_type| is set to
+    PDF_PRINT_MARGIN_CUSTOM.
+    """
+
+    page_ranges: str
+    """
+    Paper ranges to print, one based, e.g., '1-5, 8, 11-13'. Pages are printed
+    in the document order, not in the order specified, and no more than once.
+    Defaults to empty string, which implies the entire document is printed.
+    The page numbers are quietly capped to actual page count of the document,
+    and ranges beyond the end of the document are ignored. If this results in
+    no pages to print, an error is reported. It is an error to specify a range
+    with start greater than end.
+    """
+
+    display_header_footer: int
+    """
+    Set to true (1) to display the header and/or footer. Modify
+    |header_template| and/or |footer_template| to customize the display.
+    """
+
+    header_template: str
+    """
+    HTML template for the print header. Only displayed if
+    |display_header_footer| is true (1). Should be valid HTML markup with
+    the following classes used to inject printing values into them:
+
+    - date: formatted print date
+    - title: document title
+    - url: document location
+    - pageNumber: current page number
+    - totalPages: total pages in the document
+
+    For example, "<span class=title></span>" would generate a span containing
+    the title.
+    """
+
+    footer_template: str
+    """
+    HTML template for the print footer. Only displayed if
+    |display_header_footer| is true (1). Uses the same format as
+    |header_template|.
+    """
+
+    generate_tagged_pdf: int
+    """
+    Set to true (1) to generate tagged (accessible) PDF.
+    """
+
+    generate_document_outline: int
+    """
+    Set to true (1) to generate a document outline.
+    """
+
+class CefScreenInfo:
+    """
+    Screen information used when window rendering is disabled. This structure is
+    passed as a parameter to CefRenderHandler::GetScreenInfo and should be
+    filled in by the client.
+    """
+
+    @overload
+    def __init__(self, /) -> None: ...
+    @overload
+    def __init__(
+        self,
+        device_scale_factor: float,
+        depth: int,
+        depth_per_component: int,
+        is_monochrome: bool,
+        rect: CefRect,
+        available_rect: CefRect,
+        /,
+    ) -> None: ...
+    def Set(
+        self,
+        device_scale_factor_val: float,
+        depth_val: int,
+        depth_per_component_val: int,
+        is_monochrome_val: bool,
+        rect_val: CefRect,
+        available_rect_val: CefRect,
+        /,
+    ) -> None: ...
+
+    device_scale_factor: float
+    """
+    Device scale factor. Specifies the ratio between physical and logical
+    pixels.
+    """
+
+    depth: int
+    """
+    The screen depth in bits per pixel.
+    """
+
+    depth_per_component: int
+    """
+    The bits per color component. This assumes that the colors are balanced
+    equally.
+    """
+
+    is_monochrome: int
+    """
+    This can be true for black and white printers.
+    """
+
+    rect: CefRect
+    """
+    This is set from the rcMonitor member of MONITORINFOEX, to whit:
+      "A RECT structure that specifies the display monitor rectangle,
+      expressed in virtual-screen coordinates. Note that if the monitor
+      is not the primary display monitor, some of the rectangle's
+      coordinates may be negative values."
+
+    The |rect| and |available_rect| properties are used to determine the
+    available surface for rendering popup views.
+    """
+
+    available_rect: CefRect
+    """
+    This is set from the rcWork member of MONITORINFOEX, to whit:
+      "A RECT structure that specifies the work area rectangle of the
+      display monitor that can be used by applications, expressed in
+      virtual-screen coordinates. Windows uses this rectangle to
+      maximize an application on the monitor. The rest of the area in
+      rcMonitor contains system windows such as the task bar and side
+      bars. Note that if the monitor is not the primary display monitor,
+      some of the rectangle's coordinates may be negative values".
+
+    The |rect| and |available_rect| properties are used to determine the
+    available surface for rendering popup views.
+    """
+
+class CefMouseEvent:
+    """
+    Structure representing mouse event information.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    x: int
+    """
+    X coordinate relative to the left side of the view.
+    """
+
+    y: int
+    """
+    Y coordinate relative to the top side of the view.
+    """
+
+    modifiers: int
+    """
+    Bit flags describing any pressed modifier keys. See
+    cef_event_flags_t for values.
+    """
+
+class CefKeyEvent:
+    """
+    Structure representing keyboard event information.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    type: cef_key_event_type_t
+    """
+    The type of keyboard event.
+    """
+
+    modifiers: int
+    """
+    Bit flags describing any pressed modifier keys. See
+    cef_event_flags_t for values.
+    """
+
+    windows_key_code: int
+    """
+    The Windows key code for the key event. This value is used by the DOM
+    specification. Sometimes it comes directly from the event (i.e. on
+    Windows) and sometimes it's determined using a mapping function. See
+    WebCore/platform/chromium/KeyboardCodes.h for the list of values.
+    """
+
+    native_key_code: int
+    """
+    The actual key code genenerated by the platform.
+    """
+
+    is_system_key: int
+    """
+    Indicates whether the event is considered a "system key" event (see
+    http://msdn.microsoft.com/en-us/library/ms646286(VS.85).aspx for details).
+    This value will always be false on non-Windows platforms.
+    """
+
+    character: int
+    """
+    The character generated by the keystroke.
+    """
+
+    unmodified_character: int
+    """
+    Same as |character| but unmodified by any concurrently-held modifiers
+    (except shift). This is useful for working out shortcut keys.
+    """
+
+    focus_on_editable_field: int
+    """
+    True if the focus is currently on an editable field on the page. This is
+    useful for determining if standard key events should be intercepted.
+    """
+
+class CefCursorInfo:
+    """
+    Structure representing cursor information. |buffer| will be
+    |size.width|*|size.height|*4 bytes in size and represents a BGRA image with
+    an upper-left origin.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    hotspot: CefPoint
+
+    image_scale_factor: float
+
+    size: CefSize
+
+    @property
+    def buffer(self, /) -> memoryview | None: ...
