@@ -1,7 +1,4 @@
 build/
 dist/
-third_party/
 .venv/
 __pycache__/
-*.egg-info/
-*.pyd
