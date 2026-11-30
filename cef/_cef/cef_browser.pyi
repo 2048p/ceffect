@@ -731,3 +731,63 @@ class CefBrowserHost:
         called on the UI thread.
         """
 
+    def IsFullscreen(self, /) -> bool:
+        """
+        Returns true if the renderer is currently in browser fullscreen. This
+        differs from window fullscreen in that browser fullscreen is entered using
+        the JavaScript Fullscreen API and modifies CSS attributes such as the
+        ::backdrop pseudo-element and :fullscreen pseudo-class. This method can
+        only be called on the UI thread.
+        """
+
+    def ExitFullscreen(self, will_cause_resize: bool, /) -> None:
+        """
+        Requests the renderer to exit browser fullscreen. In most cases exiting
+        window fullscreen should also exit browser fullscreen. With Alloy
+        style this method should be called in response to a user action such as
+        clicking the green traffic light button on MacOS
+        (CefWindowDelegate::OnWindowFullscreenTransition callback) or pressing the
+        "ESC" key (CefKeyboardHandler::OnPreKeyEvent callback). With Chrome
+        style these standard exit actions are handled internally but
+        new/additional user actions can use this method. Set |will_cause_resize|
+        to true if exiting browser fullscreen will cause a view resize.
+        """
+
+    def CanExecuteChromeCommand(self, command_id: int, /) -> bool:
+        """
+        Returns true if a Chrome command is supported and enabled. Use the
+        cef_id_for_command_id_name() function for version-safe mapping of command
+        IDC names from cef_command_ids.h to version-specific numerical
+        |command_id| values. This method can only be called on the UI thread. Only
+        used with Chrome style.
+        """
+
+    def IsRenderProcessUnresponsive(self, /) -> bool:
+        """
+        Returns true if the render process associated with this browser is
+        currently unresponsive as indicated by a lack of input event processing
+        for at least 15 seconds. To receive associated state change notifications
+        and optionally handle an unresponsive render process implement
+        CefRequestHandler::OnRenderProcessUnresponsive. This method can only be
+        called on the UI thread.
+        """
+
+    def GetRuntimeStyle(self, /) -> cef_runtime_style_t:
+        """
+        Returns the runtime style for this browser (ALLOY or CHROME). See
+        cef_runtime_style_t documentation for details.
+        """
+
+    def SetAxViewportCollapse(self, enabled: bool, /) -> None:
+        """
+        Enable or disable CDP accessibility tree viewport collapse for this
+        browser. When enabled, off-screen landmarks and headings are serialized
+        as summaries and other off-screen nodes are pruned. Overrides the
+        CefBrowserSettings.ax_viewport_collapse value. If called on the UI thread
+        the change will be applied immediately. Otherwise, the change will be
+        applied asynchronously on the UI thread.
+        WARNING: This collapses the CDP accessibility tree and disables CDP
+        dynamic tree updates (nodesUpdated events). The DevTools Accessibility
+        panel will show an incomplete tree. Platform screen readers (NVDA, JAWS,
+        VoiceOver) are unaffected - they use a separate code path.
+        """
