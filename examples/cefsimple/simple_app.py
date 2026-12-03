@@ -3,37 +3,7 @@
 
 import cef
 
-
-        main_browser = self.browser_list[0]
-
-        if browser_view := cef.CefBrowserView.GetForBrowser(main_browser):
-            # Show the window using the Views framework.
-            if window := browser_view.GetWindow():
-                window.Show()
-        elif self.is_alloy_style:
-            self.PlatformShowWindow(main_browser)
-
-    # Request that all existing browser windows close.
-    def CloseAllBrowsers(self, force_close: bool) -> None:
-        if not cef.CefCurrentlyOn(cef.TID_UI):
-            # Execute on the UI thread.
-            cef.CefPostTask(cef.TID_UI, functools.partial(self.CloseAllBrowsers, force_close))
-            return
-
-        for browser in self.browser_list:
-            browser.GetHost().CloseBrowser(force_close)
-
-    def IsClosing(self) -> bool:
-        return self.is_closing
-
-    # Platform-specific implementation.
-    def PlatformTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        hwnd = browser.GetHost().GetWindowHandle()
-        if hwnd:
-            ctypes.windll.user32.SetWindowTextW(ctypes.c_void_p(hwnd), title)
-
-    def PlatformShowWindow(self, browser: cef.CefBrowser) -> None:
-        raise NotImplementedError
+from .simple_handler import SimpleHandler
 
 
 # When using the Views framework this object provides the delegate
@@ -157,9 +127,10 @@ class SimpleApp(cef.CefApp, cef.CefBrowserProcessHandler):
             # Information used when creating the native window.
             window_info = cef.CefWindowInfo()
 
-            # On Windows we need to specify certain flags that will be passed to
-            # CreateWindowEx().
-            window_info.SetAsPopup(None, 'cefsimple')
+            if sys.platform == 'win32':
+                # On Windows we need to specify certain flags that will be passed to
+                # CreateWindowEx().
+                window_info.SetAsPopup(None, 'cefsimple')
 
             # Alloy style will create a basic native window. Chrome style will create a
             # fully styled Chrome UI window.
@@ -171,45 +142,3 @@ class SimpleApp(cef.CefApp, cef.CefBrowserProcessHandler):
     def GetDefaultClient(self) -> cef.CefClient | None:
         # Called when a new browser window is created via Chrome style UI.
         return SimpleHandler.GetInstance()
-
-
-# Entry point function for all processes.
-def main() -> int:
-    # Provide CEF with command-line arguments.
-    main_args = cef.CefMainArgs()
-
-    # CEF applications have multiple sub-processes (render, GPU, etc) that share
-    # the same executable. This function checks the command-line and, if this is
-    # a sub-process, executes the appropriate logic.
-    exit_code = cef.CefExecuteProcess(main_args, None, None)
-    if exit_code >= 0:
-        # The sub-process has completed so return here.
-        return exit_code
-
-    # Specify CEF global settings here.
-    settings = cef.CefSettings()
-    settings.no_sandbox = True
-
-    # SimpleApp implements application-level callbacks for the browser process.
-    # It will create the first browser instance in OnContextInitialized() after
-    # CEF has initialized.
-    app = SimpleApp()
-
-    # Initialize the CEF browser process. May return false if initialization
-    # fails or if early exit is desired (for example, due to process singleton
-    # relaunch behavior).
-    if not cef.CefInitialize(main_args, settings, app, None):
-        return cef.CefGetExitCode()
-
-    # Run the CEF message loop. This will block until CefQuitMessageLoop() is
-    # called.
-    cef.CefRunMessageLoop()
-
-    # Shut down CEF.
-    cef.CefShutdown()
-
-    return 0
-
-
-if __name__ == '__main__':
-    sys.exit(main())

@@ -5,6 +5,10 @@
 
 #include "include/cef_app.h"
 
+#if !defined(OS_WIN)
+#include <unistd.h>
+#endif
+
 #if DCHECK_IS_ON()
 #include "libcef_dll/shutdown_checker.h"
 
@@ -34,13 +38,62 @@ public:
         Override("OnBeforeCommandLineProcessing", process_type, command_line);
     }
 
+    void
+    OnRegisterCustomSchemes(CefRawPtr<CefSchemeRegistrar> registrar) override
+    {
+        Override("OnRegisterCustomSchemes", registrar);
+    }
+
     CefRefPtr<CefBrowserProcessHandler>
     GetBrowserProcessHandler() override
     {
         return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler")
             .value_or(CefApp::GetBrowserProcessHandler());
     }
+
+    CefRefPtr<CefRenderProcessHandler>
+    GetRenderProcessHandler() override
+    {
+        return Override<CefRefPtr<CefRenderProcessHandler>>("GetRenderProcessHandler")
+            .value_or(CefApp::GetRenderProcessHandler());
+    }
 };
+
+#if !defined(OS_WIN)
+// The zygote forks every renderer from inside CefExecuteProcess() and gives it a
+// stack canary of its own, every frame under the call still checks the old one
+// on return (C++ marks main() NO_STACK_PROTECTOR for this). Python's frames are
+// among them, so a forked process ends here, its output flushed, instead of
+// returning to them. This frame too, hence NO_STACK_PROTECTOR.
+NO_STACK_PROTECTOR static int
+ExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void* windows_sandbox_info)
+{
+    pid_t process = getpid();
+    int   exit_code;
+
+    Py_BEGIN_ALLOW_THREADS
+    exit_code = CefExecuteProcess(args, application, windows_sandbox_info);
+    Py_END_ALLOW_THREADS
+
+    if (getpid() != process)
+    {
+        for (const char* name : {"stdout", "stderr"})
+        {
+            PyObject* stream = PySys_GetObject(name);
+            PyObject* result = stream && stream != Py_None ? PyObject_CallMethod(stream, "flush", nullptr) : nullptr;
+
+            if (result)
+                Py_DECREF(result);
+            else
+                PyErr_Clear();
+        }
+
+        _exit(exit_code);
+    }
+
+    return exit_code;
+}
+#endif
 
 void
 BindCefApp(py::module_& m)
@@ -48,9 +101,15 @@ BindCefApp(py::module_& m)
     py::class_<CefApp, PyCefApp, CefRefPtr<CefApp>>(m, "CefApp")
         .def(py::init<>())
         .def("OnBeforeCommandLineProcessing", &CefApp::OnBeforeCommandLineProcessing)
-        .def("GetBrowserProcessHandler",      &CefApp::GetBrowserProcessHandler);
+        .def("OnRegisterCustomSchemes",       &CefApp::OnRegisterCustomSchemes)
+        .def("GetBrowserProcessHandler",      &CefApp::GetBrowserProcessHandler)
+        .def("GetRenderProcessHandler",       &CefApp::GetRenderProcessHandler);
 
+#if defined(OS_WIN)
     m.def("CefExecuteProcess",          &CefExecuteProcess,          py::call_guard<py::gil_scoped_release>());
+#else
+    m.def("CefExecuteProcess",          &ExecuteProcess);
+#endif
     m.def("CefInitialize",              &CefInitialize,              py::call_guard<py::gil_scoped_release>());
     m.def("CefGetExitCode",             &CefGetExitCode);
     m.def("CefShutdown",                &CefShutdown,                py::call_guard<py::gil_scoped_release>());
