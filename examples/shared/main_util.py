@@ -28,3 +28,14 @@ class ProcessType(enum.Enum):
     PROCESS_TYPE_OTHER = enum.auto()
 
 
+# Determine the process type based on command-line arguments.
+def GetProcessType(command_line: cef.CefCommandLine) -> ProcessType:
+    # The command-line flag won't be specified for the browser process.
+    if not command_line.HasSwitch(kProcessType):
+        return ProcessType.PROCESS_TYPE_BROWSER
+
+    process_type = command_line.GetSwitchValue(kProcessType)
+    if process_type == kRendererProcess:
+        return ProcessType.PROCESS_TYPE_RENDERER
+
+    return ProcessType.PROCESS_TYPE_OTHER
