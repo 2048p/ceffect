@@ -36,10 +36,13 @@ find_package(CEF REQUIRED)
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
 
 # Everything needed to use CEF goes through the wrapper. NOMINMAX because
-# windows.h defines min and max as macros, breaking the C++ headers.
+# windows.h defines min and max as macros, breaking the C++ headers. MSVC makes
+# every enum an int, even CEF's flags past 0x7FFFFFFF, and Python's IntFlag
+# can't take them negative, /Zc:enumTypes makes those unsigned like the standard.
 target_include_directories(libcef_dll_wrapper PUBLIC "${CEF_INCLUDE_PATH}")
 target_compile_definitions(libcef_dll_wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
+target_compile_options    (libcef_dll_wrapper PUBLIC /Zc:enumTypes)
+target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
 
 # CEF launches this for its renderer, GPU... processes, otherwise it would
 # launch python.exe again. CEF delay loads DLLs it never imports (LNK4199).
@@ -59,18 +62,10 @@ add_custom_command(TARGET cef_subprocess POST_BUILD
 # which pybind11 needs.
 find_package(pybind11 CONFIG REQUIRED)
 
-pybind11_add_module(_cef
-    src/module.cpp
-    src/cef_types.cpp
-    src/cef_win.cpp
-    src/cef_values.cpp
-    src/cef_request_context.cpp
-    src/cef_browser.cpp
-    src/cef_life_span_handler.cpp
-    src/cef_client.cpp
-    src/cef_browser_process_handler.cpp
-    src/cef_app.cpp
-)
+file(GLOB_RECURSE CEF_BINDINGS CONFIGURE_DEPENDS src/cef_*.cpp)
+
+pybind11_add_module(_cef src/module.cpp ${CEF_BINDINGS})
+target_include_directories(_cef PRIVATE src)
 target_link_libraries(_cef PRIVATE libcef_dll_wrapper)
 
 list(TRANSFORM CEF_BINARY_FILES PREPEND "${CEF_BINARY_DIR_RELEASE}/")
