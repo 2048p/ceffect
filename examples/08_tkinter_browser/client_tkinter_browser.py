@@ -1,6 +1,8 @@
 # Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+import sys
+
 import cef
 
 from .browser_window_tkinter_browser import BrowserWindow
@@ -45,12 +47,15 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         self.ui.Queue(self.ui.SetBrowser, browser)
 
     def DoClose(self, browser: cef.CefBrowser) -> bool:
-        # The browser is ready to go, CEF now sends the tkinter window a close
-        # notification (WM_CLOSE, WM_DELETE_WINDOW on X11) and that one is let through.
+        # The browser is ready to go. On Windows CEF now sends the tkinter window
+        # a close notification (WM_CLOSE) and that one is let through, on X11 CEF
+        # only destroys its own window and OnBeforeClose() closes tkinter's.
         self.ui.closing = True
         return False
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
-        # tkinter is gone by now, nothing else touches the browser.
+        # Nothing else touches the browser, on Windows tkinter is gone by now.
         self.ui.browser = None
+        if sys.platform != 'win32':
+            self.ui.Queue(self.ui.OnClose)
         self.ui.closed.set()
