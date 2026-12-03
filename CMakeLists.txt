@@ -3,18 +3,21 @@
 
 cmake_minimum_required(VERSION 3.28)
 
-project(cefpy LANGUAGES CXX)
+project(ceffect LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
 set(CEF_VERSION "150.0.25+g326fdac+chromium-150.0.7871.290")
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(CEF_PLATFORM "windows64")
     set(CEF_SHA1     "da097cdd92aeb35b0f5f79791144428d8e6949e2")
-else()
+elseif(WIN32)
     set(CEF_PLATFORM "windows32")
     set(CEF_SHA1     "b5c60baae448d65daf6dd57fafcda9e0c8af149e")
+else()
+    set(CEF_PLATFORM "linux64")
+    set(CEF_SHA1     "3c98f7f25b4d3adca95bfdf4dd93465056b09a75")
 endif()
 
 # The CDN reads the "+" in the version as a space, so it has to be escaped.
@@ -38,14 +41,18 @@ find_package(CEF REQUIRED)
 
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
 
-# Everything needed to use CEF goes through the wrapper. NOMINMAX because
-# windows.h defines min and max as macros, breaking the C++ headers. MSVC makes
-# every enum an int, even CEF's flags past 0x7FFFFFFF, and Python's IntFlag
-# can't take them negative, /Zc:enumTypes makes those unsigned like the standard.
+# Everything needed to use CEF goes through the wrapper.
 target_include_directories(libcef_dll_wrapper PUBLIC "${CEF_INCLUDE_PATH}")
-target_compile_definitions(libcef_dll_wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
-target_compile_options    (libcef_dll_wrapper PUBLIC /Zc:enumTypes)
 target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
+
+# NOMINMAX because windows.h defines min and max as macros, breaking the C++
+# headers. MSVC makes every enum an int, even CEF's flags past 0x7FFFFFFF, and
+# Python's IntFlag can't take them negative, /Zc:enumTypes makes those unsigned
+# like the standard.
+if(WIN32)
+    target_compile_definitions(libcef_dll_wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_compile_options    (libcef_dll_wrapper PUBLIC /Zc:enumTypes)
+endif()
 
 # For development, CEF's DCHECKs catch what a release build lets through: calls on
 # the wrong thread, references still held at CefShutdown...
@@ -58,20 +65,29 @@ endif()
 # CEF launches this for its renderer, GPU... processes, otherwise it would
 # launch python.exe again. It runs the main script there with the Python that
 # started it, delay loaded since it lives wherever that Python is installed. CEF
-# delay loads DLLs it never imports (LNK4199).
-find_package(Python REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
+# delay loads DLLs it never imports (LNK4199). On Linux it just execs that Python,
+# the zygote forks every other process from there.
+if(WIN32)
+    find_package(Python REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
 
-add_executable(cef_subprocess WIN32 src/subprocess.cpp)
+    add_executable(cef_subprocess WIN32 src/subprocess_win.cpp)
+    target_link_libraries(cef_subprocess PRIVATE Python::Python)
+    target_link_options  (cef_subprocess PRIVATE /IGNORE:4199 /DELAYLOAD:python${Python_VERSION_MAJOR}${Python_VERSION_MINOR}.dll)
+
+    # CEF requires Chromium's compatibility manifest (Windows 10+ support), its
+    # linker flags disable the default one so it's embedded after linking.
+    add_custom_command(TARGET cef_subprocess POST_BUILD
+        COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/compatibility.manifest"
+                "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
+    )
+else()
+    find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
+
+    add_executable(cef_subprocess src/subprocess_linux.cpp)
+endif()
+
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
-target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper Python::Python)
-target_link_options  (cef_subprocess PRIVATE /IGNORE:4199 /DELAYLOAD:python${Python_VERSION_MAJOR}${Python_VERSION_MINOR}.dll)
-
-# CEF requires Chromium's compatibility manifest (Windows 10+ support), its
-# linker flags disable the default one so it's embedded after linking.
-add_custom_command(TARGET cef_subprocess POST_BUILD
-    COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/compatibility.manifest"
-            "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
-)
+target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper)
 
 # CEF's target properties aren't used here, they disable RTTI and exceptions
 # which pybind11 needs.
@@ -79,9 +95,20 @@ find_package(pybind11 CONFIG REQUIRED)
 
 file(GLOB_RECURSE CEF_BINDINGS CONFIGURE_DEPENDS src/cef_*.cpp)
 
+# One file per CEF header, cef_win.h, cef_linux.h... only exist on their platform.
+if(WIN32)
+    list(FILTER CEF_BINDINGS EXCLUDE REGEX "linux\\.cpp$")
+else()
+    list(FILTER CEF_BINDINGS EXCLUDE REGEX "win\\.cpp$")
+endif()
+
 pybind11_add_module(_cef src/module.cpp ${CEF_BINDINGS})
 target_include_directories(_cef PRIVATE src)
 target_link_libraries(_cef PRIVATE libcef_dll_wrapper)
+
+# libcef.so is installed next to both, and no sandbox means no chrome-sandbox.
+set_target_properties(_cef cef_subprocess PROPERTIES INSTALL_RPATH "$ORIGIN")
+list(REMOVE_ITEM CEF_BINARY_FILES chrome-sandbox)
 
 list(TRANSFORM CEF_BINARY_FILES PREPEND "${CEF_BINARY_DIR_RELEASE}/")
 
