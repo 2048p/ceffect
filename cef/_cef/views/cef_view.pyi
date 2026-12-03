@@ -212,3 +212,128 @@ class CefView:
         and will be drawn.
         """
 
+    def IsDrawn(self, /) -> bool:
+        """
+        Returns whether this View is visible and drawn in a Window. A view is
+        drawn if it and all parent views are visible. If this View is a Window
+        then calling this method is equivalent to calling IsVisible(). Otherwise,
+        to determine if the containing Window is visible to the user on-screen
+        call IsVisible() on the Window.
+        """
+
+    def SetEnabled(self, enabled: bool, /) -> None:
+        """
+        Set whether this View is enabled. A disabled View does not receive
+        keyboard or mouse inputs. If |enabled| differs from the current value the
+        View will be repainted. Also, clears focus if the focused View is
+        disabled.
+        """
+
+    def IsEnabled(self, /) -> bool:
+        """
+        Returns whether this View is enabled.
+        """
+
+    def SetFocusable(self, focusable: bool, /) -> None:
+        """
+        Sets whether this View is capable of taking focus. It will clear focus if
+        the focused View is set to be non-focusable. This is false by default so
+        that a View used as a container does not get the focus.
+        """
+
+    def IsFocusable(self, /) -> bool:
+        """
+        Returns true if this View is focusable, enabled and drawn.
+        """
+
+    def IsAccessibilityFocusable(self, /) -> bool:
+        """
+        Return whether this View is focusable when the user requires full keyboard
+        access, even though it may not be normally focusable.
+        """
+
+    def HasFocus(self, /) -> bool:
+        """
+        Returns true if this View has focus in the context of the containing
+        Window. Check both this method and CefWindow::IsActive to determine global
+        keyboard focus.
+        """
+
+    def RequestFocus(self, /) -> None:
+        """
+        Request focus for this View in the context of the containing Window. If
+        this View is focusable it will become the focused View. Any focus changes
+        while a Window is not active may be applied after that Window next becomes
+        active.
+        """
+
+    def SetBackgroundColor(self, color: int, /) -> None:
+        """
+        Sets the background color for this View. The background color will be
+        automatically reset when CefViewDelegate::OnThemeChanged is called.
+        """
+
+    def GetBackgroundColor(self, /) -> int:
+        """
+        Returns the background color for this View. If the background color is
+        unset then the current `GetThemeColor(CEF_ColorPrimaryBackground)` value
+        will be returned. If this View belongs to an overlay (created with
+        CefWindow::AddOverlayView), and the background color is unset, then a
+        value of transparent (0) will be returned.
+        """
+
+    def GetThemeColor(self, color_id: int, /) -> int:
+        """
+        Returns the current theme color associated with |color_id|, or the
+        placeholder color (red) if unset. See cef_color_ids.h for standard ID
+        values. Standard colors can be overridden and custom colors can be added
+        using CefWindow::SetThemeColor.
+        """
+
+    def ConvertPointToScreen(self, point: CefPoint, /) -> bool:
+        """
+        Convert |point| from this View's coordinate system to DIP screen
+        coordinates. This View must belong to a Window when calling this method.
+        Returns true if the conversion is successful or false otherwise. Use
+        CefDisplay::ConvertPointToPixels() after calling this method if further
+        conversion to display-specific pixel coordinates is desired.
+        """
+
+    def ConvertPointFromScreen(self, point: CefPoint, /) -> bool:
+        """
+        Convert |point| to this View's coordinate system from DIP screen
+        coordinates. This View must belong to a Window when calling this method.
+        Returns true if the conversion is successful or false otherwise. Use
+        CefDisplay::ConvertPointFromPixels() before calling this method if
+        conversion from display-specific pixel coordinates is necessary.
+        """
+
+    def ConvertPointToWindow(self, point: CefPoint, /) -> bool:
+        """
+        Convert |point| from this View's coordinate system to that of the Window.
+        This View must belong to a Window when calling this method. Returns true
+        if the conversion is successful or false otherwise.
+        """
+
+    def ConvertPointFromWindow(self, point: CefPoint, /) -> bool:
+        """
+        Convert |point| to this View's coordinate system from that of the Window.
+        This View must belong to a Window when calling this method. Returns true
+        if the conversion is successful or false otherwise.
+        """
+
+    def ConvertPointToView(self, view: CefView | None, point: CefPoint, /) -> bool:
+        """
+        Convert |point| from this View's coordinate system to that of |view|.
+        |view| needs to be in the same Window but not necessarily the same view
+        hierarchy. Returns true if the conversion is successful or false
+        otherwise.
+        """
+
+    def ConvertPointFromView(self, view: CefView | None, point: CefPoint, /) -> bool:
+        """
+        Convert |point| to this View's coordinate system from that |view|. |view|
+        needs to be in the same Window but not necessarily the same view
+        hierarchy. Returns true if the conversion is successful or false
+        otherwise.
+        """
