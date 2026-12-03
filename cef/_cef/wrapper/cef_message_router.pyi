@@ -162,3 +162,115 @@ class CefMessageRouterBrowserSide:
             executed.
             """
 
+    @staticmethod
+    def Create(config: CefMessageRouterConfig, /) -> CefMessageRouterBrowserSide:
+        """
+        Create a new router with the specified configuration.
+        """
+
+    def AddHandler(self, handler: CefMessageRouterBrowserSide.Handler, first: bool, /) -> bool:
+        """
+        Add a new query handler. If |first| is true it will be added as the first
+        handler, otherwise it will be added as the last handler. Returns true if
+        the handler is added successfully or false if the handler has already been
+        added. Must be called on the browser process UI thread. The Handler object
+        must either outlive the router or be removed before deletion.
+        """
+
+    def RemoveHandler(self, handler: CefMessageRouterBrowserSide.Handler, /) -> bool:
+        """
+        Remove an existing query handler. Any pending queries associated with the
+        handler will be canceled. Handler::OnQueryCanceled will be called and the
+        associated JavaScript onFailure callback will be executed with an error
+        code of -1. Returns true if the handler is removed successfully or false
+        if the handler is not found. Must be called on the browser process UI
+        thread.
+        """
+
+    def CancelPending(self, browser: CefBrowser | None, handler: CefMessageRouterBrowserSide.Handler | None, /) -> None:
+        """
+        Cancel all pending queries associated with either |browser| or |handler|.
+        If both |browser| and |handler| are NULL all pending queries will be
+        canceled. Handler::OnQueryCanceled will be called and the associated
+        JavaScript onFailure callback will be executed in all cases with an error
+        code of -1.
+        """
+
+    def GetPendingCount(self, browser: CefBrowser | None, handler: CefMessageRouterBrowserSide.Handler | None, /) -> int:
+        """
+        Returns the number of queries currently pending for the specified
+        |browser| and/or |handler|. Either or both values may be empty. Must be
+        called on the browser process UI thread.
+        """
+
+    def OnBeforeClose(self, browser: CefBrowser, /) -> None:
+        """
+        Call from CefLifeSpanHandler::OnBeforeClose. Any pending queries
+        associated with |browser| will be canceled and Handler::OnQueryCanceled
+        will be called. No JavaScript callbacks will be executed since this
+        indicates destruction of the browser.
+        """
+
+    def OnRenderProcessTerminated(self, browser: CefBrowser, /) -> None:
+        """
+        Call from CefRequestHandler::OnRenderProcessTerminated. Any pending
+        queries associated with |browser| will be canceled and
+        Handler::OnQueryCanceled will be called. No JavaScript callbacks will be
+        executed since this indicates destruction of the context.
+        """
+
+    def OnBeforeBrowse(self, browser: CefBrowser, frame: CefFrame, /) -> None:
+        """
+        Call from CefRequestHandler::OnBeforeBrowse only if the navigation is
+        allowed to proceed. If |frame| is the main frame then any pending queries
+        associated with |browser| will be canceled and Handler::OnQueryCanceled
+        will be called. No JavaScript callbacks will be executed since this
+        indicates destruction of the context.
+        """
+
+    def OnProcessMessageReceived(
+        self, browser: CefBrowser, frame: CefFrame, source_process: cef_process_id_t, message: CefProcessMessage, /
+    ) -> bool:
+        """
+        Call from CefClient::OnProcessMessageReceived. Returns true if the message
+        is handled by this router or false otherwise.
+        """
+
+class CefMessageRouterRendererSide:
+    """
+    Implements the renderer side of query routing. The methods of this class
+    must be called on the render process main thread.
+    """
+
+    @staticmethod
+    def Create(config: CefMessageRouterConfig, /) -> CefMessageRouterRendererSide:
+        """
+        Create a new router with the specified configuration.
+        """
+
+    def GetPendingCount(self, browser: CefBrowser | None, context: CefV8Context | None, /) -> int:
+        """
+        Returns the number of queries currently pending for the specified
+        |browser| and/or |context|. Either or both values may be empty.
+        """
+
+    def OnContextCreated(self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /) -> None:
+        """
+        Call from CefRenderProcessHandler::OnContextCreated. Registers the
+        JavaScripts functions with the new context.
+        """
+
+    def OnContextReleased(self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /) -> None:
+        """
+        Call from CefRenderProcessHandler::OnContextReleased. Any pending queries
+        associated with the released context will be canceled and
+        Handler::OnQueryCanceled will be called in the browser process.
+        """
+
+    def OnProcessMessageReceived(
+        self, browser: CefBrowser, frame: CefFrame, source_process: cef_process_id_t, message: CefProcessMessage, /
+    ) -> bool:
+        """
+        Call from CefRenderProcessHandler::OnProcessMessageReceived. Returns true
+        if the message is handled by this router or false otherwise.
+        """
