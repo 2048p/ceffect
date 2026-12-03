@@ -47,6 +47,14 @@ target_compile_definitions(libcef_dll_wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEA
 target_compile_options    (libcef_dll_wrapper PUBLIC /Zc:enumTypes)
 target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
 
+# For development, CEF's DCHECKs catch what a release build lets through: calls on
+# the wrong thread, references still held at CefShutdown...
+option(CEF_DCHECK "Build with CEF's DCHECKs on" OFF)
+
+if(CEF_DCHECK)
+    target_compile_definitions(libcef_dll_wrapper PUBLIC DCHECK_ALWAYS_ON)
+endif()
+
 # CEF launches this for its renderer, GPU... processes, otherwise it would
 # launch python.exe again. CEF delay loads DLLs it never imports (LNK4199).
 add_executable(cef_subprocess WIN32 src/subprocess.cpp)
