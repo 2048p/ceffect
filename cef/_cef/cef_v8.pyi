@@ -819,3 +819,137 @@ class CefV8StackTrace:
         the maximum number of frames that will be captured.
         """
 
+    def IsValid(self, /) -> bool:
+        """
+        Returns true if the underlying handle is valid and it can be accessed on
+        the current thread. Do not call any other methods if this method returns
+        false.
+        """
+
+    def GetFrameCount(self, /) -> int:
+        """
+        Returns the number of stack frames.
+        """
+
+    def GetFrame(self, index: int, /) -> CefV8StackFrame | None:
+        """
+        Returns the stack frame at the specified 0-based index.
+        """
+
+class CefV8StackFrame:
+    """
+    Class representing a V8 stack frame handle. V8 handles can only be accessed
+    from the thread on which they are created. Valid threads for creating a V8
+    handle include the render process main thread (TID_RENDERER) and WebWorker
+    threads. A task runner for posting tasks on the associated thread can be
+    retrieved via the CefV8Context::GetTaskRunner() method.
+    """
+
+    def IsValid(self, /) -> bool:
+        """
+        Returns true if the underlying handle is valid and it can be accessed on
+        the current thread. Do not call any other methods if this method returns
+        false.
+        """
+
+    def GetScriptName(self, /) -> str:
+        """
+        Returns the name of the resource script that contains the function.
+        """
+
+    def GetScriptNameOrSourceURL(self, /) -> str:
+        """
+        Returns the name of the resource script that contains the function or the
+        sourceURL value if the script name is undefined and its source ends with
+        a "//@ sourceURL=..." string.
+        """
+
+    def GetFunctionName(self, /) -> str:
+        """
+        Returns the name of the function.
+        """
+
+    def GetLineNumber(self, /) -> int:
+        """
+        Returns the 1-based line number for the function call or 0 if unknown.
+        """
+
+    def GetColumn(self, /) -> int:
+        """
+        Returns the 1-based column offset on the line for the function call or 0
+        if unknown.
+        """
+
+    def IsEval(self, /) -> bool:
+        """
+        Returns true if the function was compiled using eval().
+        """
+
+    def IsConstructor(self, /) -> bool:
+        """
+        Returns true if the function was called as a constructor via "new".
+        """
+
+CefV8ValueList: TypeAlias = list[CefV8Value]
+
+def CefRegisterExtension(extension_name: str, javascript_code: str, handler: CefV8Handler | None, /) -> bool:
+    """
+    Register a new V8 extension with the specified JavaScript extension code and
+    handler. Functions implemented by the handler are prototyped using the
+    keyword 'native'. The calling of a native function is restricted to the
+    scope in which the prototype of the native function is defined. This
+    function may only be called on the render process main thread.
+
+    Example JavaScript extension code:
+    <pre>
+      // create the 'example' global object if it doesn't already exist.
+      if (!example)
+        example = {};
+      // create the 'example.test' global object if it doesn't already exist.
+      if (!example.test)
+        example.test = {};
+      (function() {
+        // Define the function 'example.test.myfunction'.
+        example.test.myfunction = function() {
+          // Call CefV8Handler::Execute() with the function name 'MyFunction'
+          // and no arguments.
+          native function MyFunction();
+          return MyFunction();
+        };
+        // Define the getter function for parameter 'example.test.myparam'.
+        example.test.__defineGetter__('myparam', function() {
+          // Call CefV8Handler::Execute() with the function name 'GetMyParam'
+          // and no arguments.
+          native function GetMyParam();
+          return GetMyParam();
+        });
+        // Define the setter function for parameter 'example.test.myparam'.
+        example.test.__defineSetter__('myparam', function(b) {
+          // Call CefV8Handler::Execute() with the function name 'SetMyParam'
+          // and a single argument.
+          native function SetMyParam();
+          if(b) SetMyParam(b);
+        });
+
+        // Extension definitions can also contain normal JavaScript variables
+        // and functions.
+        var myint = 0;
+        example.test.increment = function() {
+          myint += 1;
+          return myint;
+        };
+      })();
+    </pre>
+
+    Example usage in the page:
+    <pre>
+      // Call the function.
+      example.test.myfunction();
+      // Set the parameter.
+      example.test.myparam = value;
+      // Get the parameter.
+      value = example.test.myparam;
+      // Call another function.
+      example.test.increment();
+    </pre>
+    """
