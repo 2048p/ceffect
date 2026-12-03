@@ -72,3 +72,30 @@ class BrowserViewDelegate(cef.CefBrowserViewDelegate):
 def CreateBrowser(client: cef.CefClient, startup_url: str, settings: cef.CefBrowserSettings) -> None:
     assert cef.CefCurrentlyOn(cef.TID_UI)
 
+    runtime_style = cef.CEF_RUNTIME_STYLE_ALLOY if IsAlloyStyleEnabled() else cef.CEF_RUNTIME_STYLE_DEFAULT
+
+    # Create the browser using the Views framework if "--use-views"  or
+    # "--enable-chrome-runtime" is specified via the command-line. Otherwise,
+    # create the browser using the native platform framework.
+    if IsViewsEnabled():
+        # Create the BrowserView.
+        browser_view = cef.CefBrowserView.CreateBrowserView(
+            client, startup_url, settings, None, None, BrowserViewDelegate(runtime_style)
+        )
+
+        # Create the Window. It will show itself after creation.
+        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view, runtime_style))
+    else:
+        # Information used when creating the native window.
+        window_info = cef.CefWindowInfo()
+
+        # On Windows we need to specify certain flags that will be passed to
+        # CreateWindowEx().
+        window_info.SetAsPopup(None, 'examples')
+
+        # Alloy style will create a basic native window. Chrome style will create a
+        # fully styled Chrome UI window.
+        window_info.runtime_style = runtime_style
+
+        # Create the browser window.
+        cef.CefBrowserHost.CreateBrowser(window_info, client, startup_url, settings, None, None)
