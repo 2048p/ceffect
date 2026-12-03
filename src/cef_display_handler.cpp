@@ -1,3 +1,6 @@
+// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #include "cef_python.h"
 
 #include "include/cef_display_handler.h"
@@ -75,6 +78,14 @@ public:
         return Override<bool>("GetRootWindowScreenRect", browser, &rect)
             .value_or(CefDisplayHandler::GetRootWindowScreenRect(browser, rect));
     }
+
+    bool
+    OnCursorChange(CefRefPtr<CefBrowser> browser, CefCursorHandle cursor, cef_cursor_type_t type,
+                   const CefCursorInfo& custom_cursor_info) override
+    {
+        return Override<bool>("OnCursorChange", browser, FromHandle(cursor), type, custom_cursor_info)
+            .value_or(CefDisplayHandler::OnCursorChange(browser, cursor, type, custom_cursor_info));
+    }
 };
 
 void
@@ -92,5 +103,11 @@ BindCefDisplayHandler(py::module_& m)
         .def("OnLoadingProgressChange", &CefDisplayHandler::OnLoadingProgressChange)
         .def("OnMediaAccessChange",     &CefDisplayHandler::OnMediaAccessChange)
         .def("OnContentsBoundsChange",  &CefDisplayHandler::OnContentsBoundsChange)
-        .def("GetRootWindowScreenRect", &CefDisplayHandler::GetRootWindowScreenRect);
+        .def("GetRootWindowScreenRect", &CefDisplayHandler::GetRootWindowScreenRect)
+        .def("OnCursorChange",          [](CefDisplayHandler& self, CefRefPtr<CefBrowser> browser,
+                                           std::optional<std::uintptr_t> cursor, cef_cursor_type_t type,
+                                           const CefCursorInfo& custom_cursor_info)
+        {
+            return self.OnCursorChange(browser, ToHandle<CefCursorHandle>(cursor), type, custom_cursor_info);
+        });
 }
