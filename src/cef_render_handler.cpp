@@ -63,3 +63,33 @@ public:
     }
 };
 
+void
+BindCefRenderHandler(py::module_& m)
+{
+    py::class_<CefRenderHandler, PyCefRenderHandler, CefRefPtr<CefRenderHandler>> handler(m, "CefRenderHandler");
+
+    handler
+        .def(py::init<>())
+        .def("GetRootScreenRect",     &CefRenderHandler::GetRootScreenRect)
+        .def("GetViewRect",           &CefRenderHandler::GetViewRect)
+        .def("GetScreenPoint",        [](CefRenderHandler& self, CefRefPtr<CefBrowser> browser, int viewX, int viewY,
+                                         CType<int> screenX, CType<int> screenY)
+        {
+            return self.GetScreenPoint(browser, viewX, viewY, screenX, screenY);
+        })
+        .def("GetScreenInfo",         &CefRenderHandler::GetScreenInfo)
+        .def("OnPopupShow",           &CefRenderHandler::OnPopupShow)
+        .def("OnPopupSize",           &CefRenderHandler::OnPopupSize)
+        .def("OnPaint",               [](CefRenderHandler& self, CefRefPtr<CefBrowser> browser,
+                                         CefRenderHandler::PaintElementType type,
+                                         const CefRenderHandler::RectList& dirtyRects, std::optional<py::buffer> buffer,
+                                         int width, int height)
+        {
+            size_t size = static_cast<size_t>(width) * height * 4;
+            self.OnPaint(browser, type, dirtyRects, buffer ? Buffer(*buffer, size, false) : nullptr, width, height);
+        })
+        .def("OnScrollOffsetChanged", &CefRenderHandler::OnScrollOffsetChanged);
+
+    handler.attr("PaintElementType") = m.attr("cef_paint_element_type_t");
+    handler.attr("RectList")         = py::module_::import("builtins").attr("list")[m.attr("CefRect")];
+}
