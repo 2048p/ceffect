@@ -432,3 +432,137 @@ class App(cef.CefApp, cef.CefBrowserProcessHandler, cef.CefRenderProcessHandler)
     def GetRenderProcessHandler(self) -> cef.CefRenderProcessHandler:
         return self
 
+    # CefBrowserProcessHandler methods:
+    def OnContextInitialized(self) -> None:
+        widget = Widget()
+
+        window_info = cef.CefWindowInfo()
+        window_info.SetAsWindowless(widget.hwnd)
+
+        # Transparent where the page is, the desktop shows through.
+        settings = cef.CefBrowserSettings()
+        settings.windowless_frame_rate = 60
+        settings.background_color = 0
+
+        html = HTML.encode()
+        url = 'data:text/html;base64,' + cef.CefURIEncode(cef.CefBase64Encode(html, len(html)), False)
+        cef.CefBrowserHost.CreateBrowser(window_info, widget, url, settings, None, None)
+
+    # CefRenderProcessHandler methods:
+    def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
+        handler = WidgetHandler()
+        widget = cef.CefV8Value.CreateObject(None, None)
+        global_object = context.GetGlobal()
+        if not widget or not global_object:
+            return
+        for name in ('drag', 'pin', 'close'):
+            widget.SetValue(name, cef.CefV8Value.CreateFunction(name, handler), cef.V8_PROPERTY_ATTRIBUTE_READONLY)
+        global_object.SetValue('widget', widget, cef.V8_PROPERTY_ATTRIBUTE_READONLY)
+
+
+def main() -> int:
+    main_args = cef.CefMainArgs(GetModuleHandleW(None))
+    app = App()
+
+    exit_code = cef.CefExecuteProcess(main_args, app, None)
+    if exit_code >= 0:
+        return exit_code
+
+    settings = cef.CefSettings()
+    settings.no_sandbox = True
+    settings.windowless_rendering_enabled = True
+
+    if not cef.CefInitialize(main_args, settings, app, None):
+        return cef.CefGetExitCode()
+
+    cef.CefRunMessageLoop()
+    cef.CefShutdown()
+    return 0
+
+
+HTML = """<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { font: 14px 'Segoe UI', system-ui; color: #e8eaf4; user-select: none; }
+  .card {
+    position: absolute; inset: 16px; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 18px; background: rgba(24, 26, 38, 0.86); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  }
+  header { position: relative; padding: 18px 20px 14px; cursor: grab; }
+  #time { font-size: 46px; font-weight: 300; }
+  #date { color: #99a; }
+  .buttons { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+  .buttons button {
+    width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: #778; font-size: 14px; cursor: pointer;
+  }
+  .buttons button:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  #pin.on { color: #7cf; }
+  form { margin: 0 16px; }
+  input[type=text] {
+    width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #334; border-radius: 10px; outline: none;
+    background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit;
+  }
+  input[type=text]:focus { border-color: #7cf; }
+  ul { flex: 1; margin: 10px 0 14px; padding: 0 16px; overflow-y: auto; list-style: none; }
+  li { display: flex; align-items: center; gap: 10px; padding: 6px 6px; border-radius: 8px; }
+  li:hover { background: rgba(255, 255, 255, 0.05); }
+  li span { flex: 1; }
+  li.done span { color: #667; text-decoration: line-through; }
+  li button { border: 0; background: none; color: #667; cursor: pointer; visibility: hidden; }
+  li:hover button { visibility: visible; }
+</style>
+</head>
+<body>
+<div class="card">
+  <header id="header">
+    <div id="time"></div>
+    <div id="date"></div>
+    <div class="buttons">
+      <button id="pin" class="on" title="Keep on top">&#9650;</button>
+      <button id="close" title="Close">&#10005;</button>
+    </div>
+  </header>
+  <form id="form"><input type="text" id="task" placeholder="Add a task and press Enter" autocomplete="off"></form>
+  <ul id="list"></ul>
+</div>
+<script>
+function tick() {
+  const now = new Date();
+  document.getElementById('time').textContent = now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  document.getElementById('date').textContent = now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'});
+}
+tick();
+setInterval(tick, 1000);
+
+function add(text) {
+  const item = document.createElement('li');
+  item.innerHTML = '<input type="checkbox"><span></span><button title="Remove">&#10005;</button>';
+  item.querySelector('span').textContent = text;
+  item.querySelector('input').onchange = event => item.classList.toggle('done', event.target.checked);
+  item.querySelector('button').onclick = () => item.remove();
+  document.getElementById('list').append(item);
+}
+['Drag me by the clock', 'Type a task below', 'Scroll the list with the wheel'].forEach(add);
+
+document.getElementById('form').onsubmit = event => {
+  event.preventDefault();
+  const task = document.getElementById('task');
+  if (task.value.trim()) add(task.value.trim());
+  task.value = '';
+};
+document.getElementById('header').onmousedown = event => {
+  if (event.button === 0 && !event.target.closest('button')) widget.drag();
+};
+document.getElementById('pin').onclick = event => widget.pin(event.currentTarget.classList.toggle('on'));
+document.getElementById('close').onclick = () => widget.close();
+</script>
+</body>
+</html>
+"""
+
+
+if __name__ == '__main__':
+    sys.exit(main())

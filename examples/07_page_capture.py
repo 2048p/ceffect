@@ -80,10 +80,9 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler, cef.CefD
         self.registration = browser.GetHost().AddDevToolsMessageObserver(self)
 
         # Lay pages out for the emulated screen, then load the one to capture.
-        # DevTools messages can only be sent once this method returned.
-        cef.CefPostTask(
-            cef.TID_UI, lambda: self.Send('Emulation.setDeviceMetricsOverride', self.viewport, self.OnViewport)
-        )
+        # This runs while AddChildView() is still creating the browser, a DevTools
+        # message sent from here crashes CEF, so it goes out on the next task.
+        cef.CefPostTask(cef.TID_UI, lambda: self.Send('Emulation.setDeviceMetricsOverride', self.viewport, self.OnViewport))
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         self.registration = None

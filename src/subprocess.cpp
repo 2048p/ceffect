@@ -13,12 +13,12 @@
 
 // C++ runs the same main() in every process, here that's the script that started
 // the browser process. CefSettings() tells which one and which Python runs it as
-// "<python dll>|<executable>|<script>", see cef_types.cpp.
+// "<python dll>|<executable>|<script>" or "...|-m <module>", see cef_types.cpp.
 int APIENTRY
 wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 {
     std::wstring python(32768, L'\0');
-    python.resize(GetEnvironmentVariableW(L"CEF_PY_SUBPROCESS", python.data(), static_cast<DWORD>(python.size())));
+    python.resize(GetEnvironmentVariableW(L"CEFFECT_SUBPROCESS", python.data(), static_cast<DWORD>(python.size())));
 
     if (python.empty())
     {
@@ -50,7 +50,11 @@ wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     argv.insert(argv.end(), __wargv + 1, __wargv + __argc);
 
     PyConfig_SetString(&config, &config.executable, executable.c_str());
-    PyConfig_SetString(&config, &config.run_filename, script.c_str());
+
+    if (script.starts_with(L"-m "))
+        PyConfig_SetString(&config, &config.run_module, script.substr(3).c_str());
+    else
+        PyConfig_SetString(&config, &config.run_filename, script.c_str());
     PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
 
     PyStatus status = Py_InitializeFromConfig(&config);

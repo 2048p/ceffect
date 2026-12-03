@@ -29,6 +29,7 @@ user32.SetWindowPos.argtypes = [ctypes.c_void_p, ctypes.c_void_p, *[ctypes.c_int
 
 SWP_NOZORDER = 0x4
 SWP_NOACTIVATE = 0x10
+SWP_ASYNCWINDOWPOS = 0x4000
 
 HOME = 'https://www.python.org'
 
@@ -78,6 +79,8 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         return False
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
+        # tkinter is gone by now, nothing else touches the browser.
+        self.ui.browser = None
         self.ui.closed.set()
 
 
@@ -91,12 +94,10 @@ class App(cef.CefApp, cef.CefBrowserProcessHandler):
     def GetBrowserProcessHandler(self) -> cef.CefBrowserProcessHandler:
         return self
 
-    # On CEF's UI thread, once it's running.
+    # On CEF's UI thread, where tkinter can't be used, once it's running.
     def OnContextInitialized(self) -> None:
-        width, height = self.ui.view.winfo_width(), self.ui.view.winfo_height()
-
         window_info = cef.CefWindowInfo()
-        window_info.SetAsChild(self.ui.view.winfo_id(), cef.CefRect(0, 0, width, height))
+        window_info.SetAsChild(self.ui.view_handle, cef.CefRect(0, 0, *self.ui.view_size))
 
         # Alloy style is the one meant for embedding, no Chrome UI of its own.
         window_info.runtime_style = cef.CEF_RUNTIME_STYLE_ALLOY
@@ -106,6 +107,11 @@ class App(cef.CefApp, cef.CefBrowserProcessHandler):
 
 class BrowserWindow:
     def __init__(self) -> None:
+        self.browser: cef.CefBrowser | None = None
+        self.closing = False
+        self.closed = threading.Event()
+        self.queue: queue.SimpleQueue[Callable[[], object]] = queue.SimpleQueue()
+
         self.root = tkinter.Tk()
         self.root.title('tkinter browser')
         self.root.geometry('1100x760')
@@ -140,10 +146,11 @@ class BrowserWindow:
         self.view.bind('<Configure>', self.OnResize)
         self.root.bind('<Configure>', self.OnMove)
 
-        self.browser: cef.CefBrowser | None = None
-        self.closing = False
-        self.closed = threading.Event()
-        self.queue: queue.SimpleQueue[Callable[[], object]] = queue.SimpleQueue()
+        # The frame needs its window handle before CEF can put a browser in it.
+        self.root.update()
+        self.view_handle = self.view.winfo_id()
+        self.view_size = (self.view.winfo_width(), self.view.winfo_height())
+
         self.SetNavigation(True, False, False)
         self.Poll()
 
@@ -186,9 +193,10 @@ class BrowserWindow:
             self.OnBrowser(lambda browser: (frame := browser.GetMainFrame()) and frame.LoadURL(url))
 
     def OnResize(self, event: object = None) -> None:
-        # Moving a window of another thread only queues it a message.
+        # The browser's window belongs to CEF's UI thread, it gets the move as a
+        # message instead of this thread waiting for it.
         if self.browser and (hwnd := self.browser.GetHost().GetWindowHandle()):
-            flags = SWP_NOZORDER | SWP_NOACTIVATE
+            flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS
             user32.SetWindowPos(hwnd, None, 0, 0, self.view.winfo_width(), self.view.winfo_height(), flags)
 
     def OnMove(self, event: tkinter.Event) -> None:
@@ -212,9 +220,7 @@ def main() -> int:
     if exit_code >= 0:
         return exit_code
 
-    # The frame needs its window handle before CEF can put a browser in it.
     ui = BrowserWindow()
-    ui.root.update()
 
     settings = cef.CefSettings()
     settings.no_sandbox = True
