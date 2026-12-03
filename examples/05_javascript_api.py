@@ -51,27 +51,36 @@ def CountPrimes(limit: int) -> int:
     return sum(sieve)
 
 
+# Promises waiting for a thread, with the context they belong to. V8 objects are
+# only touched on the renderer thread, the threads get a number.
+pending: dict[int, tuple[cef.CefV8Context, cef.CefV8Value]] = {}
+numbers = itertools.count()
+
+
+def Resolve(number: int, count: int) -> None:
+    context, promise = pending.pop(number)
+    if context.IsValid():
+        context.Enter()
+        promise.ResolvePromise(cef.CefV8Value.CreateInt(count))
+        context.Exit()
+
+
+def Work(number: int, limit: int) -> None:
+    count = CountPrimes(limit)
+    cef.CefPostTask(cef.TID_RENDERER, lambda: Resolve(number, count))
+
+
 def primes(arguments: list[cef.CefV8Value]) -> cef.CefV8Value | None:
     if len(arguments) != 1 or not arguments[0].IsInt():
         raise TypeError('primes() takes an integer')
 
-    limit = arguments[0].GetIntValue()
     promise = cef.CefV8Value.CreatePromise()
     context = cef.CefV8Context.GetCurrentContext()
     assert promise and context
 
-    # V8 is only used on the renderer thread, the result goes back there.
-    def Resolve(count: int) -> None:
-        if context.IsValid():
-            context.Enter()
-            promise.ResolvePromise(cef.CefV8Value.CreateInt(count))
-            context.Exit()
-
-    def Work() -> None:
-        count = CountPrimes(limit)
-        cef.CefPostTask(cef.TID_RENDERER, lambda: Resolve(count))
-
-    threading.Thread(target=Work, daemon=True).start()
+    number = next(numbers)
+    pending[number] = (context, promise)
+    threading.Thread(target=Work, args=(number, arguments[0].GetIntValue()), daemon=True).start()
     return promise
 
 
@@ -198,3 +207,86 @@ def main() -> int:
     return 0
 
 
+HTML = """<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>window.native</title>
+<style>
+  body { font: 14px system-ui; margin: 24px; max-width: 680px; }
+  section { margin-bottom: 24px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  input { font: inherit; width: 100%; padding: 4px; box-sizing: border-box; }
+  code, output { font-family: Consolas, monospace; }
+  canvas { display: block; margin: 8px 0; border-radius: 6px; }
+  #ticker { display: inline-block; width: 60px; text-align: right; }
+</style>
+</head>
+<body>
+<p>Implemented by <code id="version"></code> inside this page's renderer process.</p>
+
+<section>
+  <h2>native.sha256(text)</h2>
+  <input id="text" value="Hello from JavaScript">
+  <p><output id="hash"></output></p>
+  <button id="bad">native.sha256(42)</button> <output id="error"></output>
+</section>
+
+<section>
+  <h2>native.grayscale(imageData.data.buffer)</h2>
+  <canvas id="canvas" width="640" height="240"></canvas>
+  <button id="gray">Grayscale in Python</button> <output id="took"></output>
+</section>
+
+<section>
+  <h2>await native.primes(limit)</h2>
+  <button id="primes">Count primes below 20,000,000 on a Python thread</button>
+  <output id="count"></output>
+  <p>The page keeps running meanwhile: <output id="ticker">0</output></p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+$('version').textContent = native.version;
+
+const hash = () => $('hash').textContent = native.sha256($('text').value);
+$('text').oninput = hash;
+hash();
+
+$('bad').onclick = () => {
+  try { native.sha256(42); } catch (error) { $('error').textContent = error.message; }
+};
+
+const canvas = $('canvas').getContext('2d');
+const gradient = canvas.createLinearGradient(0, 0, 640, 240);
+['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'].forEach((color, i) => gradient.addColorStop(i / 4, color));
+canvas.fillStyle = gradient;
+canvas.fillRect(0, 0, 640, 240);
+canvas.fillStyle = 'white';
+canvas.font = 'bold 64px system-ui';
+canvas.fillText('Hello, pixels', 110, 140);
+
+$('gray').onclick = () => {
+  const image = canvas.getImageData(0, 0, 640, 240);
+  const took = native.grayscale(image.data.buffer);
+  canvas.putImageData(image, 0, 0);
+  $('took').textContent = took.toFixed(1) + ' ms in Python, no copies';
+};
+
+$('primes').onclick = async () => {
+  $('count').textContent = 'counting...';
+  const start = performance.now();
+  const count = await native.primes(20000000);
+  $('count').textContent = count.toLocaleString() + ' primes in ' + ((performance.now() - start) / 1000).toFixed(2) + ' s';
+};
+
+let frames = 0;
+(function tick() { $('ticker').textContent = ++frames; requestAnimationFrame(tick); })();
+</script>
+</body>
+</html>
+"""
+
+
+if __name__ == '__main__':
+    sys.exit(main())
