@@ -1,3 +1,6 @@
+// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #pragma once
 
 #include <pybind11/pybind11.h>
@@ -206,16 +209,20 @@ public:
     }
 };
 
-// CEF methods that fill an output parameter return it in Python.
+// A std::vector or std::map taken by reference is a Python list or dict passed
+// in, CEF reads it and refills it in place.
 template <class Class, class Value>
 auto
-OutParam(void (Class::*method)(Value&))
+ByReference(void (Class::*method)(Value&))
 {
-    return [method](Class& self)
+    constexpr bool map = requires { typename Value::mapped_type; };
+
+    return [method](Class& self, std::conditional_t<map, py::dict, py::list> container)
     {
-        Value value;
+        Value value = container.template cast<Value>();
         (self.*method)(value);
-        return value;
+        container.attr("clear")();
+        container.attr(map ? "update" : "extend")(value);
     };
 }
 

@@ -54,8 +54,8 @@ SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
 target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper)
 target_link_options(cef_subprocess PRIVATE /IGNORE:4199)
 
-# CEF requires a manifest declaring Windows 10+ support, its linker flags
-# disable the default one so it's embedded after linking.
+# CEF requires Chromium's compatibility manifest (Windows 10+ support), its
+# linker flags disable the default one so it's embedded after linking.
 add_custom_command(TARGET cef_subprocess POST_BUILD
     COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/compatibility.manifest"
             "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
