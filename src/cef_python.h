@@ -4,12 +4,15 @@
 #pragma once
 
 #include <pybind11/pybind11.h>
+#include <pybind11/gil_safe_call_once.h>
 #include <pybind11/native_enum.h>
 #include <pybind11/stl.h>
 
 #include <atomic>
 #include <cstdint>
+#include <map>
 #include <optional>
+#include <string>
 #include <type_traits>
 #include <utility>
 
@@ -19,10 +22,107 @@ namespace py = pybind11;
 
 PYBIND11_DECLARE_HOLDER_TYPE(T, CefRefPtr<T>, true);
 
+// A bool&, int&... CEF hands out to be written is the ctypes object of that type
+// over the same memory, Python writes its .value where C++ writes the variable.
+template <class T>
+struct CType
+{
+    CType() = default;
+
+    CType(T& value) : pointer(&value)
+    {
+    }
+
+    operator T&() const
+    {
+        return *pointer;
+    }
+
+    T* pointer = nullptr;
+};
+
+template <class T>
+constexpr auto
+CTypeName()
+{
+    using py::detail::const_name;
+
+    if constexpr (std::is_same_v<T, bool>)
+        return const_name("c_bool");
+    else if constexpr (std::is_same_v<T, int>)
+        return const_name("c_int");
+    else if constexpr (std::is_same_v<T, uint32_t>)
+        return const_name("c_uint32");
+    else if constexpr (std::is_same_v<T, int64_t>)
+        return const_name("c_int64");
+    else if constexpr (std::is_same_v<T, uint64_t>)
+        return const_name("c_uint64");
+    else if constexpr (std::is_same_v<T, float>)
+        return const_name("c_float");
+    else if constexpr (std::is_same_v<T, double>)
+        return const_name("c_double");
+}
+
+// Python strings can't be changed, so where CEF hands out a CefString& to be
+// written Python gets CEF's string class, attached to that same string.
+struct PyCefString
+{
+    PyCefString() = default;
+
+    explicit PyCefString(CefString& target) : string(target.GetWritableStruct())
+    {
+    }
+
+    CefString string;
+};
+
 namespace pybind11::detail
 {
     template <class T>
-    struct polymorphic_type_hook<T, enable_if_t<std::is_base_of_v<CefBaseRefCounted, T>>>
+    struct type_caster<CType<T>>
+    {
+        PYBIND11_TYPE_CASTER(CType<T>, const_name("ctypes.") + CTypeName<T>());
+
+        static handle
+        Type()
+        {
+            PYBIND11_CONSTINIT static gil_safe_call_once_and_store<object> storage;
+
+            return storage
+                .call_once_and_store_result([] { return module_::import("ctypes").attr(CTypeName<T>().text); })
+                .get_stored();
+        }
+
+        bool
+        load(handle source, bool)
+        {
+            Py_buffer view;
+
+            if (!isinstance(source, Type()) || PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
+            {
+                PyErr_Clear();
+                return false;
+            }
+
+            value.pointer = static_cast<T*>(view.buf);
+            PyBuffer_Release(&view);
+            return true;
+        }
+
+        static handle
+        cast(CType<T> source, return_value_policy, handle)
+        {
+            return Type().attr("from_address")(reinterpret_cast<std::uintptr_t>(source.pointer)).release();
+        }
+    };
+
+    // CEF's header maps can repeat a name, a list of (name, value) pairs keeps them.
+    template <class Key, class Value, class Compare, class Alloc>
+    struct type_caster<std::multimap<Key, Value, Compare, Alloc>>
+    {
+        using Map  = std::multimap<Key, Value, Compare, Alloc>;
+        using Pair = std::pair<Key, Value>;
+
     {
         static const void*
         get(const T* source, const std::type_info*&)

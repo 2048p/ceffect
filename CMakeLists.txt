@@ -56,11 +56,15 @@ if(CEF_DCHECK)
 endif()
 
 # CEF launches this for its renderer, GPU... processes, otherwise it would
-# launch python.exe again. CEF delay loads DLLs it never imports (LNK4199).
+# launch python.exe again. It runs the main script there with the Python that
+# started it, delay loaded since it lives wherever that Python is installed. CEF
+# delay loads DLLs it never imports (LNK4199).
+find_package(Python REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
+
 add_executable(cef_subprocess WIN32 src/subprocess.cpp)
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
-target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper)
-target_link_options(cef_subprocess PRIVATE /IGNORE:4199)
+target_link_libraries(cef_subprocess PRIVATE libcef_dll_wrapper Python::Python)
+target_link_options  (cef_subprocess PRIVATE /IGNORE:4199 /DELAYLOAD:python${Python_VERSION_MAJOR}${Python_VERSION_MINOR}.dll)
 
 # CEF requires Chromium's compatibility manifest (Windows 10+ support), its
 # linker flags disable the default one so it's embedded after linking.
