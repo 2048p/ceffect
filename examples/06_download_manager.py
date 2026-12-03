@@ -304,3 +304,19 @@ function update(state) {
     ? size(state.received) + ' of ' + (state.total > 0 ? size(state.total) : '?') + ', ' + size(state.speed) + '/s'
     : state.status + (state.received ? ', ' + size(state.received) : '');
 
+  const buttons = {downloading: ['pause', 'cancel'], paused: ['resume', 'cancel'], complete: ['show']}[state.status] || [];
+  actions.replaceChildren(...buttons.map(action => {
+    const button = document.createElement('button');
+    button.textContent = action[0].toUpperCase() + action.slice(1);
+    button.onclick = () => send({action, id: state.id});
+    return button;
+  }));
+}
+</script>
+</body>
+</html>
+"""
+
+
+if __name__ == '__main__':
+    sys.exit(main())
