@@ -17,6 +17,16 @@ PYBIND11_DECLARE_HOLDER_TYPE(T, CefRefPtr<T>, true);
 
 namespace pybind11::detail
 {
+    template <class T>
+    struct polymorphic_type_hook<T, enable_if_t<std::is_base_of_v<CefBaseRefCounted, T>>>
+    {
+        static const void*
+        get(const T* source, const std::type_info*&)
+        {
+            return source;
+        }
+    };
+
     template <>
     struct type_caster<CefString>
     {
@@ -106,6 +116,11 @@ protected:
             catch (py::error_already_set& error)
             {
                 error.discard_as_unraisable(name);
+            }
+            catch (const std::exception& error)
+            {
+                PyErr_SetString(PyExc_RuntimeError, error.what());
+                PyErr_WriteUnraisable(py::str(name).ptr());
             }
         }
 
