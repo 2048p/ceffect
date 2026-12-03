@@ -251,3 +251,122 @@ BindCefV8(py::module_& m)
             if (!self.IsArrayBuffer() || !self.GetArrayBufferData())
                 throw py::buffer_error("not an ArrayBuffer with data");
 
+            return py::buffer_info(self.GetArrayBufferData(), 1, "B",
+                                   static_cast<py::ssize_t>(self.GetArrayBufferByteLength()), false);
+        })
+        .def_static("CreateUndefined",   &CefV8Value::CreateUndefined)
+        .def_static("CreateNull",        &CefV8Value::CreateNull)
+        .def_static("CreateBool",        &CefV8Value::CreateBool)
+        .def_static("CreateInt",         &CefV8Value::CreateInt)
+        .def_static("CreateUInt",        &CefV8Value::CreateUInt)
+        .def_static("CreateDouble",      &CefV8Value::CreateDouble)
+        .def_static("CreateDate",        &CefV8Value::CreateDate)
+        .def_static("CreateString",      &CefV8Value::CreateString)
+        .def_static("CreateObject",      &CefV8Value::CreateObject)
+        .def_static("CreateArray",       &CefV8Value::CreateArray)
+        .def_static("CreateArrayBuffer", [](std::optional<py::buffer> buffer, size_t length,
+                                            CefRefPtr<CefV8ArrayBufferReleaseCallback> release_callback)
+        {
+            if (!buffer)
+                return CefV8Value::CreateArrayBuffer(nullptr, length, release_callback);
+
+            py::memoryview view(*buffer);
+            void*          data = Buffer(view, length, true);
+
+            // Only Python implements the callback.
+            if (release_callback)
+                static_cast<PyCefV8ArrayBufferReleaseCallback*>(release_callback.get())->Hold(data, view);
+
+            return CefV8Value::CreateArrayBuffer(data, length, release_callback);
+        })
+        .def_static("CreateArrayBufferWithCopy", [](std::optional<py::buffer> buffer, size_t length)
+        {
+            return CefV8Value::CreateArrayBufferWithCopy(buffer ? Buffer(*buffer, length, false) : nullptr, length);
+        })
+        .def_static("CreateArrayBufferFromBackingStore", &CefV8Value::CreateArrayBufferFromBackingStore)
+        .def_static("CreateFunction",    &CefV8Value::CreateFunction)
+        .def_static("CreatePromise",     &CefV8Value::CreatePromise)
+        .def("IsValid",                  &CefV8Value::IsValid)
+        .def("IsUndefined",              &CefV8Value::IsUndefined)
+        .def("IsNull",                   &CefV8Value::IsNull)
+        .def("IsBool",                   &CefV8Value::IsBool)
+        .def("IsInt",                    &CefV8Value::IsInt)
+        .def("IsUInt",                   &CefV8Value::IsUInt)
+        .def("IsDouble",                 &CefV8Value::IsDouble)
+        .def("IsDate",                   &CefV8Value::IsDate)
+        .def("IsString",                 &CefV8Value::IsString)
+        .def("IsObject",                 &CefV8Value::IsObject)
+        .def("IsArray",                  &CefV8Value::IsArray)
+        .def("IsArrayBuffer",            &CefV8Value::IsArrayBuffer)
+        .def("IsFunction",               &CefV8Value::IsFunction)
+        .def("IsPromise",                &CefV8Value::IsPromise)
+        .def("IsSame",                   &CefV8Value::IsSame)
+        .def("GetBoolValue",             &CefV8Value::GetBoolValue)
+        .def("GetIntValue",              &CefV8Value::GetIntValue)
+        .def("GetUIntValue",             &CefV8Value::GetUIntValue)
+        .def("GetDoubleValue",           &CefV8Value::GetDoubleValue)
+        .def("GetDateValue",             &CefV8Value::GetDateValue)
+        .def("GetStringValue",           &CefV8Value::GetStringValue)
+        .def("IsUserCreated",            &CefV8Value::IsUserCreated)
+        .def("HasException",             &CefV8Value::HasException)
+        .def("GetException",             &CefV8Value::GetException)
+        .def("ClearException",           &CefV8Value::ClearException)
+        .def("WillRethrowExceptions",    &CefV8Value::WillRethrowExceptions)
+        .def("SetRethrowExceptions",     &CefV8Value::SetRethrowExceptions)
+        .def("HasValue",                 py::overload_cast<const CefString&>(&CefV8Value::HasValue))
+        .def("HasValue",                 py::overload_cast<int>(&CefV8Value::HasValue))
+        .def("DeleteValue",              py::overload_cast<const CefString&>(&CefV8Value::DeleteValue))
+        .def("DeleteValue",              py::overload_cast<int>(&CefV8Value::DeleteValue))
+        .def("GetValue",                 py::overload_cast<const CefString&>(&CefV8Value::GetValue))
+        .def("GetValue",                 py::overload_cast<int>(&CefV8Value::GetValue))
+        .def("SetValue",                 py::overload_cast<const CefString&, CefRefPtr<CefV8Value>,
+                                                           CefV8Value::PropertyAttribute>(&CefV8Value::SetValue))
+        .def("SetValue",                 py::overload_cast<int, CefRefPtr<CefV8Value>>(&CefV8Value::SetValue))
+        .def("SetValue",                 py::overload_cast<const CefString&, CefV8Value::PropertyAttribute>(
+                                             &CefV8Value::SetValue))
+        .def("GetKeys",                  ByReference(&CefV8Value::GetKeys))
+        .def("SetUserData",              &CefV8Value::SetUserData)
+        .def("GetUserData",              &CefV8Value::GetUserData)
+        .def("GetExternallyAllocatedMemory",    &CefV8Value::GetExternallyAllocatedMemory)
+        .def("AdjustExternallyAllocatedMemory", &CefV8Value::AdjustExternallyAllocatedMemory)
+        .def("GetArrayLength",           &CefV8Value::GetArrayLength)
+        .def("GetArrayBufferReleaseCallback", &CefV8Value::GetArrayBufferReleaseCallback)
+        .def("NeuterArrayBuffer",        &CefV8Value::NeuterArrayBuffer)
+        .def("GetArrayBufferByteLength", &CefV8Value::GetArrayBufferByteLength)
+        .def("GetArrayBufferData",       [](py::object self) -> py::object
+        {
+            if (!self.cast<CefV8Value&>().GetArrayBufferData())
+                return py::none();
+
+            return py::memoryview(self);
+        })
+        .def("GetFunctionName",          &CefV8Value::GetFunctionName)
+        .def("GetFunctionHandler",       &CefV8Value::GetFunctionHandler)
+        .def("ExecuteFunction",          &CefV8Value::ExecuteFunction, py::call_guard<py::gil_scoped_release>())
+        .def("ExecuteFunctionWithContext", &CefV8Value::ExecuteFunctionWithContext,
+             py::call_guard<py::gil_scoped_release>())
+        .def("ResolvePromise",           &CefV8Value::ResolvePromise)
+        .def("RejectPromise",            &CefV8Value::RejectPromise);
+
+    value.attr("PropertyAttribute") = m.attr("cef_v8_propertyattribute_t");
+
+    py::class_<CefV8StackTrace, CefRefPtr<CefV8StackTrace>>(m, "CefV8StackTrace")
+        .def_static("GetCurrent", &CefV8StackTrace::GetCurrent)
+        .def("IsValid",           &CefV8StackTrace::IsValid)
+        .def("GetFrameCount",     &CefV8StackTrace::GetFrameCount)
+        .def("GetFrame",          &CefV8StackTrace::GetFrame);
+
+    py::class_<CefV8StackFrame, CefRefPtr<CefV8StackFrame>>(m, "CefV8StackFrame")
+        .def("IsValid",                  &CefV8StackFrame::IsValid)
+        .def("GetScriptName",            &CefV8StackFrame::GetScriptName)
+        .def("GetScriptNameOrSourceURL", &CefV8StackFrame::GetScriptNameOrSourceURL)
+        .def("GetFunctionName",          &CefV8StackFrame::GetFunctionName)
+        .def("GetLineNumber",            &CefV8StackFrame::GetLineNumber)
+        .def("GetColumn",                &CefV8StackFrame::GetColumn)
+        .def("IsEval",                   &CefV8StackFrame::IsEval)
+        .def("IsConstructor",            &CefV8StackFrame::IsConstructor);
+
+    m.attr("CefV8ValueList") = py::module_::import("builtins").attr("list")[value];
+
+    m.def("CefRegisterExtension", &CefRegisterExtension);
+}
