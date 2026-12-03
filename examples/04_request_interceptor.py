@@ -151,3 +151,99 @@ class Client(
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         cef.CefQuitMessageLoop()
 
+    # CefRequestHandler methods, every request of the browser gets this client:
+    def GetResourceRequestHandler(
+        self,
+        browser: cef.CefBrowser,
+        frame: cef.CefFrame,
+        request: cef.CefRequest,
+        is_navigation: bool,
+        is_download: bool,
+        request_initiator: str,
+        disable_default_handling: ctypes.c_bool,
+    ) -> cef.CefResourceRequestHandler:
+        return self
+
+    # CefResourceRequestHandler methods, on the IO thread:
+    def OnBeforeResourceLoad(
+        self, browser: cef.CefBrowser | None, frame: cef.CefFrame | None, request: cef.CefRequest, callback: cef.CefCallback
+    ) -> cef.cef_return_value_t:
+        if request.GetResourceType() == cef.RT_MAIN_FRAME:
+            self.blocked = 0
+
+        if IsBlocked(request.GetURL()):
+            print('blocked', request.GetURL(), flush=True)
+            self.blocked += 1
+            if browser:
+                cef.CefPostTask(cef.TID_UI, lambda: self.UpdateTitle(browser))
+            return cef.RV_CANCEL
+
+        # Tell sites not to sell or share what they learn about the user.
+        request.SetHeaderByName('Sec-GPC', '1', True)
+        return cef.RV_CONTINUE
+
+    def GetResourceResponseFilter(
+        self,
+        browser: cef.CefBrowser | None,
+        frame: cef.CefFrame | None,
+        request: cef.CefRequest,
+        response: cef.CefResponse,
+    ) -> cef.CefResponseFilter | None:
+        if request.GetResourceType() == cef.RT_MAIN_FRAME and response.GetMimeType() == 'text/html':
+            return InsertFilter(b'</head>', BANNER)
+        return None
+
+
+class WindowDelegate(cef.CefWindowDelegate):
+    def __init__(self, browser_view: cef.CefBrowserView) -> None:
+        super().__init__()
+
+        self.browser_view: cef.CefBrowserView | None = browser_view
+
+    def OnWindowCreated(self, window: cef.CefWindow) -> None:
+        window.AddChildView(self.browser_view)
+        window.CenterWindow(cef.CefSize(1100, 800))
+        window.Show()
+
+    def OnWindowDestroyed(self, window: cef.CefWindow) -> None:
+        self.browser_view = None
+
+    def CanClose(self, window: cef.CefWindow) -> bool:
+        browser = self.browser_view.GetBrowser() if self.browser_view else None
+        return browser.GetHost().TryCloseBrowser() if browser else True
+
+
+class App(cef.CefApp, cef.CefBrowserProcessHandler):
+    def __init__(self) -> None:
+        cef.CefApp.__init__(self)
+        cef.CefBrowserProcessHandler.__init__(self)
+
+    def GetBrowserProcessHandler(self) -> cef.CefBrowserProcessHandler:
+        return self
+
+    def OnContextInitialized(self) -> None:
+        url = cef.CefCommandLine.GetGlobalCommandLine().GetSwitchValue('url') or 'https://www.bbc.com'
+        browser_view = cef.CefBrowserView.CreateBrowserView(Client(), url, cef.CefBrowserSettings(), None, None, None)
+        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
+
+
+def main() -> int:
+    main_args = cef.CefMainArgs(kernel32.GetModuleHandleW(None))
+
+    exit_code = cef.CefExecuteProcess(main_args, None, None)
+    if exit_code >= 0:
+        return exit_code
+
+    settings = cef.CefSettings()
+    settings.no_sandbox = True
+
+    if not cef.CefInitialize(main_args, settings, App(), None):
+        return cef.CefGetExitCode()
+
+    cef.CefRunMessageLoop()
+    cef.CefShutdown()
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
