@@ -20,8 +20,14 @@ BindCefBrowser(py::module_& m)
         .def("GetIdentifier",     &CefBrowser::GetIdentifier)
         .def("IsSame",            &CefBrowser::IsSame)
         .def("IsPopup",           &CefBrowser::IsPopup)
-        .def("HasDocument",       &CefBrowser::HasDocument)
-        .def("GetFrameCount",     &CefBrowser::GetFrameCount);
+        .def("HasDocument",          &CefBrowser::HasDocument)
+        .def("GetMainFrame",         &CefBrowser::GetMainFrame)
+        .def("GetFocusedFrame",      &CefBrowser::GetFocusedFrame)
+        .def("GetFrameByIdentifier", &CefBrowser::GetFrameByIdentifier)
+        .def("GetFrameByName",       &CefBrowser::GetFrameByName)
+        .def("GetFrameCount",        &CefBrowser::GetFrameCount)
+        .def("GetFrameIdentifiers",  OutParam(&CefBrowser::GetFrameIdentifiers))
+        .def("GetFrameNames",        OutParam(&CefBrowser::GetFrameNames));
 
     py::class_<CefBrowserHost, CefRefPtr<CefBrowserHost>>(m, "CefBrowserHost")
         .def_static("CreateBrowser",          &CefBrowserHost::CreateBrowser)

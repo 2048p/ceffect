@@ -41,6 +41,13 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_errorcode_t> errorcode(m, "cef_errorcode_t", "enum.IntEnum");
+    errorcode.value("ERR_NONE", ERR_NONE);
+#define NET_ERROR(label, value) errorcode.value("ERR_" #label, ERR_##label);
+#include "include/base/internal/cef_net_error_list.h"
+#undef NET_ERROR
+    errorcode.export_values().finalize();
+
     py::class_<CefRect>(m, "CefRect")
         .def(py::init<>())
         .def(py::init<int, int, int, int>())

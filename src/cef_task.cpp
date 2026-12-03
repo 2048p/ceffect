@@ -29,6 +29,6 @@ BindCefTask(py::module_& m)
         .def("PostDelayedTask",            &CefTaskRunner::PostDelayedTask);
 
     m.def("CefCurrentlyOn",     &CefCurrentlyOn);
-    m.def("CefPostTask",        py::overload_cast<CefThreadId, CefRefPtr<CefTask>>(&CefPostTask));
-    m.def("CefPostDelayedTask", py::overload_cast<CefThreadId, CefRefPtr<CefTask>, int64_t>(&CefPostDelayedTask));
+    m.def("CefPostTask",        &CefPostTask);
+    m.def("CefPostDelayedTask", &CefPostDelayedTask);
 }
