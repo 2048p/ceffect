@@ -69,3 +69,39 @@ class CefResponse:
         Get the response charset.
         """
 
+    def SetCharset(self, charset: str, /) -> None:
+        """
+        Set the response charset.
+        """
+
+    def GetHeaderByName(self, name: str, /) -> str:
+        """
+        Get the value for the specified response header field.
+        """
+
+    def SetHeaderByName(self, name: str, value: str, overwrite: bool, /) -> None:
+        """
+        Set the header |name| to |value|. If |overwrite| is true any existing
+        values will be replaced with the new value. If |overwrite| is false any
+        existing values will not be overwritten.
+        """
+
+    def GetHeaderMap(self, headerMap: list[tuple[str, str]], /) -> None:
+        """
+        Get all response header fields.
+        """
+
+    def SetHeaderMap(self, headerMap: list[tuple[str, str]], /) -> None:
+        """
+        Set all response header fields.
+        """
+
+    def GetURL(self, /) -> str:
+        """
+        Get the resolved URL after redirects or changed as a result of HSTS.
+        """
+
+    def SetURL(self, url: str, /) -> None:
+        """
+        Set the resolved URL after redirects or changed as a result of HSTS.
+        """
