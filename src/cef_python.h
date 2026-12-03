@@ -123,6 +123,44 @@ namespace pybind11::detail
         using Map  = std::multimap<Key, Value, Compare, Alloc>;
         using Pair = std::pair<Key, Value>;
 
+        PYBIND11_TYPE_CASTER(Map, const_name("list[") + make_caster<Pair>::name + const_name("]"));
+
+        bool
+        load(handle source, bool convert)
+        {
+            if (!isinstance<sequence>(source) || isinstance<str>(source))
+                return false;
+
+            value.clear();
+
+            for (handle item : reinterpret_borrow<sequence>(source))
+            {
+                make_caster<Pair> pair;
+
+                if (!pair.load(item, convert))
+                    return false;
+
+                value.insert(cast_op<Pair&&>(std::move(pair)));
+            }
+
+            return true;
+        }
+
+        template <class Source>
+        static handle
+        cast(Source&& source, return_value_policy policy, handle parent)
+        {
+            list result;
+
+            for (const auto& pair : source)
+                result.append(reinterpret_steal<object>(make_caster<Pair>::cast(pair, policy, parent)));
+
+            return result.release();
+        }
+    };
+
+    template <class T>
+    struct polymorphic_type_hook<T, enable_if_t<std::is_base_of_v<CefBaseRefCounted, T> || std::is_base_of_v<CefBaseScoped, T>>>
     {
         static const void*
         get(const T* source, const std::type_info*&)
@@ -309,13 +347,19 @@ public:
     }
 };
 
-// A std::vector or std::map taken by reference is a Python list or dict passed
-// in, CEF reads it and refills it in place.
+template <class T>
+constexpr bool is_multimap = false;
+
+template <class... T>
+constexpr bool is_multimap<std::multimap<T...>> = true;
+
+// A std::vector, std::map or std::multimap taken by reference is a Python list or
+// dict passed in, CEF reads it and refills it in place.
 template <class Class, class Value>
 auto
 ByReference(void (Class::*method)(Value&))
 {
-    constexpr bool map = requires { typename Value::mapped_type; };
+    constexpr bool map = requires { typename Value::mapped_type; } && !is_multimap<Value>;
 
     return [method](Class& self, std::conditional_t<map, py::dict, py::list> container)
     {
