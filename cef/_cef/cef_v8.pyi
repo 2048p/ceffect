@@ -522,3 +522,300 @@ class CefV8Value:
         True if the value type is object.
         """
 
+    def IsArray(self, /) -> bool:
+        """
+        True if the value type is array.
+        """
+
+    def IsArrayBuffer(self, /) -> bool:
+        """
+        True if the value type is an ArrayBuffer.
+        """
+
+    def IsFunction(self, /) -> bool:
+        """
+        True if the value type is function.
+        """
+
+    def IsPromise(self, /) -> bool:
+        """
+        True if the value type is a Promise.
+        """
+
+    def IsSame(self, that: CefV8Value | None, /) -> bool:
+        """
+        Returns true if this object is pointing to the same handle as |that|
+        object.
+        """
+
+    def GetBoolValue(self, /) -> bool:
+        """
+        Return a bool value.
+        """
+
+    def GetIntValue(self, /) -> int:
+        """
+        Return an int value.
+        """
+
+    def GetUIntValue(self, /) -> int:
+        """
+        Return an unsigned int value.
+        """
+
+    def GetDoubleValue(self, /) -> float:
+        """
+        Return a double value.
+        """
+
+    def GetDateValue(self, /) -> CefBaseTime:
+        """
+        Return a Date value.
+        """
+
+    def GetStringValue(self, /) -> str:
+        """
+        Return a string value.
+        """
+
+    def IsUserCreated(self, /) -> bool:
+        """
+        Returns true if this is a user created object.
+        """
+
+    def HasException(self, /) -> bool:
+        """
+        Returns true if the last method call resulted in an exception. This
+        attribute exists only in the scope of the current CEF value object.
+        """
+
+    def GetException(self, /) -> CefV8Exception | None:
+        """
+        Returns the exception resulting from the last method call. This attribute
+        exists only in the scope of the current CEF value object.
+        """
+
+    def ClearException(self, /) -> bool:
+        """
+        Clears the last exception and returns true on success.
+        """
+
+    def WillRethrowExceptions(self, /) -> bool:
+        """
+        Returns true if this object will re-throw future exceptions. This
+        attribute exists only in the scope of the current CEF value object.
+        """
+
+    def SetRethrowExceptions(self, rethrow: bool, /) -> bool:
+        """
+        Set whether this object will re-throw future exceptions. By default
+        exceptions are not re-thrown. If a exception is re-thrown the current
+        context should not be accessed again until after the exception has been
+        caught and not re-thrown. Returns true on success. This attribute exists
+        only in the scope of the current CEF value object.
+        """
+
+    @overload
+    def HasValue(self, key: str, /) -> bool:
+        """
+        Returns true if the object has a value with the specified identifier.
+        """
+
+    @overload
+    def HasValue(self, index: int, /) -> bool:
+        """
+        Returns true if the object has a value with the specified identifier.
+        """
+
+    @overload
+    def DeleteValue(self, key: str, /) -> bool:
+        """
+        Deletes the value with the specified identifier and returns true on
+        success. Returns false if this method is called incorrectly or an
+        exception is thrown. For read-only and don't-delete values this method
+        will return true even though deletion failed.
+        """
+
+    @overload
+    def DeleteValue(self, index: int, /) -> bool:
+        """
+        Deletes the value with the specified identifier and returns true on
+        success. Returns false if this method is called incorrectly, deletion
+        fails or an exception is thrown. For read-only and don't-delete values
+        this method will return true even though deletion failed.
+        """
+
+    @overload
+    def GetValue(self, key: str, /) -> CefV8Value | None:
+        """
+        Returns the value with the specified identifier on success. Returns NULL
+        if this method is called incorrectly or an exception is thrown.
+        """
+
+    @overload
+    def GetValue(self, index: int, /) -> CefV8Value | None:
+        """
+        Returns the value with the specified identifier on success. Returns NULL
+        if this method is called incorrectly or an exception is thrown.
+        """
+
+    @overload
+    def SetValue(self, key: str, value: CefV8Value | None, attribute: cef_v8_propertyattribute_t, /) -> bool:
+        """
+        Associates a value with the specified identifier and returns true on
+        success. Returns false if this method is called incorrectly or an
+        exception is thrown. For read-only values this method will return true
+        even though assignment failed.
+        """
+
+    @overload
+    def SetValue(self, index: int, value: CefV8Value | None, /) -> bool:
+        """
+        Associates a value with the specified identifier and returns true on
+        success. Returns false if this method is called incorrectly or an
+        exception is thrown. For read-only values this method will return true
+        even though assignment failed.
+        """
+
+    @overload
+    def SetValue(self, key: str, attribute: cef_v8_propertyattribute_t, /) -> bool:
+        """
+        Registers an identifier and returns true on success. Access to the
+        identifier will be forwarded to the CefV8Accessor instance passed to
+        CefV8Value::CreateObject(). Returns false if this method is called
+        incorrectly or an exception is thrown. For read-only values this method
+        will return true even though assignment failed.
+        """
+
+    def GetKeys(self, keys: list[str], /) -> bool:
+        """
+        Read the keys for the object's values into the specified vector. Integer-
+        based keys will also be returned as strings.
+        """
+
+    def SetUserData(self, user_data: CefBaseRefCounted | None, /) -> bool:
+        """
+        Sets the user data for this object and returns true on success. Returns
+        false if this method is called incorrectly. This method can only be called
+        on user created objects.
+        """
+
+    def GetUserData(self, /) -> CefBaseRefCounted | None:
+        """
+        Returns the user data, if any, assigned to this object.
+        """
+
+    def GetExternallyAllocatedMemory(self, /) -> int:
+        """
+        Returns the amount of externally allocated memory registered for the
+        object.
+        """
+
+    def AdjustExternallyAllocatedMemory(self, change_in_bytes: int, /) -> int:
+        """
+        Adjusts the amount of registered external memory for the object. Used to
+        give V8 an indication of the amount of externally allocated memory that is
+        kept alive by JavaScript objects. V8 uses this information to decide when
+        to perform global garbage collection. Each CefV8Value tracks the amount of
+        external memory associated with it and automatically decreases the global
+        total by the appropriate amount on its destruction. |change_in_bytes|
+        specifies the number of bytes to adjust by. This method returns the number
+        of bytes associated with the object after the adjustment. This method can
+        only be called on user created objects.
+        """
+
+    def GetArrayLength(self, /) -> int:
+        """
+        Returns the number of elements in the array.
+        """
+
+    def GetArrayBufferReleaseCallback(self, /) -> CefV8ArrayBufferReleaseCallback | None: ...
+    def NeuterArrayBuffer(self, /) -> bool:
+        """
+        Prevent the ArrayBuffer from using it's memory block by setting the length
+        to zero. This operation cannot be undone. If the ArrayBuffer was created
+        with CreateArrayBuffer then CefV8ArrayBufferReleaseCallback::ReleaseBuffer
+        will be called to release the underlying buffer.
+        """
+
+    def GetArrayBufferByteLength(self, /) -> int:
+        """
+        Returns the length (in bytes) of the ArrayBuffer.
+        """
+
+    def GetArrayBufferData(self, /) -> memoryview | None:
+        """
+        Returns a pointer to the beginning of the memory block for this
+        ArrayBuffer backing store. The returned pointer is valid as long as the
+        CefV8Value is alive.
+        """
+
+    def GetFunctionName(self, /) -> str:
+        """
+        Returns the function name.
+        """
+
+    def GetFunctionHandler(self, /) -> CefV8Handler | None:
+        """
+        Returns the function handler or NULL if not a CEF-created function.
+        """
+
+    def ExecuteFunction(self, object: CefV8Value | None, arguments: list[CefV8Value], /) -> CefV8Value | None:
+        """
+        Execute the function using the current V8 context. This method should only
+        be called from within the scope of a CefV8Handler or CefV8Accessor
+        callback, or in combination with calling Enter() and Exit() on a stored
+        CefV8Context reference. |object| is the receiver ('this' object) of the
+        function. If |object| is empty the current context's global object will be
+        used. |arguments| is the list of arguments that will be passed to the
+        function. Returns the function return value on success. Returns NULL if
+        this method is called incorrectly or an exception is thrown.
+        """
+
+    def ExecuteFunctionWithContext(
+        self, context: CefV8Context | None, object: CefV8Value | None, arguments: list[CefV8Value], /
+    ) -> CefV8Value | None:
+        """
+        Execute the function using the specified V8 context. |object| is the
+        receiver ('this' object) of the function. If |object| is empty the
+        specified context's global object will be used. |arguments| is the list of
+        arguments that will be passed to the function. Returns the function return
+        value on success. Returns NULL if this method is called incorrectly or an
+        exception is thrown.
+        """
+
+    def ResolvePromise(self, arg: CefV8Value | None, /) -> bool:
+        """
+        Resolve the Promise using the current V8 context. This method should only
+        be called from within the scope of a CefV8Handler or CefV8Accessor
+        callback, or in combination with calling Enter() and Exit() on a stored
+        CefV8Context reference. |arg| is the argument passed to the resolved
+        promise. Returns true on success. Returns false if this method is called
+        incorrectly or an exception is thrown.
+        """
+
+    def RejectPromise(self, errorMsg: str, /) -> bool:
+        """
+        Reject the Promise using the current V8 context. This method should only
+        be called from within the scope of a CefV8Handler or CefV8Accessor
+        callback, or in combination with calling Enter() and Exit() on a stored
+        CefV8Context reference. Returns true on success. Returns false if this
+        method is called incorrectly or an exception is thrown.
+        """
+
+class CefV8StackTrace:
+    """
+    Class representing a V8 stack trace handle. V8 handles can only be accessed
+    from the thread on which they are created. Valid threads for creating a V8
+    handle include the render process main thread (TID_RENDERER) and WebWorker
+    threads. A task runner for posting tasks on the associated thread can be
+    retrieved via the CefV8Context::GetTaskRunner() method.
+    """
+
+    @staticmethod
+    def GetCurrent(frame_limit: int, /) -> CefV8StackTrace | None:
+        """
+        Returns the stack trace for the currently active context. |frame_limit| is
+        the maximum number of frames that will be captured.
+        """
+
