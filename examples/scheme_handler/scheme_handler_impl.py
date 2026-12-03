@@ -59,3 +59,39 @@ class ClientSchemeHandler(cef.CefResourceHandler):
         # Set the resulting response length.
         response_length.value = len(self.data)
 
+    def Cancel(self) -> None:
+        assert cef.CefCurrentlyOn(cef.TID_IO)
+
+    def ReadResponse(
+        self, data_out: memoryview, bytes_to_read: int, bytes_read: ctypes.c_int, callback: cef.CefCallback
+    ) -> bool:
+        assert cef.CefCurrentlyOn(cef.TID_IO)
+
+        has_data = False
+        bytes_read.value = 0
+
+        if self.offset < len(self.data):
+            # Copy the next block of data into the buffer.
+            transfer_size = min(bytes_to_read, len(self.data) - self.offset)
+            data_out[:transfer_size] = self.data[self.offset : self.offset + transfer_size]
+            self.offset += transfer_size
+
+            bytes_read.value = transfer_size
+            has_data = True
+
+        return has_data
+
+
+# Implementation of the factory for creating scheme handlers.
+class ClientSchemeHandlerFactory(cef.CefSchemeHandlerFactory):
+    # Return a new scheme handler instance to handle the request.
+    def Create(
+        self, browser: cef.CefBrowser | None, frame: cef.CefFrame | None, scheme_name: str, request: cef.CefRequest
+    ) -> cef.CefResourceHandler:
+        assert cef.CefCurrentlyOn(cef.TID_IO)
+        return ClientSchemeHandler()
+
+
+# Create and register the custom scheme handler factory.
+def RegisterSchemeHandlerFactory() -> None:
+    cef.CefRegisterSchemeHandlerFactory(kScheme, kDomain, ClientSchemeHandlerFactory())
