@@ -1,0 +1,96 @@
+#include "cef_python.h"
+
+#include "include/cef_display_handler.h"
+
+class PyCefDisplayHandler : public PyRefCounted<CefDisplayHandler>
+{
+public:
+    void
+    OnAddressChange(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, const CefString& url) override
+    {
+        Override("OnAddressChange", browser, frame, url);
+    }
+
+    void
+    OnTitleChange(CefRefPtr<CefBrowser> browser, const CefString& title) override
+    {
+        Override("OnTitleChange", browser, title);
+    }
+
+    void
+    OnFaviconURLChange(CefRefPtr<CefBrowser> browser, const std::vector<CefString>& icon_urls) override
+    {
+        Override("OnFaviconURLChange", browser, icon_urls);
+    }
+
+    void
+    OnFullscreenModeChange(CefRefPtr<CefBrowser> browser, bool fullscreen) override
+    {
+        Override("OnFullscreenModeChange", browser, fullscreen);
+    }
+
+    void
+    OnStatusMessage(CefRefPtr<CefBrowser> browser, const CefString& value) override
+    {
+        Override("OnStatusMessage", browser, value);
+    }
+
+    bool
+    OnConsoleMessage(CefRefPtr<CefBrowser> browser, cef_log_severity_t level, const CefString& message,
+                     const CefString& source, int line) override
+    {
+        return Override<bool>("OnConsoleMessage", browser, level, message, source, line)
+            .value_or(CefDisplayHandler::OnConsoleMessage(browser, level, message, source, line));
+    }
+
+    bool
+    OnAutoResize(CefRefPtr<CefBrowser> browser, const CefSize& new_size) override
+    {
+        return Override<bool>("OnAutoResize", browser, new_size)
+            .value_or(CefDisplayHandler::OnAutoResize(browser, new_size));
+    }
+
+    void
+    OnLoadingProgressChange(CefRefPtr<CefBrowser> browser, double progress) override
+    {
+        Override("OnLoadingProgressChange", browser, progress);
+    }
+
+    void
+    OnMediaAccessChange(CefRefPtr<CefBrowser> browser, bool has_video_access, bool has_audio_access) override
+    {
+        Override("OnMediaAccessChange", browser, has_video_access, has_audio_access);
+    }
+
+    bool
+    OnContentsBoundsChange(CefRefPtr<CefBrowser> browser, const CefRect& new_bounds) override
+    {
+        return Override<bool>("OnContentsBoundsChange", browser, new_bounds)
+            .value_or(CefDisplayHandler::OnContentsBoundsChange(browser, new_bounds));
+    }
+
+    bool
+    GetRootWindowScreenRect(CefRefPtr<CefBrowser> browser, CefRect& rect) override
+    {
+        return Override<bool>("GetRootWindowScreenRect", browser, &rect)
+            .value_or(CefDisplayHandler::GetRootWindowScreenRect(browser, rect));
+    }
+};
+
+void
+BindCefDisplayHandler(py::module_& m)
+{
+    py::class_<CefDisplayHandler, PyCefDisplayHandler, CefRefPtr<CefDisplayHandler>>(m, "CefDisplayHandler")
+        .def(py::init<>())
+        .def("OnAddressChange",         &CefDisplayHandler::OnAddressChange)
+        .def("OnTitleChange",           &CefDisplayHandler::OnTitleChange)
+        .def("OnFaviconURLChange",      &CefDisplayHandler::OnFaviconURLChange)
+        .def("OnFullscreenModeChange",  &CefDisplayHandler::OnFullscreenModeChange)
+        .def("OnStatusMessage",         &CefDisplayHandler::OnStatusMessage)
+        .def("OnConsoleMessage",        &CefDisplayHandler::OnConsoleMessage)
+        .def("OnAutoResize",            &CefDisplayHandler::OnAutoResize)
+        .def("OnLoadingProgressChange", &CefDisplayHandler::OnLoadingProgressChange)
+        .def("OnMediaAccessChange",     &CefDisplayHandler::OnMediaAccessChange)
+        .def("OnContentsBoundsChange",  &CefDisplayHandler::OnContentsBoundsChange)
+        .def("GetRootWindowScreenRect", &CefDisplayHandler::GetRootWindowScreenRect);
+}

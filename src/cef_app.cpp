@@ -8,7 +8,8 @@ public:
     CefRefPtr<CefBrowserProcessHandler>
     GetBrowserProcessHandler() override
     {
-        return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler");
+        return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler")
+            .value_or(CefApp::GetBrowserProcessHandler());
     }
 };
 

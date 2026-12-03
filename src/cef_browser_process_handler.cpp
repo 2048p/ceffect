@@ -20,7 +20,7 @@ public:
     CefRefPtr<CefClient>
     GetDefaultClient() override
     {
-        return Override<CefRefPtr<CefClient>>("GetDefaultClient");
+        return Override<CefRefPtr<CefClient>>("GetDefaultClient").value_or(CefBrowserProcessHandler::GetDefaultClient());
     }
 };
 

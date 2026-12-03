@@ -20,7 +20,7 @@ public:
     bool
     DoClose(CefRefPtr<CefBrowser> browser) override
     {
-        return Override<bool>("DoClose", browser);
+        return Override<bool>("DoClose", browser).value_or(CefLifeSpanHandler::DoClose(browser));
     }
 
     void

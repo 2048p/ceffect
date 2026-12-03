@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstdint>
 #include <optional>
+#include <type_traits>
 #include <utility>
 
 #include "include/cef_base.h"
@@ -98,9 +99,11 @@ public:
     }
 
 protected:
-    template <class Return, class... Args>
-    Return
-    Override(const char* name, Args&&... args)
+    // Nothing comes back when Python doesn't override the method or it raised, so
+    // the caller falls back to CEF's own implementation.
+    template <class Return = void, class... Args>
+    std::conditional_t<std::is_void_v<Return>, void, std::optional<Return>>
+    Override(const char* name, Args&&... args) const
     {
         py::gil_scoped_acquire gil;
 
@@ -124,7 +127,8 @@ protected:
             }
         }
 
-        return Return();
+        if constexpr (!std::is_void_v<Return>)
+            return std::nullopt;
     }
 
 private:
@@ -201,6 +205,19 @@ public:
         return *this;
     }
 };
+
+// CEF methods that fill an output parameter return it in Python.
+template <class Class, class Value>
+auto
+OutParam(void (Class::*method)(Value&))
+{
+    return [method](Class& self)
+    {
+        Value value;
+        (self.*method)(value);
+        return value;
+    };
+}
 
 template <class Handle>
 Handle
