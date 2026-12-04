@@ -16,7 +16,7 @@ __copyright__ = 'Copyright 2026-present 2048p'
 __version__ = '0.1.0'
 
 import sys
-from collections import namedtuple
+from typing import Literal, NamedTuple
 
 from . import build
 
@@ -25,8 +25,15 @@ if sys.argv[0] != '-m':
     build.PlatformInstallation.current().check()
     from ._cef import *  # noqa: F403
 
-VersionInfo = namedtuple('VersionInfo', 'major minor micro releaselevel serial')
+
+class VersionInfo(NamedTuple):
+    major: int
+    minor: int
+    micro: int
+    releaselevel: Literal['alpha', 'beta', 'candidate', 'final']
+    serial: int
+
 
 version_info: VersionInfo = VersionInfo(major=0, minor=1, micro=0, releaselevel='final', serial=0)
 
-del sys, namedtuple, VersionInfo
+del sys, Literal, NamedTuple

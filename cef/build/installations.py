@@ -119,10 +119,16 @@ class LinuxInstallation(Installation):
         return 'libcef.so'
 
     def prepare(self, folder: Folder) -> None:
-        # libcef.so comes with 1.1 GB of debug info, the bundled build strips it too.
-        self.strip_debug_info(folder.path_of(self.libcef))
+        """Strips libcef.so's 1.1 GB of debug info, the bundled build strips it too."""
+        strip = shutil.which('strip')
 
-    @staticmethod
-    def strip_debug_info(path: Path) -> None:
-        if strip := shutil.which('strip'):
-            subprocess.run([strip, '--strip-unneeded', path], check=True)
+        if strip is not None:
+            subprocess.run([strip, '--strip-unneeded', folder.path_of(self.libcef)], check=True)
+
+
+PlatformInstallation: type[Installation]
+
+if sys.platform == 'win32':
+    PlatformInstallation = WindowsInstallation
+else:
+    PlatformInstallation = LinuxInstallation

@@ -1,47 +1,48 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-"""python -m cef's commands."""
+from __future__ import annotations
 
 import argparse
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from typing import ClassVar
 
-from . import __version__
+from . import __title__, __version__
 from .build import Installation
+
+__all__ = (
+    'Command',
+    'Install',
+    'Uninstall',
+    'Cli',
+)
 
 
 class Command(ABC):
-    """A python -m cef command, run on an installation.
-
-    Attributes
-    ----------
-    name: str
-        What it's called with.
-    help: str
-        What it does.
-    """
+    """Represents a ``python -m cef`` command, called by its class's name and described by its docstring."""
 
     __slots__ = ()
 
-    name: ClassVar[str]
-    help: ClassVar[str]
+    @classmethod
+    def name(cls) -> str:
+        """Returns what the command is called with, its class's name in lowercase."""
+        return cls.__name__.lower()
 
     @abstractmethod
     def run(self, installation: Installation) -> None:
-        """Runs the command on installation."""
+        """Runs the command on ``installation``."""
 
     @staticmethod
     def report(installation: Installation, state: str) -> None:
+        """Prints where ``installation`` is, ``state`` says how it is there."""
         print(f'{installation.build.name} {state} {installation.folder.path}')
 
 
 class Install(Command):
-    __slots__ = ()
+    """Downloads the CEF build ceffect was made with into the package."""
 
-    name = 'install'
-    help = 'Downloads the CEF build ceffect was made with into the package.'
+    __slots__ = ()
 
     def run(self, installation: Installation) -> None:
         if not installation.installed:
@@ -51,41 +52,38 @@ class Install(Command):
 
 
 class Uninstall(Command):
-    __slots__ = ()
+    """Removes CEF from the package, ceffect stays."""
 
-    name = 'uninstall'
-    help = 'Removes CEF from the package, ceffect stays.'
+    __slots__ = ()
 
     def run(self, installation: Installation) -> None:
         installation.uninstall()
         self.report(installation, 'was removed from')
 
 
-class Cli:
-    """python -m cef: its commands, run on an installation."""
+class Cli(argparse.ArgumentParser):
+    """Tools for helping with ceffect."""
 
-    __slots__ = ('installation', 'parser')
+    commands: ClassVar[tuple[type[Command], ...]] = (Install, Uninstall)
 
-    def __init__(self, installation: Installation, commands: Sequence[Command]) -> None:
+    def __init__(self, installation: Installation) -> None:
+        super().__init__(prog=f'python -m {__package__}', description=self.__doc__)
+
         self.installation = installation
-        self.parser = self.parser_for(installation)
-        self.add_commands(commands)
 
-    @staticmethod
-    def parser_for(installation: Installation) -> argparse.ArgumentParser:
-        parser = argparse.ArgumentParser(prog='python -m cef', description='Tools for helping with ceffect.')
-        parser.add_argument('-V', '--version', action='version', version=f'ceffect {__version__}, {installation.build.name}')
-        return parser
+        self.add_argument(
+            '-V', '--version', action='version', version=f'{__title__} {__version__}, {installation.build.name}'
+        )
+        self.add_commands()
 
-    def add_commands(self, commands: Sequence[Command]) -> None:
-        names = self.parser.add_subparsers(required=True)
+    def add_commands(self) -> None:
+        """Adds :attr:`commands`, each called by its name."""
+        names = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 
-        for command in commands:
-            names.add_parser(command.name, help=command.help).set_defaults(command=command)
+        for command in self.commands:
+            names.add_parser(command.name(), help=command.__doc__).set_defaults(command=command())
 
     def run(self, arguments: Sequence[str] | None = None) -> None:
-        """Runs the command arguments name, sys.argv's when None."""
-        self.command_in(arguments).run(self.installation)
-
-    def command_in(self, arguments: Sequence[str] | None) -> Command:
-        return self.parser.parse_args(arguments).command
+        """Runs the command ``arguments`` name, :data:`sys.argv`'s when ``None``."""
+        command: Command = self.parse_args(arguments).command
+        command.run(self.installation)

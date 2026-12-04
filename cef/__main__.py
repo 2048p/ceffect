@@ -2,6 +2,6 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from .build import PlatformInstallation
-from .commands import Cli, Install, Uninstall
+from .commands import Cli
 
-Cli(PlatformInstallation.current(), (Install(), Uninstall())).run()
+Cli(PlatformInstallation.current()).run()

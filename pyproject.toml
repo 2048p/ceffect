@@ -64,6 +64,7 @@ line-length = 125
 
 [tool.ruff.lint.per-file-ignores]
 "cef/_cef/__init__.pyi" = ["F403"]
+"cef/build/__init__.py" = ["F403"]
 
 [tool.ruff.format]
 line-ending = "lf"

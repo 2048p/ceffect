@@ -36,7 +36,10 @@ class Record:
         except PackageNotFoundError:
             return None
 
-        for file in installed.files or []:
+        if installed.files is None:
+            return None
+
+        for file in installed.files:
             if file.name == 'RECORD':
                 return cls(Path(str(installed.locate_file(file))), Path(str(installed.locate_file(''))))
 
