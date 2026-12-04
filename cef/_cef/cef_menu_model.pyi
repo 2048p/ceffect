@@ -237,3 +237,144 @@ class CefMenuModel:
         and radio items.
         """
 
+    def SetChecked(self, command_id: int, checked: bool, /) -> bool:
+        """
+        Check the specified |command_id|. Only applies to check and radio items.
+        Returns true on success.
+        """
+
+    def SetCheckedAt(self, index: int, checked: bool, /) -> bool:
+        """
+        Check the specified |index|. Only applies to check and radio items.
+        Returns true on success.
+        """
+
+    def HasAccelerator(self, command_id: int, /) -> bool:
+        """
+        Returns true if the specified |command_id| has a keyboard accelerator
+        assigned.
+        """
+
+    def HasAcceleratorAt(self, index: int, /) -> bool:
+        """
+        Returns true if the specified |index| has a keyboard accelerator assigned.
+        """
+
+    def SetAccelerator(
+        self, command_id: int, key_code: int, shift_pressed: bool, ctrl_pressed: bool, alt_pressed: bool, /
+    ) -> bool:
+        """
+        Set the keyboard accelerator for the specified |command_id|. |key_code|
+        can be any virtual key or character value. Returns true on success.
+        """
+
+    def SetAcceleratorAt(
+        self, index: int, key_code: int, shift_pressed: bool, ctrl_pressed: bool, alt_pressed: bool, /
+    ) -> bool:
+        """
+        Set the keyboard accelerator at the specified |index|. |key_code| can be
+        any virtual key or character value. Returns true on success.
+        """
+
+    def RemoveAccelerator(self, command_id: int, /) -> bool:
+        """
+        Remove the keyboard accelerator for the specified |command_id|. Returns
+        true on success.
+        """
+
+    def RemoveAcceleratorAt(self, index: int, /) -> bool:
+        """
+        Remove the keyboard accelerator at the specified |index|. Returns true on
+        success.
+        """
+
+    def GetAccelerator(
+        self,
+        command_id: int,
+        key_code: ctypes.c_int,
+        shift_pressed: ctypes.c_bool,
+        ctrl_pressed: ctypes.c_bool,
+        alt_pressed: ctypes.c_bool,
+        /,
+    ) -> bool:
+        """
+        Retrieves the keyboard accelerator for the specified |command_id|. Returns
+        true on success.
+        """
+
+    def GetAcceleratorAt(
+        self,
+        index: int,
+        key_code: ctypes.c_int,
+        shift_pressed: ctypes.c_bool,
+        ctrl_pressed: ctypes.c_bool,
+        alt_pressed: ctypes.c_bool,
+        /,
+    ) -> bool:
+        """
+        Retrieves the keyboard accelerator for the specified |index|. Returns true
+        on success.
+        """
+
+    def SetColor(self, command_id: int, color_type: cef_menu_color_type_t, color: int, /) -> bool:
+        """
+        Set the explicit color for |command_id| and |color_type| to |color|.
+        Specify a |color| value of 0 to remove the explicit color. If no explicit
+        color or default color is set for |color_type| then the system color will
+        be used. Returns true on success.
+        """
+
+    def SetColorAt(self, index: int, color_type: cef_menu_color_type_t, color: int, /) -> bool:
+        """
+        Set the explicit color for |command_id| and |index| to |color|. Specify a
+        |color| value of 0 to remove the explicit color. Specify an |index| value
+        of -1 to set the default color for items that do not have an explicit
+        color set. If no explicit color or default color is set for |color_type|
+        then the system color will be used. Returns true on success.
+        """
+
+    def GetColor(self, command_id: int, color_type: cef_menu_color_type_t, color: ctypes.c_uint32, /) -> bool:
+        """
+        Returns in |color| the color that was explicitly set for |command_id| and
+        |color_type|. If a color was not set then 0 will be returned in |color|.
+        Returns true on success.
+        """
+
+    def GetColorAt(self, index: int, color_type: cef_menu_color_type_t, color: ctypes.c_uint32, /) -> bool:
+        """
+        Returns in |color| the color that was explicitly set for |command_id| and
+        |color_type|. Specify an |index| value of -1 to return the default color
+        in |color|. If a color was not set then 0 will be returned in |color|.
+        Returns true on success.
+        """
+
+    def SetFontList(self, command_id: int, font_list: str, /) -> bool:
+        """
+        Sets the font list for the specified |command_id|. If |font_list| is empty
+        the system font will be used. Returns true on success. The format is
+        "<FONT_FAMILY_LIST>,[STYLES] <SIZE>", where:
+        - FONT_FAMILY_LIST is a comma-separated list of font family names,
+        - STYLES is an optional space-separated list of style names
+          (case-sensitive "Bold" and "Italic" are supported), and
+        - SIZE is an integer font size in pixels with the suffix "px".
+
+        Here are examples of valid font description strings:
+        - "Arial, Helvetica, Bold Italic 14px"
+        - "Arial, 14px"
+        """
+
+    def SetFontListAt(self, index: int, font_list: str, /) -> bool:
+        """
+        Sets the font list for the specified |index|. Specify an |index| value of
+        -1 to set the default font. If |font_list| is empty the system font will
+        be used. Returns true on success. The format is
+        "<FONT_FAMILY_LIST>,[STYLES] <SIZE>", where:
+        - FONT_FAMILY_LIST is a comma-separated list of font family names,
+        - STYLES is an optional space-separated list of style names
+          (case-sensitive "Bold" and "Italic" are supported), and
+        - SIZE is an integer font size in pixels with the suffix "px".
+
+        Here are examples of valid font description strings:
+        - "Arial, Helvetica, Bold Italic 14px"
+        - "Arial, 14px"
+        """
