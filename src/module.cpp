@@ -1,12 +1,59 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #include "cef_python.h"
 
+#include <string>
+
+#if defined(OS_WIN)
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 #include "include/internal/cef_logging_internal.h"
 
-// Chromium only gives subprocesses stdio when it logs to stderr, without it Python's
-// errors there go to CEF's log, with Chromium's own. Python flushes after each one.
+#if defined(OS_WIN)
+// Chromium only gives subprocesses stdio when it logs to stderr. Python's errors
+// there go to the browser process's stderr then, like the script's own, through a
+// duplicate of it that Chromium's logging doesn't know about.
+static py::object
+BrowserStderr()
+{
+    std::wstring value(64, L'\0');
+    value.resize(GetEnvironmentVariableW(L"CEFFECT_STDERR", value.data(), static_cast<DWORD>(value.size())));
+
+    size_t separator = value.find(L'|');
+
+    if (separator == std::wstring::npos)
+        return py::none();
+
+    HANDLE browser   = OpenProcess(PROCESS_DUP_HANDLE, FALSE, std::stoul(value.substr(0, separator)));
+    HANDLE source    = reinterpret_cast<HANDLE>(std::stoull(value.substr(separator + 1)));
+    HANDLE duplicate = nullptr;
+
+    if (!browser)
+        return py::none();
+
+    BOOL duplicated = DuplicateHandle(browser, source, GetCurrentProcess(), &duplicate, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    CloseHandle(browser);
+
+    int descriptor = duplicated ? _open_osfhandle(reinterpret_cast<intptr_t>(duplicate), _O_WRONLY) : -1;
+
+    if (descriptor < 0)
+    {
+        if (duplicated)
+            CloseHandle(duplicate);
+
+        return py::none();
+    }
+
+    return py::module_::import("io").attr("open")(descriptor, "w", py::arg("encoding") = "utf-8",
+                                                  py::arg("errors") = "backslashreplace", py::arg("buffering") = 1);
+}
+#endif
+
+// Without one (pythonw.exe) they go to CEF's log, with Chromium's own. Python
+// flushes after each one.
 class LogWriter
 {
 public:
@@ -33,59 +80,44 @@ private:
     std::string buffer_;
 };
 
-void BindCefTimeWrappers(py::module_& m);
-void BindCefTypes(py::module_& m);
-void BindCefStringWrappers(py::module_& m);
-void BindCefPtr(py::module_& m);
-void BindCefBase(py::module_& m);
-void BindCefWin(py::module_& m);
-void BindCefValues(py::module_& m);
-void BindCefSharedMemoryRegion(py::module_& m);
-void BindCefProcessMessage(py::module_& m);
-void BindCefSharedProcessMessageBuilder(py::module_& m);
-void BindCefStringVisitor(py::module_& m);
-void BindCefDOM(py::module_& m);
-void BindCefV8(py::module_& m);
-void BindCefRequestContext(py::module_& m);
-void BindCefCommandLine(py::module_& m);
-void BindCefTask(py::module_& m);
-void BindCefClosureTask(py::module_& m);
-void BindCefParser(py::module_& m);
-void BindCefFrame(py::module_& m);
-void BindCefBrowser(py::module_& m);
-void BindCefCallback(py::module_& m);
-void BindCefRequest(py::module_& m);
-void BindCefResponse(py::module_& m);
-void BindCefResourceHandler(py::module_& m);
-void BindCefScheme(py::module_& m);
-void BindCefX509Certificate(py::module_& m);
-void BindCefSSLInfo(py::module_& m);
-void BindCefAuthCallback(py::module_& m);
-void BindCefUnresponsiveProcessCallback(py::module_& m);
-void BindCefStream(py::module_& m);
-void BindCefResponseFilter(py::module_& m);
-void BindCefURLRequest(py::module_& m);
-void BindCefResourceRequestHandler(py::module_& m);
-void BindCefRequestHandler(py::module_& m);
-void BindCefStreamResourceHandler(py::module_& m);
-void BindCefByteReadHandler(py::module_& m);
-void BindCefResourceManager(py::module_& m);
-void BindCefMessageRouter(py::module_& m);
-void BindCefDisplayHandler(py::module_& m);
-void BindCefLifeSpanHandler(py::module_& m);
-void BindCefLoadHandler(py::module_& m);
-void BindCefRenderProcessHandler(py::module_& m);
-void BindCefClient(py::module_& m);
-void BindCefBrowserProcessHandler(py::module_& m);
-void BindCefApp(py::module_& m);
-void BindCefView(py::module_& m);
-void BindCefPanel(py::module_& m);
-void BindCefWindow(py::module_& m);
-void BindCefBrowserView(py::module_& m);
-void BindCefViewDelegate(py::module_& m);
-void BindCefPanelDelegate(py::module_& m);
-void BindCefWindowDelegate(py::module_& m);
-void BindCefBrowserViewDelegate(py::module_& m);
+// Every Bind...() there is, in the order they run: a class goes after its bases
+// and the enums it names.
+#if defined(OS_WIN)
+#define CEF_PLATFORM_BINDINGS(BIND) BIND(CefWin)
+#else
+#define CEF_PLATFORM_BINDINGS(BIND) BIND(CefLinux) BIND(CefTypesLinux)
+#endif
+
+#define CEF_BINDINGS(BIND)               \
+    BIND(CefTimeWrappers)                \
+    BIND(CefTypes)                       \
+    BIND(CefStringWrappers)              \
+    BIND(CefPtr)                         \
+    BIND(CefBase)                        \
+    CEF_PLATFORM_BINDINGS(BIND)          \
+    BIND(CefValues)                      \
+    BIND(CefSharedMemoryRegion)          \
+    BIND(CefProcessMessage)              \
+    BIND(CefSharedProcessMessageBuilder) \
+    BIND(CefStringVisitor)               \
+    BIND(CefDOM)                         \
+    BIND(CefV8)                          \
+    BIND(CefCookie)                      \
+    BIND(CefRequestContext)              \
+    BIND(CefCommandLine)                 \
+    BIND(CefTask)                        \
+    BIND(CefClosureTask)                 \
+    BIND(CefParser)                      \
+    BIND(CefFrame)                       \
+    BIND(CefRegistration)                \
+    BIND(CefDevToolsMessageObserver)     \
+    BIND(CefImage)                       \
+    BIND(CefDragData)                    \
+    BIND(CefBrowser)                     \
+    BIND(CefDownloadItem)                \
+    BIND(CefDownloadHandler)             \
+    BIND(CefCallback)                    \
+    BIND(CefRequest)                     \
 
 PYBIND11_MODULE(_cef, m)
 {

@@ -9,12 +9,9 @@
 #include <string>
 #include <vector>
 
-#include "include/cef_app.h"
-#include "include/wrapper/cef_library_loader.h"
+#include "include/capi/cef_app_capi.h"
+#include "include/cef_api_hash.h"
 
-// C++ runs the same main() in every process, here that's the script that started
-// the browser process. CefSettings() tells which one and which Python runs it as
-// "<python dll>|<executable>|<script>" or "...|-m <module>", see cef_types.cpp.
 int APIENTRY
 wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 {
@@ -23,18 +20,28 @@ wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 
     if (python.empty())
     {
-        // libcef.dll is delay loaded, CEF gives its subprocesses the path.
-        CefScopedLibraryLoader library;
-        {
-            cef::logging::ScopedEarlySupport logging({});
+        std::wstring_view argument = L"--libcef-path=";
+        const wchar_t*    path     = nullptr;
 
-            if (!library.LoadInSubProcessAssert(nullptr))
-                return 1;
+        for (int i = 1; i < __argc; ++i)
+        {
+            if (std::wstring_view(__wargv[i]).starts_with(argument))
+                path = __wargv[i] + argument.size();
         }
 
-        CefMainArgs main_args(instance);
+        HMODULE libcef = path ? LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH) : LoadLibraryW(L"libcef.dll");
 
-        return CefExecuteProcess(main_args, nullptr, nullptr);
+        if (!libcef)
+            return 1;
+
+        auto api_hash        = reinterpret_cast<decltype(&cef_api_hash)>(GetProcAddress(libcef, "cef_api_hash"));
+        auto execute_process = reinterpret_cast<decltype(&cef_execute_process)>(GetProcAddress(libcef, "cef_execute_process"));
+
+        api_hash(CEF_API_VERSION, 0);
+
+        cef_main_args_t main_args{instance};
+
+        return execute_process(&main_args, nullptr, nullptr);
     }
 
     size_t       first      = python.find(L'|');
@@ -42,8 +49,7 @@ wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     std::wstring executable = python.substr(first + 1, second - first - 1);
     std::wstring script     = python.substr(second + 1);
 
-    // python3XX.dll is delay loaded, loading it by its full path first makes the
-    // delay load find it, its own dependencies are next to it.
+    // Loaded by its full path so the delay load finds it.
     if (!LoadLibraryExW(python.substr(0, first).c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH))
         return 1;
 
@@ -51,8 +57,7 @@ wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     PyConfig_InitPythonConfig(&config);
     config.parse_argv = 0;
 
-    // Chromium only gives subprocesses stdio when logging to stderr, without it
-    // faulthandler (dev mode turns it on) can't start and neither can Python.
+    // Without stdio faulthandler can't start, and neither can Python.
     if (!GetStdHandle(STD_ERROR_HANDLE))
         config.faulthandler = 0;
 
@@ -65,6 +70,7 @@ wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
         PyConfig_SetString(&config, &config.run_module, script.substr(3).c_str());
     else
         PyConfig_SetString(&config, &config.run_filename, script.c_str());
+
     PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
 
     PyStatus status = Py_InitializeFromConfig(&config);

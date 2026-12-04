@@ -12,13 +12,7 @@
 #include "include/capi/cef_app_capi.h"
 #include "include/cef_api_hash.h"
 
-// C++ runs the same main() in every process, here that's the script that started
-// the browser process. CefSettings() tells which one and which Python runs it as
-// "<executable>|<script>" or "<executable>|-m <module>", see cef_types.cpp. That
-// Python replaces this process, CEF's arguments go after the script's name.
-// Without a script it's CEF's own subprocess, with the libcef.so the browser
-// process loaded, calling it like libcef_dll_wrapper's CefExecuteProcess(). The
-// zygote's children return through here with a stack canary of their own.
+// The zygote's children return through here with a stack canary of their own.
 NO_STACK_PROTECTOR int
 main(int argc, char* argv[])
 {
