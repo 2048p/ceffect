@@ -1,4 +1,4 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #include "cef_python.h"
@@ -11,9 +11,8 @@
 void
 BindCefLinux(py::module_& m)
 {
-    // CEF keeps argv for the life of the process like C++'s own, Chromium even
-    // writes the process title over it, so the copy is never freed.
-    CefClass<CefMainArgs>(m, "CefMainArgs")
+    // CEF keeps argv for the life of the process, the copy is never freed.
+    CefPyClass<CefMainArgs>(m, "CefMainArgs")
         .def(py::init<>())
         .def(py::init([](int argc, const std::vector<std::string>& argv) {
             if (argc < 0 || static_cast<size_t>(argc) > argv.size())
@@ -31,22 +30,22 @@ BindCefLinux(py::module_& m)
             return std::vector<std::string>(self.argv, self.argv + self.argc);
         });
 
-    CefClass<CefWindowInfo>(m, "CefWindowInfo")
+    CefPyClass<CefWindowInfo>(m, "CefWindowInfo")
         .def(py::init<>())
         .def_string   ("window_name",                  &CefWindowInfo::window_name)
         .def_wrapped<CefRect>("bounds",                &CefWindowInfo::bounds)
-        .def_handle   ("parent_window",                &CefWindowInfo::parent_window)
+        .def_readwrite("parent_window",                &CefWindowInfo::parent_window)
         .def_readwrite("windowless_rendering_enabled", &CefWindowInfo::windowless_rendering_enabled)
         .def_readwrite("shared_texture_enabled",       &CefWindowInfo::shared_texture_enabled)
         .def_readwrite("external_begin_frame_enabled", &CefWindowInfo::external_begin_frame_enabled)
-        .def_handle   ("window",                       &CefWindowInfo::window)
+        .def_readwrite("window",                       &CefWindowInfo::window)
         .def_readwrite("runtime_style",                &CefWindowInfo::runtime_style)
         .def("SetAsChild",
-            [](CefWindowInfo& self, std::optional<std::uintptr_t> parent, const CefRect& bounds) {
-                self.SetAsChild(ToHandle<CefWindowHandle>(parent), bounds);
+            [](CefWindowInfo& self, std::optional<CefWindowHandle> parent, const CefRect& bounds) {
+                self.SetAsChild(parent.value_or(kNullWindowHandle), bounds);
             })
         .def("SetAsWindowless",
-            [](CefWindowInfo& self, std::optional<std::uintptr_t> parent) {
-                self.SetAsWindowless(ToHandle<CefWindowHandle>(parent));
+            [](CefWindowInfo& self, std::optional<CefWindowHandle> parent) {
+                self.SetAsWindowless(parent.value_or(kNullWindowHandle));
             });
 }

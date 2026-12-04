@@ -1,18 +1,17 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #include "cef_python.h"
 
 #include "include/cef_render_handler.h"
 
-class PyCefRenderHandler : public PyRefCounted<CefRenderHandler>
+class CefRenderHandlerPyToCpp : public CefPyToCppRefCounted<CefRenderHandler>
 {
 public:
     bool
     GetRootScreenRect(CefRefPtr<CefBrowser> browser, CefRect& rect) override
     {
-        return Override<bool>("GetRootScreenRect", browser, &rect)
-            .value_or(CefRenderHandler::GetRootScreenRect(browser, rect));
+        return Override<bool>("GetRootScreenRect", browser, &rect).value_or(false);
     }
 
     void
@@ -24,15 +23,13 @@ public:
     bool
     GetScreenPoint(CefRefPtr<CefBrowser> browser, int viewX, int viewY, int& screenX, int& screenY) override
     {
-        return Override<bool>("GetScreenPoint", browser, viewX, viewY, CType(screenX), CType(screenY))
-            .value_or(CefRenderHandler::GetScreenPoint(browser, viewX, viewY, screenX, screenY));
+        return Override<bool>("GetScreenPoint", browser, viewX, viewY, CefPyCType(screenX), CefPyCType(screenY)).value_or(false);
     }
 
     bool
     GetScreenInfo(CefRefPtr<CefBrowser> browser, CefScreenInfo& screen_info) override
     {
-        return Override<bool>("GetScreenInfo", browser, &screen_info)
-            .value_or(CefRenderHandler::GetScreenInfo(browser, screen_info));
+        return Override<bool>("GetScreenInfo", browser, &screen_info).value_or(false);
     }
 
     void
@@ -47,13 +44,25 @@ public:
         Override("OnPopupSize", browser, rect);
     }
 
-    // The BGRA pixels are only valid during the call, Python gets a memoryview of them.
     void
     OnPaint(CefRefPtr<CefBrowser> browser, PaintElementType type, const RectList& dirtyRects, const void* buffer,
             int width, int height) override
     {
-        Override("OnPaint", browser, type, dirtyRects, Memory{buffer, static_cast<size_t>(width) * height * 4, true},
+        Override("OnPaint", browser, type, dirtyRects, CefPyMemory{buffer, static_cast<size_t>(width) * height * 4, true},
                  width, height);
+    }
+
+    bool
+    StartDragging(CefRefPtr<CefBrowser> browser, CefRefPtr<CefDragData> drag_data, DragOperationsMask allowed_ops, int x,
+                  int y) override
+    {
+        return Override<bool>("StartDragging", browser, drag_data, allowed_ops, x, y).value_or(false);
+    }
+
+    void
+    UpdateDragCursor(CefRefPtr<CefBrowser> browser, DragOperation operation) override
+    {
+        Override("UpdateDragCursor", browser, operation);
     }
 
     void
@@ -66,30 +75,30 @@ public:
 void
 BindCefRenderHandler(py::module_& m)
 {
-    py::class_<CefRenderHandler, PyCefRenderHandler, CefRefPtr<CefRenderHandler>> handler(m, "CefRenderHandler");
+    py::class_<CefRenderHandler, CefRenderHandlerPyToCpp, CefRefPtr<CefRenderHandler>> handler(m, "CefRenderHandler");
 
     handler
         .def(py::init<>())
         .def("GetRootScreenRect",     &CefRenderHandler::GetRootScreenRect)
         .def("GetViewRect",           &CefRenderHandler::GetViewRect)
-        .def("GetScreenPoint",        [](CefRenderHandler& self, CefRefPtr<CefBrowser> browser, int viewX, int viewY,
-                                         CType<int> screenX, CType<int> screenY)
-        {
-            return self.GetScreenPoint(browser, viewX, viewY, screenX, screenY);
-        })
+        .def("GetScreenPoint",        CefPyWrap(&CefRenderHandler::GetScreenPoint))
         .def("GetScreenInfo",         &CefRenderHandler::GetScreenInfo)
         .def("OnPopupShow",           &CefRenderHandler::OnPopupShow)
         .def("OnPopupSize",           &CefRenderHandler::OnPopupSize)
         .def("OnPaint",               [](CefRenderHandler& self, CefRefPtr<CefBrowser> browser,
                                          CefRenderHandler::PaintElementType type,
-                                         const CefRenderHandler::RectList& dirtyRects, std::optional<py::buffer> buffer,
+                                         const CefRenderHandler::RectList& dirtyRects, CefPyBuffer<const void> buffer,
                                          int width, int height)
         {
-            size_t size = static_cast<size_t>(width) * height * 4;
-            self.OnPaint(browser, type, dirtyRects, buffer ? Buffer(*buffer, size, false) : nullptr, width, height);
+            buffer.CheckSize(static_cast<size_t>(width) * height * 4);
+            self.OnPaint(browser, type, dirtyRects, buffer, width, height);
         })
+        .def("StartDragging",         &CefRenderHandler::StartDragging)
+        .def("UpdateDragCursor",      &CefRenderHandler::UpdateDragCursor)
         .def("OnScrollOffsetChanged", &CefRenderHandler::OnScrollOffsetChanged);
 
-    handler.attr("PaintElementType") = m.attr("cef_paint_element_type_t");
-    handler.attr("RectList")         = py::module_::import("builtins").attr("list")[m.attr("CefRect")];
+    handler.attr("DragOperation")      = m.attr("cef_drag_operations_mask_t");
+    handler.attr("DragOperationsMask") = m.attr("cef_drag_operations_mask_t");
+    handler.attr("PaintElementType")   = m.attr("cef_paint_element_type_t");
+    handler.attr("RectList")           = py::module_::import("builtins").attr("list")[m.attr("CefRect")];
 }
