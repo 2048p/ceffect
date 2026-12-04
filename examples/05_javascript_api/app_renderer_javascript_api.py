@@ -1,23 +1,13 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-# Gives pages a window.native object implemented in Python, right in the renderer
-# process that runs their JavaScript. No messages to the browser process: calls
-# are synchronous, exceptions are thrown into JavaScript, ArrayBuffers are shared
-# with Python without a copy, and slow work runs on a Python thread behind a
-# Promise while the page stays responsive.
-
-import ctypes
 import hashlib
+import itertools
 import platform
-import sys
 import threading
 import time
 
 import cef
-
-kernel32 = ctypes.WinDLL('kernel32')
-kernel32.GetModuleHandleW.restype = ctypes.c_void_p
 
 
 def sha256(arguments: list[cef.CefV8Value]) -> cef.CefV8Value | None:
@@ -115,64 +105,13 @@ class Accessor(cef.CefV8Accessor):
         return False
 
 
-class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler):
-    def __init__(self) -> None:
-        cef.CefClient.__init__(self)
-        cef.CefDisplayHandler.__init__(self)
-        cef.CefLifeSpanHandler.__init__(self)
-
-    def GetDisplayHandler(self) -> cef.CefDisplayHandler:
-        return self
-
-    def GetLifeSpanHandler(self) -> cef.CefLifeSpanHandler:
-        return self
-
-    def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if browser_view := cef.CefBrowserView.GetForBrowser(browser):
-            if window := browser_view.GetWindow():
-                window.SetTitle(title)
-
-    def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
-        cef.CefQuitMessageLoop()
-
-
-class WindowDelegate(cef.CefWindowDelegate):
-    def __init__(self, browser_view: cef.CefBrowserView) -> None:
-        super().__init__()
-
-        self.browser_view: cef.CefBrowserView | None = browser_view
-
-    def OnWindowCreated(self, window: cef.CefWindow) -> None:
-        window.AddChildView(self.browser_view)
-        window.CenterWindow(cef.CefSize(760, 760))
-        window.Show()
-
-    def OnWindowDestroyed(self, window: cef.CefWindow) -> None:
-        self.browser_view = None
-
-    def CanClose(self, window: cef.CefWindow) -> bool:
-        browser = self.browser_view.GetBrowser() if self.browser_view else None
-        return browser.GetHost().TryCloseBrowser() if browser else True
-
-
-class App(cef.CefApp, cef.CefBrowserProcessHandler, cef.CefRenderProcessHandler):
+class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
     def __init__(self) -> None:
         cef.CefApp.__init__(self)
-        cef.CefBrowserProcessHandler.__init__(self)
         cef.CefRenderProcessHandler.__init__(self)
-
-    def GetBrowserProcessHandler(self) -> cef.CefBrowserProcessHandler:
-        return self
 
     def GetRenderProcessHandler(self) -> cef.CefRenderProcessHandler:
         return self
-
-    # CefBrowserProcessHandler methods:
-    def OnContextInitialized(self) -> None:
-        encoded = HTML.encode()
-        url = 'data:text/html;base64,' + cef.CefURIEncode(cef.CefBase64Encode(encoded, len(encoded)), False)
-        browser_view = cef.CefBrowserView.CreateBrowserView(Client(), url, cef.CefBrowserSettings(), None, None, None)
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
 
     # CefRenderProcessHandler methods, in the renderer before any script of the page runs:
     def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
@@ -188,105 +127,5 @@ class App(cef.CefApp, cef.CefBrowserProcessHandler, cef.CefRenderProcessHandler)
         global_object.SetValue('native', native, cef.V8_PROPERTY_ATTRIBUTE_READONLY)
 
 
-def main() -> int:
-    main_args = cef.CefMainArgs(kernel32.GetModuleHandleW(None))
-    app = App()
-
-    exit_code = cef.CefExecuteProcess(main_args, app, None)
-    if exit_code >= 0:
-        return exit_code
-
-    settings = cef.CefSettings()
-    settings.no_sandbox = True
-
-    if not cef.CefInitialize(main_args, settings, app, None):
-        return cef.CefGetExitCode()
-
-    cef.CefRunMessageLoop()
-    cef.CefShutdown()
-    return 0
-
-
-HTML = """<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>window.native</title>
-<style>
-  body { font: 14px system-ui; margin: 24px; max-width: 680px; }
-  section { margin-bottom: 24px; }
-  h2 { font-size: 16px; margin: 0 0 8px; }
-  input { font: inherit; width: 100%; padding: 4px; box-sizing: border-box; }
-  code, output { font-family: Consolas, monospace; }
-  canvas { display: block; margin: 8px 0; border-radius: 6px; }
-  #ticker { display: inline-block; width: 60px; text-align: right; }
-</style>
-</head>
-<body>
-<p>Implemented by <code id="version"></code> inside this page's renderer process.</p>
-
-<section>
-  <h2>native.sha256(text)</h2>
-  <input id="text" value="Hello from JavaScript">
-  <p><output id="hash"></output></p>
-  <button id="bad">native.sha256(42)</button> <output id="error"></output>
-</section>
-
-<section>
-  <h2>native.grayscale(imageData.data.buffer)</h2>
-  <canvas id="canvas" width="640" height="240"></canvas>
-  <button id="gray">Grayscale in Python</button> <output id="took"></output>
-</section>
-
-<section>
-  <h2>await native.primes(limit)</h2>
-  <button id="primes">Count primes below 20,000,000 on a Python thread</button>
-  <output id="count"></output>
-  <p>The page keeps running meanwhile: <output id="ticker">0</output></p>
-</section>
-
-<script>
-const $ = id => document.getElementById(id);
-$('version').textContent = native.version;
-
-const hash = () => $('hash').textContent = native.sha256($('text').value);
-$('text').oninput = hash;
-hash();
-
-$('bad').onclick = () => {
-  try { native.sha256(42); } catch (error) { $('error').textContent = error.message; }
-};
-
-const canvas = $('canvas').getContext('2d');
-const gradient = canvas.createLinearGradient(0, 0, 640, 240);
-['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'].forEach((color, i) => gradient.addColorStop(i / 4, color));
-canvas.fillStyle = gradient;
-canvas.fillRect(0, 0, 640, 240);
-canvas.fillStyle = 'white';
-canvas.font = 'bold 64px system-ui';
-canvas.fillText('Hello, pixels', 110, 140);
-
-$('gray').onclick = () => {
-  const image = canvas.getImageData(0, 0, 640, 240);
-  const took = native.grayscale(image.data.buffer);
-  canvas.putImageData(image, 0, 0);
-  $('took').textContent = took.toFixed(1) + ' ms in Python, no copies';
-};
-
-$('primes').onclick = async () => {
-  $('count').textContent = 'counting...';
-  const start = performance.now();
-  const count = await native.primes(20000000);
-  $('count').textContent = count.toLocaleString() + ' primes in ' + ((performance.now() - start) / 1000).toFixed(2) + ' s';
-};
-
-let frames = 0;
-(function tick() { $('ticker').textContent = ++frames; requestAnimationFrame(tick); })();
-</script>
-</body>
-</html>
-"""
-
-
-if __name__ == '__main__':
-    sys.exit(main())
+def CreateRendererProcessApp() -> cef.CefApp | None:
+    return RendererApp()

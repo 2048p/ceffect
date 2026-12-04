@@ -1,0 +1,61 @@
+<!-- Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+     governed by an MIT license that can be found in the LICENSE file. -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>window.native</title>
+<style>
+  body { font: 14px system-ui; margin: 24px; max-width: 680px; }
+  section { margin-bottom: 24px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  input { font: inherit; width: 100%; padding: 4px; box-sizing: border-box; }
+  code, output { font-family: Consolas, monospace; }
+  canvas { display: block; margin: 8px 0; border-radius: 6px; }
+  #ticker { display: inline-block; width: 60px; text-align: right; }
+</style>
+</head>
+<body>
+<p>Implemented by <code id="version"></code> inside this page's renderer process.</p>
+
+<section>
+  <h2>native.sha256(text)</h2>
+  <input id="text" value="Hello from JavaScript">
+  <p><output id="hash"></output></p>
+  <button id="bad">native.sha256(42)</button> <output id="error"></output>
+</section>
+
+<section>
+  <h2>native.grayscale(imageData.data.buffer)</h2>
+  <canvas id="canvas" width="640" height="240"></canvas>
+  <button id="gray">Grayscale in Python</button> <output id="took"></output>
+</section>
+
+<section>
+  <h2>await native.primes(limit)</h2>
+  <button id="primes">Count primes below 20,000,000 on a Python thread</button>
+  <output id="count"></output>
+  <p>The page keeps running meanwhile: <output id="ticker">0</output></p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+$('version').textContent = native.version;
+
+const hash = () => $('hash').textContent = native.sha256($('text').value);
+$('text').oninput = hash;
+hash();
+
+$('bad').onclick = () => {
+  try { native.sha256(42); } catch (error) { $('error').textContent = error.message; }
+};
+
+const canvas = $('canvas').getContext('2d');
+const gradient = canvas.createLinearGradient(0, 0, 640, 240);
+['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'].forEach((color, i) => gradient.addColorStop(i / 4, color));
+canvas.fillStyle = gradient;
+canvas.fillRect(0, 0, 640, 240);
+canvas.fillStyle = 'white';
+canvas.font = 'bold 64px system-ui';
+canvas.fillText('Hello, pixels', 110, 140);
+
