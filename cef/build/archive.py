@@ -6,8 +6,6 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-import pooch
-
 
 @dataclass(frozen=True, slots=True)
 class Archive:
@@ -27,6 +25,9 @@ class Archive:
     def extract(self, folder: Path, files: Collection[str]) -> None:
         """Downloads the archive into folder and extracts files from it, the way CEF's own samples copy them next to
         their executable: Release's binaries and the resources, side by side."""
+        # Here, every process of every app imports cef but only python -m cef install downloads.
+        import pooch
+
         archive = Path(pooch.retrieve(self.url, f'sha1:{self.sha1}', path=folder, progressbar=True))
 
         def runtime_file(member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
