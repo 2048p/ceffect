@@ -4,13 +4,12 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "ceffect"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Bindings for the Chromium Embedded Framework (CEF) in Python."
 readme = { file = "README.rst", content-type = "text/x-rst" }
 requires-python = ">=3.10"
 authors = [{ name = "2048p" }]
 license = "MIT"
-license-files = ["LICEN[CS]E*"]
 classifiers = [
     "Intended Audience :: Developers",
     "Natural Language :: English",
@@ -28,6 +27,11 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
+dependencies = [
+    "click>=8.5.1",
+    "pooch>=1.9.0",
+    "tqdm>=4.70.1",
+]
 
 [project.urls]
 "Issue tracker" = "https://github.com/2048p/ceffect/issues"
@@ -42,9 +46,10 @@ dev = [
 build-dir = "build/{wheel_tag}"
 wheel.packages = ["cef"]
 
-# CEF is bigger than what PyPI takes, the wheels leave it out and python -m cef
-# install downloads it. Neither delvewheel nor auditwheel should look for it.
-# Their own build folder, CMake would keep CEF_BUNDLE off in the one uv sync uses.
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "cef/__init__.py"
+
 [tool.cibuildwheel]
 skip = ["cp3??t-*", "*-musllinux_*"]
 config-settings = { "cmake.define.CEF_BUNDLE" = "OFF", "build-dir" = "build/{wheel_tag}-pypi" }
@@ -56,10 +61,6 @@ repair-wheel-command = ""
 archs = ["x86_64"]
 repair-wheel-command = "auditwheel repair --exclude libcef.so -w {dest_dir} {wheel}"
 
-[tool.black]
-line-length = 125
-skip-string-normalization = true
-
 [tool.ruff]
 line-length = 125
 
@@ -70,24 +71,12 @@ line-length = 125
 line-ending = "lf"
 quote-style = "single"
 
-[tool.isort]
-profile = "black"
-combine_as_imports = true
-combine_star = true
-line_length = 125
-
 [tool.pyright]
-include = [
-    "cef",
-]
-exclude = [
-    "**/.*",
-    "**/__pycache__",
-    "build",
-    "dist",
-    "third_party",
-]
+include = ["cef"]
+reportMissingModuleSource = false
 reportUnnecessaryTypeIgnoreComment = "warning"
 reportUnusedImport = "error"
 pythonVersion = "3.15"
 typeCheckingMode = "basic"
+venvPath = "."
+venv = ".venv"
