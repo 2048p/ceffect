@@ -1,0 +1,39 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
+#include <Python.h>
+
+#include "python/execute_process.h"
+
+#include <unistd.h>
+
+// The zygote's children come back with a stack canary of their own, Python's frames
+// would fail their check on return.
+NO_STACK_PROTECTOR int
+CefPyExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void* windows_sandbox_info)
+{
+    pid_t process = getpid();
+    int   exit_code;
+
+    Py_BEGIN_ALLOW_THREADS
+    exit_code = CefExecuteProcess(args, application, windows_sandbox_info);
+    Py_END_ALLOW_THREADS
+
+    if (getpid() != process)
+    {
+        for (const char* name : {"stdout", "stderr"})
+        {
+            PyObject* stream = PySys_GetObject(name);
+            PyObject* result = stream && stream != Py_None ? PyObject_CallMethod(stream, "flush", nullptr) : nullptr;
+
+            if (result)
+                Py_DECREF(result);
+            else
+                PyErr_Clear();
+        }
+
+        _exit(exit_code);
+    }
+
+    return exit_code;
+}
