@@ -2,83 +2,55 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 """CEF's binaries. Built from source they're next to _cef, PyPI's wheels can't carry them so python -m cef install puts
-them in a folder of their own, shared by every environment like Playwright's browsers. CEFFECT_CEF_PATH moves it.
+them in a folder of their own, shared by every environment like Playwright's browsers. CEFFECT_CEF_PATH moves it."""
 
-Every process CEF launches imports this, json and ctypes are only imported when CEF isn't next to _cef."""
-
-from __future__ import annotations
-
+import json
 import os
 import sys
 from importlib.util import find_spec
 
-# typing takes longer to import than everything else here.
-TYPE_CHECKING = False
-
-if TYPE_CHECKING:
-    from typing import TypedDict
-
-    class CefBinary(TypedDict):
-        name: str
-        url: str
-        sha1: str
-        files: list[str]
-
-
 _spec = find_spec('cef._cef')
-if not (_spec and _spec.origin):
+if _spec is None or _spec.origin is None:
     raise ModuleNotFoundError("cef._cef isn't built", name='cef._cef')
 
-# _cef's folder, an editable install keeps it apart from this one.
-_basedir = os.path.dirname(_spec.origin)
-_filename = 'libcef.dll' if sys.platform == 'win32' else 'libcef.so'
+# _cef's folder, an editable install keeps it apart from this file.
+FOLDER = os.path.dirname(_spec.origin)
+LIBCEF = 'libcef.dll' if sys.platform == 'win32' else 'libcef.so'
+
+# The CEF _cef was built with (name, url, sha1 and files), written by CMakeLists.txt.
+with open(os.path.join(FOLDER, 'cef_binary.json'), encoding='utf-8') as file:
+    CEF_BINARY = json.load(file)
+
+# Where python -m cef install puts it.
+if 'CEFFECT_CEF_PATH' in os.environ:
+    _folder = os.environ['CEFFECT_CEF_PATH']
+
+elif sys.platform == 'win32':
+    _folder = os.path.join(os.environ['LOCALAPPDATA'], 'ceffect')
+
+else:
+    _folder = os.path.join(os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache'), 'ceffect')
+
+INSTALLED = os.path.join(_folder, CEF_BINARY['name'])
 
 
-class CefNotInstalled(ImportError):
-    """Raised by import cef when CEF is neither next to _cef nor installed with python -m cef install."""
+def is_bundled() -> bool:
+    return os.path.isfile(os.path.join(FOLDER, LIBCEF))
 
 
-def cef_binary() -> CefBinary:
-    """The CEF _cef was built with, as CMakeLists.txt wrote it in cef_binary.json."""
-    import json
-
-    with open(os.path.join(_basedir, 'cef_binary.json'), encoding='utf-8') as file:
-        return json.load(file)
+def is_installed() -> bool:
+    return os.path.isfile(os.path.join(INSTALLED, LIBCEF))
 
 
-def bundled_path() -> str:
-    """libcef next to _cef, where a package built from source has it."""
-    return os.path.join(_basedir, _filename)
+def load() -> None:
+    """_cef links libcef by its name. Next to it, it's found on its own, an installed one is loaded first."""
+    if is_bundled():
+        return
 
+    if not is_installed():
+        raise ImportError(f"{CEF_BINARY['name']} isn't installed, run: python -m cef install")
 
-def installed_path() -> str:
-    """The folder python -m cef install puts CEF in."""
-    if 'CEFFECT_CEF_PATH' in os.environ:
-        base = os.environ['CEFFECT_CEF_PATH']
-    elif sys.platform == 'win32':
-        base = os.path.join(os.environ['LOCALAPPDATA'], 'ceffect')
-    else:
-        base = os.path.join(os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache'), 'ceffect')
+    # Only imported here, it's slow and every process CEF launches runs this.
+    import ctypes
 
-    return os.path.join(base, cef_binary()['name'])
-
-
-def load_default() -> bool:
-    """Gets libcef ready for _cef, which links it by its name. False only while python -m cef looks for cef.__main__
-    without CEF, installing it is what that's for."""
-    if os.path.isfile(bundled_path()):
-        return True
-
-    # Loaded from its own folder first, _cef finds it by its name.
-    installed = os.path.join(installed_path(), _filename)
-
-    if os.path.isfile(installed):
-        import ctypes
-
-        ctypes.CDLL(installed)
-        return True
-
-    if sys.argv[0] == '-m':
-        return False
-
-    raise CefNotInstalled(f"{cef_binary()['name']} isn't installed, run: python -m cef install")
+    ctypes.CDLL(os.path.join(INSTALLED, LIBCEF))
