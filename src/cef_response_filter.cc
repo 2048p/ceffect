@@ -24,3 +24,15 @@ public:
     }
 };
 
+void
+BindCefResponseFilter(py::module_& m)
+{
+    py::class_<CefResponseFilter, CefResponseFilterPyToCpp, CefRefPtr<CefResponseFilter>> filter(m, "CefResponseFilter");
+
+    filter
+        .def(py::init<>())
+        .def("InitFilter", &CefResponseFilter::InitFilter)
+        .def("Filter",     CefPyWrap(&CefResponseFilter::Filter));
+
+    filter.attr("FilterStatus") = m.attr("cef_response_filter_status_t");
+}
