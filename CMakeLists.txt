@@ -30,8 +30,6 @@ FetchContent_MakeAvailable(cef)
 
 # Before find_package, /MD is Python's runtime.
 set(CEF_ROOT                 "${cef_SOURCE_DIR}")
-set(USE_SANDBOX              OFF   CACHE BOOL   "" FORCE)
-set(USE_ATL                  OFF   CACHE BOOL   "" FORCE)
 set(CEF_RUNTIME_LIBRARY_FLAG "/MD" CACHE STRING "" FORCE)
 
 list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
@@ -63,14 +61,14 @@ endif()
 if(WIN32)
     find_package(Python REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
 
-    add_executable(cef_subprocess WIN32 src/subprocess_win.cpp)
+    add_executable(cef_subprocess WIN32 src/subprocess/subprocess_win.cc)
     target_include_directories(cef_subprocess PRIVATE "${CEF_INCLUDE_PATH}")
     target_link_libraries     (cef_subprocess PRIVATE Python::Python delayimp)
     target_link_options       (cef_subprocess PRIVATE /IGNORE:4199 /DELAYLOAD:python${Python_VERSION_MAJOR}${Python_VERSION_MINOR}.dll)
 
     # CEF's linker flags drop the default manifest, Chromium's goes in after linking.
     add_custom_command(TARGET cef_subprocess POST_BUILD
-        COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/compatibility.manifest"
+        COMMAND mt.exe -nologo -manifest "${PROJECT_SOURCE_DIR}/src/subprocess/compatibility.manifest"
                 "-outputresource:$<TARGET_FILE:cef_subprocess>;#1"
     )
 else()
@@ -79,7 +77,7 @@ else()
     # CEF's rpath "." would load a libcef.so from the working folder.
     list(REMOVE_ITEM CEF_LINKER_FLAGS "-Wl,-rpath,.")
 
-    add_executable(cef_subprocess src/subprocess_linux.cpp)
+    add_executable(cef_subprocess src/subprocess/subprocess_linux.cc)
     target_include_directories(cef_subprocess PRIVATE "${CEF_INCLUDE_PATH}")
     target_link_libraries     (cef_subprocess PRIVATE ${CMAKE_DL_LIBS})
 endif()
@@ -88,24 +86,21 @@ SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
 
 find_package(pybind11 CONFIG REQUIRED)
 
-file(GLOB_RECURSE CEF_BINDINGS CONFIGURE_DEPENDS src/cef_*.cpp)
+file(GLOB_RECURSE CEF_BINDINGS CONFIGURE_DEPENDS src/cef_*.cc src/python/*.cc)
 
 if(WIN32)
-    list(FILTER CEF_BINDINGS EXCLUDE REGEX "linux\\.cpp$")
+    list(FILTER CEF_BINDINGS EXCLUDE REGEX "linux\\.cc$")
 else()
-    list(FILTER CEF_BINDINGS EXCLUDE REGEX "win\\.cpp$")
+    list(FILTER CEF_BINDINGS EXCLUDE REGEX "win\\.cc$")
 endif()
 
-pybind11_add_module(_cef src/module.cpp ${CEF_BINDINGS})
+pybind11_add_module(_cef src/module.cc ${CEF_BINDINGS})
 target_include_directories(_cef PRIVATE src)
 target_link_libraries     (_cef PRIVATE libcef_dll_wrapper)
 set_target_properties     (_cef PROPERTIES INSTALL_RPATH "$ORIGIN")
 
 # pybind11's own GIL bookkeeping frees the main thread's state on Python 3.15.
 target_compile_definitions(_cef PRIVATE PYBIND11_SIMPLE_GIL_MANAGEMENT)
-
-# No sandbox, no chrome-sandbox.
-list(REMOVE_ITEM CEF_BINARY_FILES chrome-sandbox)
 
 string(JOIN "', '" CEF_BINARY_NAMES ${CEF_BINARY_FILES})
 file(CONFIGURE OUTPUT _cef_binary.py @ONLY CONTENT [[NAME = 'cef_binary_@CEF_VERSION@_@CEF_PLATFORM@'
