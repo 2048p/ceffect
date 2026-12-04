@@ -24,3 +24,19 @@ public:
     }
 };
 
+void
+BindCefKeyboardHandler(py::module_& m)
+{
+    py::class_<CefKeyboardHandler, PyCefKeyboardHandler, CefRefPtr<CefKeyboardHandler>>(m, "CefKeyboardHandler")
+        .def(py::init<>())
+        .def("OnPreKeyEvent", [](CefKeyboardHandler& self, CefRefPtr<CefBrowser> browser, const CefKeyEvent& event,
+                                 std::optional<std::uintptr_t> os_event, CType<bool> is_keyboard_shortcut)
+        {
+            return self.OnPreKeyEvent(browser, event, ToHandle<CefEventHandle>(os_event), is_keyboard_shortcut.pointer);
+        })
+        .def("OnKeyEvent",    [](CefKeyboardHandler& self, CefRefPtr<CefBrowser> browser, const CefKeyEvent& event,
+                                 std::optional<std::uintptr_t> os_event)
+        {
+            return self.OnKeyEvent(browser, event, ToHandle<CefEventHandle>(os_event));
+        });
+}
