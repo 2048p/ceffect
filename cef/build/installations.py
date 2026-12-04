@@ -1,12 +1,12 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+from __future__ import annotations
+
 import shutil
 import subprocess
+import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
-from pathlib import Path
-from typing import TypeVar
 
 from .. import __title__
 from . import _cef_binary
@@ -15,11 +15,24 @@ from .downloads import BuildDownload
 from .folders import Folder, PackageFolder, TemporaryFolder
 from .record import Record
 
-InstallationT = TypeVar('InstallationT', bound='Installation')
+__all__ = (
+    'Installation',
+    'WindowsInstallation',
+    'LinuxInstallation',
+    'PlatformInstallation',
+)
 
 
 class Installation(ABC):
-    """A build installed in a folder."""
+    """Represents a build installed in a folder.
+
+    Attributes
+    -----------
+    build: :class:`Build`
+        The build.
+    folder: :class:`Folder`
+        The folder it's installed in.
+    """
 
     __slots__ = ('build', 'folder')
 
@@ -28,57 +41,67 @@ class Installation(ABC):
         self.folder = folder
 
     @classmethod
-    def current(cls: type[InstallationT]) -> InstallationT:
-        """The build ceffect was made with, in cef's folder."""
+    def current(cls) -> Installation:
+        """Returns the build ceffect was made with, in the ``cef`` package's folder."""
         build = Build(_cef_binary.NAME, _cef_binary.URL, _cef_binary.SHA1, tuple(_cef_binary.FILES))
         return cls(build, PackageFolder())
 
     @property
     @abstractmethod
     def libcef(self) -> str:
-        """libcef's file name."""
+        """:class:`str`: The name of libcef's file."""
 
     @property
     def installed(self) -> bool:
+        """:class:`bool`: Whether the build is in the folder."""
         return self.folder.has_file(self.libcef)
 
     def check(self) -> None:
-        """Raises :exc:`ImportError` when the build isn't installed."""
+        """Checks the build is installed.
+
+        Raises
+        -------
+        ImportError
+            The build isn't installed.
+        """
         if not self.installed:
             raise ImportError(f"{self.build.name} isn't installed, run: python -m cef install")
 
     def install(self) -> None:
         """Downloads the build into the folder, nothing goes in place until its SHA1 matched."""
         with TemporaryFolder(self.folder) as downloaded:
-            self.download_into(downloaded)
+            BuildDownload(self.build).extract_into(downloaded)
+            self.prepare(downloaded)
             self.folder.move_in(downloaded)
 
         self.record_files()
 
-    def download_into(self, folder: Folder) -> None:
-        BuildDownload(self.build).extract_into(folder)
-        self.prepare(folder)
-
     def prepare(self, folder: Folder) -> None:
-        """Called with the downloaded build before it goes in place."""
+        """Called with the downloaded build before it goes in place, does nothing by default."""
 
     def uninstall(self) -> None:
+        """Deletes the build from the folder."""
         self.unrecord_files()
         self.folder.delete_all(self.build.files)
 
-    def files(self) -> Iterator[Path]:
-        return self.folder.files_named(self.build.files)
-
     def record_files(self) -> None:
-        if record := Record.of(__title__):
-            record.list_paths(self.files())
+        """Lists the build's files in ceffect's RECORD, so uninstalling ceffect deletes them too."""
+        record = Record.of(__title__)
+
+        if record is not None:
+            record.list_paths(self.folder.files_named(self.build.files))
 
     def unrecord_files(self) -> None:
-        if record := Record.of(__title__):
-            record.unlist_paths(self.files())
+        """Takes the build's files out of ceffect's RECORD."""
+        record = Record.of(__title__)
+
+        if record is not None:
+            record.unlist_paths(self.folder.files_named(self.build.files))
 
 
 class WindowsInstallation(Installation):
+    """Represents a Windows build installed in a folder."""
+
     __slots__ = ()
 
     @property
@@ -87,6 +110,8 @@ class WindowsInstallation(Installation):
 
 
 class LinuxInstallation(Installation):
+    """Represents a Linux build installed in a folder."""
+
     __slots__ = ()
 
     @property

@@ -55,38 +55,57 @@ class Folder:
         files: list[Path] = []
 
         for name in names:
-            yield from self.files_at(self.path_of(name))
+            path = self.path_of(name)
+
+            if path.is_dir():
+                files.extend(self.files_inside(path))
+            elif path.is_file():
+                files.append(path)
+
+        return files
 
     @staticmethod
-    def files_at(path: Path) -> Iterator[Path]:
-        """path if it's a file, the files in it if it's a folder."""
-        if path.is_dir():
-            return (child for child in path.rglob('*') if child.is_file())
+    def files_inside(folder: Path) -> list[Path]:
+        """Returns every file inside ``folder``, and inside its folders."""
+        files: list[Path] = []
 
-        return iter((path,) if path.is_file() else ())
+        for path in folder.rglob('*'):
+            if path.is_file():
+                files.append(path)
 
-    def move_in(self, other: 'Folder') -> None:
-        """Moves other's files and folders in, replacing the ones with their names."""
+        return files
+
+    def move_in(self, other: Folder) -> None:
+        """Moves every file and folder of ``other`` into this folder, replacing the ones with their names."""
         for path in other.path.iterdir():
-            self.replace(path)
-
-    def replace(self, path: Path) -> None:
-        self.delete(path.name)
-        path.replace(self.path_of(path.name))
+            self.delete(path.name)
+            path.replace(self.path_of(path.name))
 
     def delete_all(self, names: Iterable[str]) -> None:
+        """Deletes the files and folders named, names that aren't in this folder are skipped."""
         for name in names:
             self.delete(name)
 
     def delete(self, name: str) -> None:
-        if self.path_of(name).is_dir():
-            shutil.rmtree(self.path_of(name))
-        else:
-            self.path_of(name).unlink(missing_ok=True)
+        """Deletes the file or folder named ``name``, if it's in this folder."""
+        path = self.path_of(name)
+
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
 
 
 class TemporaryFolder(Folder):
-    """A folder inside another, so its files move out with a rename, deleted when its with block ends."""
+    """Represents a folder deleted when its ``with`` block ends.
+
+    It's made inside another folder, so its files move there with a rename.
+
+    Parameters
+    -----------
+    parent: :class:`Folder`
+        The folder it's made in.
+    """
 
     __slots__ = ('directory',)
 
@@ -94,7 +113,7 @@ class TemporaryFolder(Folder):
         self.directory = tempfile.TemporaryDirectory(dir=parent.path)
         super().__init__(Path(self.directory.name))
 
-    def __enter__(self) -> 'TemporaryFolder':
+    def __enter__(self) -> TemporaryFolder:
         return self
 
     def __exit__(self, *exception: object) -> None:
@@ -102,7 +121,10 @@ class TemporaryFolder(Folder):
 
 
 class PackageFolder(Folder):
-    """cef's folder, next to _cef like next to a C++ app's executable."""
+    """Represents the ``cef`` package's folder, where ``_cef`` is.
+
+    CEF goes there, like next to a C++ app's executable.
+    """
 
     __slots__ = ()
 

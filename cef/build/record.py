@@ -1,16 +1,26 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+from __future__ import annotations
+
 import csv
 from collections.abc import Iterable
-from importlib.metadata import Distribution, PackageNotFoundError, distribution
+from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
 
-Row = list[str]
+__all__ = ('Record',)
 
 
 class Record:
-    """An installed distribution's RECORD, the files pip and uv remove when it's uninstalled."""
+    """Represents an installed distribution's RECORD, the files pip and uv remove when it's uninstalled.
+
+    Attributes
+    -----------
+    path: :class:`pathlib.Path`
+        The RECORD file.
+    base: :class:`pathlib.Path`
+        The folder its paths are relative to, ``site-packages``.
+    """
 
     __slots__ = ('path', 'base')
 
@@ -19,43 +29,55 @@ class Record:
         self.base = base
 
     @classmethod
-    def of(cls, name: str) -> 'Record | None':
-        """The RECORD of the distribution named, None when it isn't installed."""
-        installed = cls.installed_distribution(name)
-        return cls.of_distribution(installed) if installed else None
-
-    @staticmethod
-    def installed_distribution(name: str) -> Distribution | None:
+    def of(cls, name: str) -> Record | None:
+        """Returns the RECORD of the distribution named ``name``, ``None`` when it isn't installed."""
         try:
-            return distribution(name)
+            installed = distribution(name)
         except PackageNotFoundError:
             return None
 
-    @classmethod
-    def of_distribution(cls, installed: Distribution) -> 'Record | None':
-        record = next((file for file in installed.files or () if file.name == 'RECORD'), None)
-        return cls(Path(str(installed.locate_file(record))), Path(str(installed.locate_file('')))) if record else None
+        for file in installed.files or []:
+            if file.name == 'RECORD':
+                return cls(Path(str(installed.locate_file(file))), Path(str(installed.locate_file(''))))
+
+        return None
 
     def list_paths(self, paths: Iterable[Path]) -> None:
-        """Lists paths, without a hash since they weren't in the wheel."""
+        """Lists ``paths``, without a hash since they weren't in the wheel."""
         names = self.names_of(paths)
-        self.write_rows(self.rows_without(names) + self.rows_for(names))
+        rows = self.rows_without(names)
+
+        for name in sorted(names):
+            rows.append([name, '', ''])
+
+        self.write_rows(rows)
 
     def unlist_paths(self, paths: Iterable[Path]) -> None:
-        self.write_rows(self.rows_without(self.names_of(paths)))
+        """Takes ``paths`` out of the list."""
+        rows = self.rows_without(self.names_of(paths))
+        self.write_rows(rows)
 
     def names_of(self, paths: Iterable[Path]) -> set[str]:
-        """paths as RECORD names them, relative to site-packages."""
-        return {path.relative_to(self.base).as_posix() for path in paths}
+        """Returns ``paths`` the way RECORD names them, relative to :attr:`base` and with forward slashes."""
+        names: set[str] = set()
 
-    def rows_without(self, names: set[str]) -> list[Row]:
+        for path in paths:
+            names.add(path.relative_to(self.base).as_posix())
+
+        return names
+
+    def rows_without(self, names: set[str]) -> list[list[str]]:
+        """Returns the rows of every path listed, except the ones in ``names``."""
+        rows: list[list[str]] = []
+
         with self.path.open(newline='') as stream:
-            return [row for row in csv.reader(stream) if row[0] not in names]
+            for row in csv.reader(stream):
+                if row[0] not in names:
+                    rows.append(row)
 
-    @staticmethod
-    def rows_for(names: set[str]) -> list[Row]:
-        return [[name, '', ''] for name in sorted(names)]
+        return rows
 
-    def write_rows(self, rows: list[Row]) -> None:
+    def write_rows(self, rows: list[list[str]]) -> None:
+        """Replaces the RECORD's rows with ``rows``."""
         with self.path.open('w', newline='') as stream:
             csv.writer(stream, lineterminator='\n').writerows(rows)
