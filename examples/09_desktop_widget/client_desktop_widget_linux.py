@@ -479,73 +479,70 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         event = cef.CefMouseEvent()
         event.x = round(x / self.scale)
         event.y = round(y / self.scale)
-        event.modifiers = Modifiers(buttons)
+        event.modifiers = Modifiers(state)
         return event
 
-    def WindowProcedure(self, hwnd: int, message: int, wParam: int, lParam: int) -> int:
+    def OnXEvents(self, fd: int, condition: int, data: int | None) -> int:
+        event = XEvent()
+        while self.browser and XPending(self.display):
+            XNextEvent(self.display, event)
+            self.OnXEvent(event)
+        return True
+
+    def OnXEvent(self, event: XEvent) -> None:
         host = self.browser.GetHost() if self.browser else None
         if not host:
-            return DefWindowProcW(hwnd, message, wParam, lParam)
+            return
 
-        if message in kButtons:
-            button, mouse_up, click_count = kButtons[message]
-            if mouse_up:
-                ReleaseCapture()
+        if event.type in (ButtonPress, ButtonRelease):
+            button = event.xbutton
+            mouse_event = self.MouseEvent(button.x, button.y, button.state)
+            mouse_up = event.type == ButtonRelease
+            if button.button in kWheel and not mouse_up:
+                x, y = kWheel[button.button]
+                host.SendMouseWheelEvent(mouse_event, x * kScrollPixels, y * kScrollPixels)
+            elif button.button in kButtons:
+                # X has no double clicks, a second press soon after the first is one.
+                if not mouse_up:
+                    last_button, last_time = self.last_click
+                    double = self.click_count == 1 and button.button == last_button
+                    self.click_count = 2 if double and button.time - last_time < kDoubleClickTime else 1
+                    self.last_click = (button.button, button.time)
+                host.SendMouseClickEvent(mouse_event, kButtons[button.button], mouse_up, self.click_count)
+        elif event.type == MotionNotify:
+            motion = event.xmotion
+            host.SendMouseMoveEvent(self.MouseEvent(motion.x, motion.y, motion.state), False)
+        elif event.type == LeaveNotify and event.xcrossing.mode == NotifyNormal:
+            crossing = event.xcrossing
+            host.SendMouseMoveEvent(self.MouseEvent(crossing.x, crossing.y, crossing.state), True)
+        elif event.type in (KeyPress, KeyRelease):
+            key = event.xkey
+            keysym = ctypes.c_ulong()
+            XLookupString(key, ctypes.create_string_buffer(8), 8, keysym, None)
+            # Letters and symbols go by their unshifted key, the keypad by what Num Lock makes it.
+            unshifted = XLookupKeysym(key, 0)
+            key_event = cef.CefKeyEvent()
+            key_event.type = cef.KEYEVENT_RAWKEYDOWN if event.type == KeyPress else cef.KEYEVENT_KEYUP
+            key_event.windows_key_code = KeyboardCode(keysym.value if 0xFF80 <= keysym.value <= 0xFFB9 else unshifted)
+            key_event.native_key_code = key.keycode
+            key_event.modifiers = Modifiers(key.state)
+            key_event.unmodified_character = Character(keysym.value)
+            # With Ctrl held letters type control characters, like a terminal.
+            if key.state & ControlMask:
+                code = key_event.windows_key_code
+                key_event.character = code - ord('A') + 1 if ord('A') <= code <= ord('Z') else 0
             else:
-                SetCapture(hwnd)
-                self.click_count = click_count
-            event = self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam)
-            host.SendMouseClickEvent(event, button, mouse_up, self.click_count)
-        elif message == WM_MOUSEMOVE:
-            if not self.tracking_mouse:
-                track = TRACKMOUSEEVENT(ctypes.sizeof(TRACKMOUSEEVENT), TME_LEAVE, hwnd, 0)
-                self.tracking_mouse = TrackMouseEvent(ctypes.byref(track))
-            host.SendMouseMoveEvent(self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam), False)
-        elif message == WM_MOUSELEAVE:
-            self.tracking_mouse = False
-            point = w.POINT()
-            GetCursorPos(ctypes.byref(point))
-            ScreenToClient(hwnd, ctypes.byref(point))
-            host.SendMouseMoveEvent(self.MouseEvent(point.x, point.y, 0), True)
-        elif message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
-            # Wheel events come with screen coordinates.
-            point = w.POINT(LowWord(lParam), HighWord(lParam))
-            ScreenToClient(hwnd, ctypes.byref(point))
-            delta = HighWord(wParam)
-            event = self.MouseEvent(point.x, point.y, LowWord(wParam))
-            if message == WM_MOUSEWHEEL:
-                host.SendMouseWheelEvent(event, 0, delta)
-            else:
-                host.SendMouseWheelEvent(event, delta, 0)
-        elif message == WM_CAPTURECHANGED:
-            host.SendCaptureLostEvent()
-        elif message in kKeys:
-            event = cef.CefKeyEvent()
-            event.type = kKeys[message]
-            event.windows_key_code = wParam
-            event.native_key_code = lParam
-            event.is_system_key = message in (WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR)
-            event.modifiers = Modifiers()
-            host.SendKeyEvent(event)
-            # Windows still turns Alt+F4 into WM_CLOSE.
-            if message == WM_SYSKEYDOWN:
-                return DefWindowProcW(hwnd, message, wParam, lParam)
-        elif message in (WM_SETFOCUS, WM_KILLFOCUS):
-            host.SetFocus(message == WM_SETFOCUS)
-        elif message == WM_SETCURSOR and LowWord(lParam) == HTCLIENT:
-            SetCursor(self.cursor)
-            return 1
-        elif message == WM_DPICHANGED:
-            # Moved to a monitor with another scale, Windows suggests where the window goes.
-            self.scale = LowWord(wParam) / 96
-            rect = w.RECT.from_address(lParam)
-            SetWindowPos(hwnd, None, rect.left, rect.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
-            host.NotifyScreenInfoChanged()
-        elif message == WM_CLOSE:
+                key_event.character = key_event.unmodified_character
+            host.SendKeyEvent(key_event)
+            if event.type == KeyPress and key_event.character:
+                key_event.type = cef.KEYEVENT_CHAR
+                host.SendKeyEvent(key_event)
+        elif event.type in (FocusIn, FocusOut):
+            host.SetFocus(event.type == FocusIn)
+        elif event.type == Expose and self.image:
+            XPutImage(self.display, self.window, self.gc, self.image, 0, 0, 0, 0, *self.size)
+        elif event.type == ClientMessage and event.xclient.data[0] == self.Atom('WM_DELETE_WINDOW'):
             host.CloseBrowser(False)
-        else:
-            return DefWindowProcW(hwnd, message, wParam, lParam)
-        return 0
 
     # Commands from the page, see WidgetHandler.
     def OnProcessMessageReceived(
@@ -557,12 +554,17 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
     ) -> bool:
         command = message.GetName()
         if command == 'drag':
-            # Windows moves the window as if the clock was its title bar.
-            ReleaseCapture()
-            PostMessageW(self.hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0)
+            # The window manager moves the window as if the clock was its title
+            # bar, it takes the pointer from the window to do so.
+            root, child = Window(), Window()
+            x, y, window_x, window_y, mask = ctypes.c_int(), ctypes.c_int(), ctypes.c_int(), ctypes.c_int(), ctypes.c_uint()
+            XQueryPointer(self.display, self.window, root, child, x, y, window_x, window_y, mask)
+            XUngrabPointer(self.display, CurrentTime)
+            self.SendToWindowManager('_NET_WM_MOVERESIZE', x.value, y.value, NET_WM_MOVERESIZE_MOVE, 1, 1)
+            browser.GetHost().SendCaptureLostEvent()
         elif command == 'pin' and (arguments := message.GetArgumentList()):
-            after = HWND_TOPMOST if arguments.GetBool(0) else HWND_NOTOPMOST
-            SetWindowPos(self.hwnd, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+            action = NET_WM_STATE_ADD if arguments.GetBool(0) else NET_WM_STATE_REMOVE
+            self.SendToWindowManager('_NET_WM_STATE', action, self.Atom('_NET_WM_STATE_ABOVE'), 0, 1)
         elif command == 'close':
             browser.GetHost().CloseBrowser(False)
         else:
@@ -575,17 +577,21 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         self.browser = None
-        DestroyWindow(self.hwnd)
-        DeleteDC(self.dc)
-        DeleteObject(self.bitmap)
+        g_source_remove(self.source)
+        if self.image:
+            XFree(self.image)
+        XFreeGC(self.display, self.gc)
+        XDestroyWindow(self.display, self.window)
+        XFreeColormap(self.display, self.colormap)
+        XCloseDisplay(self.display)
         cef.CefQuitMessageLoop()
 
     # CefDisplayHandler methods:
     def OnCursorChange(
         self, browser: cef.CefBrowser, cursor: int | None, type: cef.cef_cursor_type_t, custom_cursor_info: cef.CefCursorInfo
     ) -> bool:
-        self.cursor = cursor
-        SetCursor(cursor)
+        XDefineCursor(self.display, self.window, cursor or 0)
+        XFlush(self.display)
         return True
 
     # CefRenderHandler methods:
@@ -599,9 +605,10 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
     def GetScreenPoint(
         self, browser: cef.CefBrowser, viewX: int, viewY: int, screenX: ctypes.c_int, screenY: ctypes.c_int
     ) -> bool:
-        point = w.POINT(round(viewX * self.scale), round(viewY * self.scale))
-        ClientToScreen(self.hwnd, ctypes.byref(point))
-        screenX.value, screenY.value = point.x, point.y
+        x, y, child = ctypes.c_int(), ctypes.c_int(), Window()
+        x_view, y_view = round(viewX * self.scale), round(viewY * self.scale)
+        XTranslateCoordinates(self.display, self.window, self.root, x_view, y_view, x, y, child)
+        screenX.value, screenY.value = x.value, y.value
         return True
 
     def OnPaint(
@@ -618,134 +625,16 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             return
 
         if len(self.pixels) != len(buffer):
-            header = BITMAPINFOHEADER(ctypes.sizeof(BITMAPINFOHEADER), width, -height, 1, 32)
-            bits = ctypes.c_void_p()
-            bitmap = CreateDIBSection(self.dc, ctypes.byref(header), 0, ctypes.byref(bits), None, 0)
-            SelectObject(self.dc, bitmap)
-            DeleteObject(self.bitmap)
-            self.bitmap = bitmap
-            self.pixels = memoryview((ctypes.c_ubyte * len(buffer)).from_address(bits.value or 0)).cast('B')
+            if self.image:
+                XFree(self.image)
+            self.pixels = (ctypes.c_ubyte * len(buffer))()
+            self.image = XCreateImage(
+                self.display, self.visual.visual, 32, ZPixmap, 0, self.pixels, width, height, 32, 0
+            )
+            if self.size != (width, height):
+                self.size = (width, height)
+                XResizeWindow(self.display, self.window, width, height)
 
-        # The layered window takes the whole image each time. It wants premultiplied
-        # BGRA, which is what the browser paints.
-        self.pixels[:] = buffer
-        size = w.SIZE(width, height)
-        UpdateLayeredWindow(
-            self.hwnd, None, None, ctypes.byref(size), self.dc, ctypes.byref(w.POINT()), 0, ctypes.byref(self.blend), ULW_ALPHA
-        )
-
-
-# Gives the page widget.drag(), widget.pin(on) and widget.close(), in the renderer
-# process. Each sends the browser process a message named after the function.
-class WidgetHandler(cef.CefV8Handler):
-    def Execute(
-        self,
-        name: str,
-        object: cef.CefV8Value,
-        arguments: list[cef.CefV8Value],
-        retval: cef.CefRefPtr[cef.CefV8Value],
-        exception: cef.CefString,
-    ) -> bool:
-        context = cef.CefV8Context.GetCurrentContext()
-        frame = context.GetFrame() if context else None
-        message = cef.CefProcessMessage.Create(name)
-        if frame and message and (message_arguments := message.GetArgumentList()):
-            if arguments:
-                message_arguments.SetBool(0, arguments[0].GetBoolValue())
-            frame.SendProcessMessage(cef.PID_BROWSER, message)
-        return True
-
-
-class App(cef.CefApp, cef.CefBrowserProcessHandler, cef.CefRenderProcessHandler):
-    def __init__(self) -> None:
-        cef.CefApp.__init__(self)
-        cef.CefBrowserProcessHandler.__init__(self)
-        cef.CefRenderProcessHandler.__init__(self)
-
-    def GetBrowserProcessHandler(self) -> cef.CefBrowserProcessHandler:
-        return self
-
-    def GetRenderProcessHandler(self) -> cef.CefRenderProcessHandler:
-        return self
-
-    # CefBrowserProcessHandler methods:
-    def OnContextInitialized(self) -> None:
-        widget = Widget()
-
-        window_info = cef.CefWindowInfo()
-        window_info.SetAsWindowless(widget.hwnd)
-
-        # Transparent where the page is, the desktop shows through.
-        settings = cef.CefBrowserSettings()
-        settings.windowless_frame_rate = 60
-        settings.background_color = 0
-
-        html = HTML.encode()
-        url = 'data:text/html;base64,' + cef.CefURIEncode(cef.CefBase64Encode(html, len(html)), False)
-        cef.CefBrowserHost.CreateBrowser(window_info, widget, url, settings, None, None)
-
-    # CefRenderProcessHandler methods:
-    def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
-        handler = WidgetHandler()
-        widget = cef.CefV8Value.CreateObject(None, None)
-        global_object = context.GetGlobal()
-        if not widget or not global_object:
-            return
-        for name in ('drag', 'pin', 'close'):
-            widget.SetValue(name, cef.CefV8Value.CreateFunction(name, handler), cef.V8_PROPERTY_ATTRIBUTE_READONLY)
-        global_object.SetValue('widget', widget, cef.V8_PROPERTY_ATTRIBUTE_READONLY)
-
-
-def main() -> int:
-    main_args = cef.CefMainArgs(GetModuleHandleW(None))
-    app = App()
-
-    exit_code = cef.CefExecuteProcess(main_args, app, None)
-    if exit_code >= 0:
-        return exit_code
-
-    settings = cef.CefSettings()
-    settings.no_sandbox = True
-    settings.windowless_rendering_enabled = True
-
-    if not cef.CefInitialize(main_args, settings, app, None):
-        return cef.CefGetExitCode()
-
-    cef.CefRunMessageLoop()
-    cef.CefShutdown()
-    return 0
-
-
-HTML = """<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<style>
-  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-  body { font: 14px 'Segoe UI', system-ui; color: #e8eaf4; user-select: none; }
-  .card {
-    position: absolute; inset: 16px; display: flex; flex-direction: column; overflow: hidden;
-    border-radius: 18px; background: rgba(24, 26, 38, 0.86); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  }
-  header { position: relative; padding: 18px 20px 14px; cursor: grab; }
-  #time { font-size: 46px; font-weight: 300; }
-  #date { color: #99a; }
-  .buttons { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
-  .buttons button {
-    width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: #778; font-size: 14px; cursor: pointer;
-  }
-  .buttons button:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-  #pin.on { color: #7cf; }
-  form { margin: 0 16px; }
-  input[type=text] {
-    width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #334; border-radius: 10px; outline: none;
-    background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit;
-  }
-  input[type=text]:focus { border-color: #7cf; }
-  ul { flex: 1; margin: 10px 0 14px; padding: 0 16px; overflow-y: auto; list-style: none; }
-  li { display: flex; align-items: center; gap: 10px; padding: 6px 6px; border-radius: 8px; }
-  li:hover { background: rgba(255, 255, 255, 0.05); }
-  li span { flex: 1; }
   li.done span { color: #667; text-decoration: line-through; }
   li button { border: 0; background: none; color: #667; cursor: pointer; visibility: hidden; }
   li:hover button { visibility: visible; }
