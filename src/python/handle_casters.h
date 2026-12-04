@@ -11,7 +11,7 @@
 
 namespace pybind11::detail
 {
-    // A window, cursor or event handle is its address, None is a null one.
+    // A window, cursor, event or display handle is its address, None is a null one.
     template <class T>
     struct cef_handle_caster
     {
@@ -77,6 +77,11 @@ namespace pybind11::detail
 #else
     template <>
     struct type_caster<XEvent> : cef_handle_caster<XEvent>
+    {
+    };
+
+    template <>
+    struct type_caster<XDisplay> : cef_handle_caster<XDisplay>
     {
     };
 #endif
