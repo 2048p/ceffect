@@ -224,6 +224,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
 # ceffect
 tools/
-!src/compatibility.manifest
+!src/subprocess/compatibility.manifest

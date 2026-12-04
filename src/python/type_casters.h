@@ -59,13 +59,9 @@ namespace pybind11::detail
         static handle
         cast(const CefString& source, return_value_policy, handle)
         {
-#if defined(OS_WIN)
-            return PyUnicode_FromWideChar(reinterpret_cast<const wchar_t*>(source.c_str()), source.length());
-#else
             int order = -1;
             return PyUnicode_DecodeUTF16(reinterpret_cast<const char*>(source.c_str()), source.length() * 2,
                                          "surrogatepass", &order);
-#endif
         }
     };
 

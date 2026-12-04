@@ -7,19 +7,30 @@
 
 #include <unistd.h>
 
-// The zygote's children come back with a stack canary of their own, Python's frames
+#include <cstdint>
+
+static std::uintptr_t
+GetStackCanary()
+{
+    std::uintptr_t canary;
+    asm volatile("mov %%fs:0x28, %0" : "=r"(canary));
+    return canary;
+}
+
+// The zygote and its children can come back with a stack canary of their own, Python's frames
 // would fail their check on return.
 NO_STACK_PROTECTOR int
 CefPyExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void* windows_sandbox_info)
 {
-    pid_t process = getpid();
-    int   exit_code;
+    pid_t          process = getpid();
+    std::uintptr_t canary  = GetStackCanary();
+    int            exit_code;
 
     Py_BEGIN_ALLOW_THREADS
     exit_code = CefExecuteProcess(args, application, windows_sandbox_info);
     Py_END_ALLOW_THREADS
 
-    if (getpid() != process)
+    if (getpid() != process || GetStackCanary() != canary)
     {
         for (const char* name : {"stdout", "stderr"})
         {

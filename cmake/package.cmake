@@ -2,7 +2,8 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 # What python -m cef install downloads when the package comes without CEF.
-string(JOIN "', '" CEF_BINARY_NAMES ${CEF_BINARY_FILES})
+string(JOIN " " CEF_FILE_NAMES  ${CEF_BINARY_FILES} ${CEF_RESOURCE_FILES})
+string(JOIN " " CEF_STRIP_NAMES ${CEF_STRIP_FILES})
 
 configure_file("${CMAKE_CURRENT_LIST_DIR}/_cef_binary.py.in" _cef_binary.py @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/_cef_binary.py" DESTINATION cef)
@@ -15,7 +16,6 @@ if(CEF_BUNDLE)
     install(PROGRAMS  ${CEF_BINARY_FILES}    DESTINATION cef)
     install(DIRECTORY "${CEF_RESOURCE_DIR}/" DESTINATION cef)
 
-    foreach(file IN LISTS CEF_STRIP_FILES)
-        install(CODE "execute_process(COMMAND \"${CMAKE_STRIP}\" --strip-unneeded \"\${CMAKE_INSTALL_PREFIX}/cef/${file}\")")
-    endforeach()
+    configure_file("${CMAKE_CURRENT_LIST_DIR}/strip.cmake.in" strip.cmake @ONLY)
+    install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/strip.cmake")
 endif()

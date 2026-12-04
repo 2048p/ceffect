@@ -20,7 +20,7 @@ find_package(CEF REQUIRED)
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
 
 target_include_directories(libcef_dll_wrapper PUBLIC "${CEF_INCLUDE_PATH}")
-target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
+target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}")
 target_compile_definitions(libcef_dll_wrapper PUBLIC ${CEF_WRAPPER_DEFINITIONS})
 target_compile_options    (libcef_dll_wrapper PUBLIC ${CEF_WRAPPER_OPTIONS})
 

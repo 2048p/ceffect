@@ -20,11 +20,10 @@ from collections import namedtuple
 
 from . import _binary
 
-# python -m cef install has to run before CEF is there, so the bindings are skipped for it.
-_cli_without_cef = sys.argv[0] == '-m' and _binary.find() is None
+_installing_cef = sys.argv[0] == '-m' and not _binary.installed()
 
-if not _cli_without_cef:
-    _binary.load()
+if not _installing_cef:
+    _binary.check()
     from ._cef import *  # noqa: F403
 
 VersionInfo = namedtuple('VersionInfo', 'major minor micro releaselevel serial')

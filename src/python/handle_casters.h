@@ -48,41 +48,10 @@ namespace pybind11::detail
 
         T* value = nullptr;
     };
+}
 
 #if defined(OS_WIN)
-    template <>
-    struct type_caster<HWND__> : cef_handle_caster<HWND__>
-    {
-    };
-
-    template <>
-    struct type_caster<HICON__> : cef_handle_caster<HICON__>
-    {
-    };
-
-    template <>
-    struct type_caster<HINSTANCE__> : cef_handle_caster<HINSTANCE__>
-    {
-    };
-
-    template <>
-    struct type_caster<HMENU__> : cef_handle_caster<HMENU__>
-    {
-    };
-
-    template <>
-    struct type_caster<MSG> : cef_handle_caster<MSG>
-    {
-    };
-#else
-    template <>
-    struct type_caster<XEvent> : cef_handle_caster<XEvent>
-    {
-    };
-
-    template <>
-    struct type_caster<XDisplay> : cef_handle_caster<XDisplay>
-    {
-    };
+#include "python/handle_casters_win.h"
+#elif defined(OS_LINUX)
+#include "python/handle_casters_linux.h"
 #endif
-}

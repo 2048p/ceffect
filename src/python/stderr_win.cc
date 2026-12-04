@@ -43,3 +43,6 @@ CefPyGetBrowserStderr()
         return py::none();
     }
 
+    return py::module_::import("io").attr("open")(descriptor, "w", py::arg("encoding") = "utf-8",
+                                                  py::arg("errors") = "backslashreplace", py::arg("buffering") = 1);
+}
