@@ -22,7 +22,7 @@ from . import build
 
 # python -m cef installs and removes CEF, it doesn't load it.
 if sys.argv[0] != '-m':
-    build.PlatformBuild.current().check()
+    build.PlatformInstallation.current().check()
     from ._cef import *  # noqa: F403
 
 VersionInfo = namedtuple('VersionInfo', 'major minor micro releaselevel serial')

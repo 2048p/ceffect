@@ -5,13 +5,15 @@
 
 import sys
 
-from .archive import Archive
 from .build import Build
+from .download import Download
+from .folder import Folder
+from .installation import Installation
 from .record import Record
 
 if sys.platform == 'win32':
-    from .build_win import WindowsBuild as PlatformBuild
+    from .installation_win import WindowsInstallation as PlatformInstallation
 else:
-    from .build_linux import LinuxBuild as PlatformBuild
+    from .installation_linux import LinuxInstallation as PlatformInstallation
 
-__all__ = ('Archive', 'Build', 'PlatformBuild', 'Record')
+__all__ = ('Build', 'Download', 'Folder', 'Installation', 'PlatformInstallation', 'Record')
