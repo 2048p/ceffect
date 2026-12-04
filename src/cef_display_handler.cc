@@ -1,11 +1,11 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #include "cef_python.h"
 
 #include "include/cef_display_handler.h"
 
-class PyCefDisplayHandler : public PyRefCounted<CefDisplayHandler>
+class CefDisplayHandlerPyToCpp : public CefPyToCppRefCounted<CefDisplayHandler>
 {
 public:
     void
@@ -42,15 +42,13 @@ public:
     OnConsoleMessage(CefRefPtr<CefBrowser> browser, cef_log_severity_t level, const CefString& message,
                      const CefString& source, int line) override
     {
-        return Override<bool>("OnConsoleMessage", browser, level, message, source, line)
-            .value_or(CefDisplayHandler::OnConsoleMessage(browser, level, message, source, line));
+        return Override<bool>("OnConsoleMessage", browser, level, message, source, line).value_or(false);
     }
 
     bool
     OnAutoResize(CefRefPtr<CefBrowser> browser, const CefSize& new_size) override
     {
-        return Override<bool>("OnAutoResize", browser, new_size)
-            .value_or(CefDisplayHandler::OnAutoResize(browser, new_size));
+        return Override<bool>("OnAutoResize", browser, new_size).value_or(false);
     }
 
     void
