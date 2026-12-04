@@ -10,10 +10,6 @@ from pathlib import Path
 
 import cef
 
-kernel32 = ctypes.WinDLL('kernel32')
-kernel32.GetModuleHandleW.restype = ctypes.c_void_p
-kernel32.GetCommandLineW.restype = ctypes.c_wchar_p
-
 # Chromium can't render a texture taller than this.
 kMaxHeight = 16384
 
@@ -155,74 +151,3 @@ class PdfPrintCallback(cef.CefPdfPrintCallback):
 
     def OnPdfPrintFinished(self, path: str, ok: bool) -> None:
         self.client.OnPdfPrinted(path, ok)
-
-
-class WindowDelegate(cef.CefWindowDelegate):
-    def __init__(self, browser_view: cef.CefBrowserView) -> None:
-        super().__init__()
-
-        self.browser_view: cef.CefBrowserView | None = browser_view
-
-    # Pages only render while their window is shown.
-    def OnWindowCreated(self, window: cef.CefWindow) -> None:
-        window.AddChildView(self.browser_view)
-        window.Show()
-
-    def OnWindowDestroyed(self, window: cef.CefWindow) -> None:
-        self.browser_view = None
-
-    def GetPreferredSize(self, view: cef.CefView) -> cef.CefSize:
-        return cef.CefSize(1024, 768)
-
-
-class App(cef.CefApp, cef.CefBrowserProcessHandler):
-    def __init__(self, client: Client) -> None:
-        cef.CefApp.__init__(self)
-        cef.CefBrowserProcessHandler.__init__(self)
-
-        self.client = client
-
-    def GetBrowserProcessHandler(self) -> cef.CefBrowserProcessHandler:
-        return self
-
-    def OnContextInitialized(self) -> None:
-        browser_view = cef.CefBrowserView.CreateBrowserView(
-            self.client, 'about:blank', cef.CefBrowserSettings(), None, None, None
-        )
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
-
-
-def main() -> int:
-    main_args = cef.CefMainArgs(kernel32.GetModuleHandleW(None))
-
-    exit_code = cef.CefExecuteProcess(main_args, None, None)
-    if exit_code >= 0:
-        return exit_code
-
-    # CEF's global one only exists once it's initialized.
-    command_line = cef.CefCommandLine.CreateCommandLine()
-    command_line.InitFromString(kernel32.GetCommandLineW())
-    arguments = [argument for argument in sys.argv[1:] if not argument.startswith('-')]
-    url = arguments[0] if arguments else 'https://www.python.org'
-    output = command_line.GetSwitchValue('out') or urllib.parse.urlsplit(url).hostname or 'page'
-    client = Client(
-        url,
-        output,
-        int(command_line.GetSwitchValue('width') or 1280),
-        int(command_line.GetSwitchValue('height') or 800),
-        command_line.HasSwitch('mobile'),
-    )
-
-    settings = cef.CefSettings()
-    settings.no_sandbox = True
-
-    if not cef.CefInitialize(main_args, settings, App(client), None):
-        return cef.CefGetExitCode()
-
-    cef.CefRunMessageLoop()
-    cef.CefShutdown()
-    return client.exit_code
-
-
-if __name__ == '__main__':
-    sys.exit(main())
