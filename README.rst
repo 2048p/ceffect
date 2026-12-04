@@ -32,3 +32,9 @@ on Windows, GCC on Linux.
 
     uv sync
     uv run python -m examples.cefsimple
+
+The Linux wheel for PyPI is built in the manylinux image (needs Docker):
+
+.. code:: sh
+
+    uvx cibuildwheel --platform linux

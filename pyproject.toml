@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Bindings for the Chromium Embedded Framework (CEF) in Python."
 readme = { file = "README.rst", content-type = "text/x-rst" }
 requires-python = ">=3.10"
-authors = [{ name = "mrcingo" }]
+authors = [{ name = "2048p" }]
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
 classifiers = [
@@ -30,7 +30,7 @@ classifiers = [
 ]
 
 [project.urls]
-"Issue tracker" = "https://github.com/mrcingo/ceffect/issues"
+"Issue tracker" = "https://github.com/2048p/ceffect/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -41,6 +41,25 @@ dev = [
 [tool.scikit-build]
 build-dir = "build/{wheel_tag}"
 wheel.packages = ["cef"]
+
+[tool.cibuildwheel]
+skip = ["cp3??t-*", "*-musllinux_*"]
+
+# The wheel already has libcef.dll next to _cef, delvewheel would only look for
+# it on PATH.
+[tool.cibuildwheel.windows]
+repair-wheel-command = ""
+
+# libcef.so's desktop libraries come from the system (the README's packages),
+# bundling them would break with the user's own NSS, X11, ALSA...
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+repair-wheel-command = """auditwheel repair -w {dest_dir} {wheel} \
+    --exclude libnspr4.so --exclude libnss3.so --exclude libnssutil3.so --exclude libsmime3.so \
+    --exclude libgio-2.0.so.0 --exclude libatk-1.0.so.0 --exclude libatk-bridge-2.0.so.0 --exclude libatspi.so.0 \
+    --exclude libdbus-1.so.3 --exclude libcups.so.2 --exclude libgbm.so.1 --exclude libudev.so.1 --exclude libasound.so.2 \
+    --exclude libxcb.so.1 --exclude libXcomposite.so.1 --exclude libXdamage.so.1 --exclude libXfixes.so.3 \
+    --exclude libXrandr.so.2 --exclude libxkbcommon.so.0 --exclude libcairo.so.2 --exclude libpango-1.0.so.0"""
 
 [tool.black]
 line-length = 125

@@ -143,3 +143,24 @@ class SimpleHandler(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler
         elif self.is_alloy_style:
             self.PlatformShowWindow(main_browser)
 
+    # Request that all existing browser windows close.
+    def CloseAllBrowsers(self, force_close: bool) -> None:
+        if not cef.CefCurrentlyOn(cef.TID_UI):
+            # Execute on the UI thread.
+            cef.CefPostTask(cef.TID_UI, functools.partial(self.CloseAllBrowsers, force_close))
+            return
+
+        for browser in self.browser_list:
+            browser.GetHost().CloseBrowser(force_close)
+
+    def IsClosing(self) -> bool:
+        return self.is_closing
+
+    # Platform-specific implementation.
+    if sys.platform == 'win32':
+        from .simple_handler_win import PlatformTitleChange
+    else:
+        from .simple_handler_linux import PlatformTitleChange
+
+    def PlatformShowWindow(self, browser: cef.CefBrowser) -> None:
+        raise NotImplementedError
