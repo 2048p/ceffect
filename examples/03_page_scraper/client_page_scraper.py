@@ -1,26 +1,11 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-# Scrapes pages after their JavaScript ran, which plain HTTP clients can't do.
-# A browser that's never shown loads each URL in turn, once it's done loading the
-# frame hands back its current DOM as HTML and its text, and Python prints what it
-# found as one JSON line per page.
-#
-#     python 03_page_scraper.py https://www.python.org https://en.wikipedia.org/wiki/Chromium_Embedded_Framework
-
-import ctypes
 import html.parser
 import json
-import sys
 from collections.abc import Callable
 
 import cef
-
-kernel32 = ctypes.WinDLL('kernel32')
-kernel32.GetModuleHandleW.restype = ctypes.c_void_p
-
-# Pages scraped when none are given.
-URLS = ['https://www.python.org', 'https://github.com/chromiumembedded/cef']
 
 # Seconds a page gets to finish loading, some never do.
 TIMEOUT = 20
@@ -105,9 +90,9 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler):
 
     # Called once the page and all its frames stopped loading.
     def OnLoadingStateChange(self, browser: cef.CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool) -> None:
-        if not isLoading and self.scraping:
+        if not isLoading and self.scraping and (frame := browser.GetMainFrame()):
             self.scraping = False
-            self.Scrape(browser.GetMainFrame())
+            self.Scrape(frame)
 
     def Load(self) -> None:
         assert self.browser
@@ -117,7 +102,8 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler):
 
         self.scraping = True
         self.error = None
-        self.browser.GetMainFrame().LoadURL(self.urls[self.index])
+        if frame := self.browser.GetMainFrame():
+            frame.LoadURL(self.urls[self.index])
         self.Watch()
 
     def Watch(self) -> None:
