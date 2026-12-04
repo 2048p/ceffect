@@ -1,21 +1,10 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-# Saves a web page as a full-length PNG and as a PDF, from the command line.
-# The browser is driven through the Chrome DevTools protocol, the same one
-# Puppeteer and Playwright speak, without any DevTools window: Python sends JSON
-# messages and an observer gets the answers. The viewport is emulated, so a
-# phone layout is one switch away. The PDF comes from CEF's own PrintToPDF.
-#
-#     python 07_page_capture.py https://www.python.org
-#     python 07_page_capture.py https://www.python.org --width=390 --height=844 --mobile
-
 import base64
-import ctypes
 import itertools
 import json
 import sys
-import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
 
