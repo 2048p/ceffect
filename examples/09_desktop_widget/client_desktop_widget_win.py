@@ -63,3 +63,298 @@ class BITMAPINFOHEADER(ctypes.Structure):
     ]
 
 
+GetModuleHandleW = Function(kernel32, 'GetModuleHandleW', w.HMODULE, w.LPCWSTR)
+RegisterClassExW = Function(user32, 'RegisterClassExW', w.ATOM, ctypes.POINTER(WNDCLASSEXW))
+CreateWindowExW = Function(
+    user32,
+    'CreateWindowExW',
+    w.HWND,
+    w.DWORD,
+    w.LPCWSTR,
+    w.LPCWSTR,
+    w.DWORD,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    w.HWND,
+    w.HMENU,
+    w.HINSTANCE,
+    w.LPVOID,
+)
+DefWindowProcW = Function(user32, 'DefWindowProcW', w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
+PostMessageW = Function(user32, 'PostMessageW', w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
+ShowWindow = Function(user32, 'ShowWindow', w.BOOL, w.HWND, ctypes.c_int)
+DestroyWindow = Function(user32, 'DestroyWindow', w.BOOL, w.HWND)
+SetWindowPos = Function(
+    user32, 'SetWindowPos', w.BOOL, w.HWND, w.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, w.UINT
+)
+GetDpiForWindow = Function(user32, 'GetDpiForWindow', w.UINT, w.HWND)
+SystemParametersInfoW = Function(user32, 'SystemParametersInfoW', w.BOOL, w.UINT, w.UINT, w.LPVOID, w.UINT)
+SetCapture = Function(user32, 'SetCapture', w.HWND, w.HWND)
+ReleaseCapture = Function(user32, 'ReleaseCapture', w.BOOL)
+TrackMouseEvent = Function(user32, 'TrackMouseEvent', w.BOOL, ctypes.POINTER(TRACKMOUSEEVENT))
+GetCursorPos = Function(user32, 'GetCursorPos', w.BOOL, ctypes.POINTER(w.POINT))
+ScreenToClient = Function(user32, 'ScreenToClient', w.BOOL, w.HWND, ctypes.POINTER(w.POINT))
+ClientToScreen = Function(user32, 'ClientToScreen', w.BOOL, w.HWND, ctypes.POINTER(w.POINT))
+GetKeyState = Function(user32, 'GetKeyState', w.SHORT, ctypes.c_int)
+LoadCursorW = Function(user32, 'LoadCursorW', w.HANDLE, w.HINSTANCE, w.LPVOID)
+SetCursor = Function(user32, 'SetCursor', w.HANDLE, w.HANDLE)
+UpdateLayeredWindow = Function(
+    user32,
+    'UpdateLayeredWindow',
+    w.BOOL,
+    w.HWND,
+    w.HDC,
+    ctypes.POINTER(w.POINT),
+    ctypes.POINTER(w.SIZE),
+    w.HDC,
+    ctypes.POINTER(w.POINT),
+    w.COLORREF,
+    ctypes.POINTER(BLENDFUNCTION),
+    w.DWORD,
+)
+CreateCompatibleDC = Function(gdi32, 'CreateCompatibleDC', w.HDC, w.HDC)
+DeleteDC = Function(gdi32, 'DeleteDC', w.BOOL, w.HDC)
+CreateDIBSection = Function(
+    gdi32,
+    'CreateDIBSection',
+    w.HBITMAP,
+    w.HDC,
+    ctypes.POINTER(BITMAPINFOHEADER),
+    w.UINT,
+    ctypes.POINTER(ctypes.c_void_p),
+    w.HANDLE,
+    w.DWORD,
+)
+SelectObject = Function(gdi32, 'SelectObject', w.HGDIOBJ, w.HDC, w.HGDIOBJ)
+DeleteObject = Function(gdi32, 'DeleteObject', w.BOOL, w.HGDIOBJ)
+
+WS_POPUP = 0x80000000
+WS_EX_TOPMOST = 0x8
+WS_EX_LAYERED = 0x80000
+CS_DBLCLKS = 0x8
+SW_SHOWNORMAL = 1
+SPI_GETWORKAREA = 0x30
+SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x2, 0x4, 0x10
+HWND_TOPMOST, HWND_NOTOPMOST = -1, -2
+IDC_ARROW = 32512
+TME_LEAVE = 0x2
+ULW_ALPHA = 0x2
+AC_SRC_OVER, AC_SRC_ALPHA = 0x0, 0x1
+HTCLIENT, HTCAPTION = 1, 2
+MK_LBUTTON, MK_RBUTTON, MK_MBUTTON = 0x1, 0x2, 0x10
+VK_SHIFT, VK_CONTROL, VK_MENU, VK_CAPITAL, VK_NUMLOCK = 0x10, 0x11, 0x12, 0x14, 0x90
+
+WM_SETFOCUS, WM_KILLFOCUS, WM_CLOSE, WM_SETCURSOR = 0x7, 0x8, 0x10, 0x20
+WM_NCLBUTTONDOWN = 0xA1
+WM_KEYDOWN, WM_KEYUP, WM_CHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR = 0x100, 0x101, 0x102, 0x104, 0x105, 0x106
+WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_MOUSELEAVE = 0x200, 0x20A, 0x20E, 0x2A3
+WM_LBUTTONDOWN, WM_LBUTTONUP, WM_LBUTTONDBLCLK = 0x201, 0x202, 0x203
+WM_RBUTTONDOWN, WM_RBUTTONUP, WM_RBUTTONDBLCLK = 0x204, 0x205, 0x206
+WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MBUTTONDBLCLK = 0x207, 0x208, 0x209
+WM_CAPTURECHANGED = 0x215
+WM_DPICHANGED = 0x2E0
+
+# Message: (button, mouse up, click count).
+kButtons = {
+    WM_LBUTTONDOWN: (cef.MBT_LEFT, False, 1),
+    WM_LBUTTONDBLCLK: (cef.MBT_LEFT, False, 2),
+    WM_LBUTTONUP: (cef.MBT_LEFT, True, 0),
+    WM_RBUTTONDOWN: (cef.MBT_RIGHT, False, 1),
+    WM_RBUTTONDBLCLK: (cef.MBT_RIGHT, False, 2),
+    WM_RBUTTONUP: (cef.MBT_RIGHT, True, 0),
+    WM_MBUTTONDOWN: (cef.MBT_MIDDLE, False, 1),
+    WM_MBUTTONDBLCLK: (cef.MBT_MIDDLE, False, 2),
+    WM_MBUTTONUP: (cef.MBT_MIDDLE, True, 0),
+}
+
+kKeys = {
+    WM_KEYDOWN: cef.KEYEVENT_RAWKEYDOWN,
+    WM_SYSKEYDOWN: cef.KEYEVENT_RAWKEYDOWN,
+    WM_KEYUP: cef.KEYEVENT_KEYUP,
+    WM_SYSKEYUP: cef.KEYEVENT_KEYUP,
+    WM_CHAR: cef.KEYEVENT_CHAR,
+    WM_SYSCHAR: cef.KEYEVENT_CHAR,
+}
+
+# Size of the page in DIPs, the window is this times the monitor scale.
+kWidth, kHeight = 340, 460
+kMargin = 24
+
+
+def LowWord(value: int) -> int:
+    return ctypes.c_short(value & 0xFFFF).value
+
+
+def HighWord(value: int) -> int:
+    return ctypes.c_short(value >> 16 & 0xFFFF).value
+
+
+def Modifiers(buttons: int = 0) -> int:
+    modifiers = 0
+    for key, flag in (
+        (VK_SHIFT, cef.EVENTFLAG_SHIFT_DOWN),
+        (VK_CONTROL, cef.EVENTFLAG_CONTROL_DOWN),
+        (VK_MENU, cef.EVENTFLAG_ALT_DOWN),
+    ):
+        if GetKeyState(key) & 0x8000:
+            modifiers |= flag
+    for key, flag in ((VK_CAPITAL, cef.EVENTFLAG_CAPS_LOCK_ON), (VK_NUMLOCK, cef.EVENTFLAG_NUM_LOCK_ON)):
+        if GetKeyState(key) & 1:
+            modifiers |= flag
+    for button, flag in (
+        (MK_LBUTTON, cef.EVENTFLAG_LEFT_MOUSE_BUTTON),
+        (MK_RBUTTON, cef.EVENTFLAG_RIGHT_MOUSE_BUTTON),
+        (MK_MBUTTON, cef.EVENTFLAG_MIDDLE_MOUSE_BUTTON),
+    ):
+        if buttons & button:
+            modifiers |= flag
+    return modifiers
+
+
+class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.CefRenderHandler):
+    def __init__(self) -> None:
+        cef.CefClient.__init__(self)
+        cef.CefLifeSpanHandler.__init__(self)
+        cef.CefDisplayHandler.__init__(self)
+        cef.CefRenderHandler.__init__(self)
+
+        self.browser: cef.CefBrowser | None = None
+        self.cursor = LoadCursorW(None, IDC_ARROW)
+        self.tracking_mouse = False
+        self.click_count = 1
+
+        # The pixels go into a bitmap selected into this DC, the layered window shows it.
+        self.dc = CreateCompatibleDC(None)
+        self.bitmap = None
+        self.pixels = memoryview(b'')
+        self.blend = BLENDFUNCTION(AC_SRC_OVER, 0, 255, AC_SRC_ALPHA)
+
+        # Windows calls it as long as the window lives, it has to stay referenced.
+        self.window_procedure = WNDPROC(self.WindowProcedure)
+        instance = GetModuleHandleW(None)
+        window_class = WNDCLASSEXW(
+            ctypes.sizeof(WNDCLASSEXW), CS_DBLCLKS, self.window_procedure, 0, 0, instance, None, self.cursor
+        )
+        window_class.lpszClassName = 'CefDesktopWidget'
+        RegisterClassExW(ctypes.byref(window_class))
+
+        self.hwnd = CreateWindowExW(
+            WS_EX_LAYERED | WS_EX_TOPMOST, 'CefDesktopWidget', 'Widget', WS_POPUP, 0, 0, 0, 0, None, None, instance, None
+        )
+        self.scale = GetDpiForWindow(self.hwnd) / 96
+
+        # Top right corner of the desktop.
+        work_area = w.RECT()
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(work_area), 0)
+        x = work_area.right - round((kWidth + kMargin) * self.scale)
+        y = work_area.top + round(kMargin * self.scale)
+        SetWindowPos(self.hwnd, None, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+        ShowWindow(self.hwnd, SW_SHOWNORMAL)
+
+    def GetLifeSpanHandler(self) -> cef.CefLifeSpanHandler:
+        return self
+
+    def GetDisplayHandler(self) -> cef.CefDisplayHandler:
+        return self
+
+    def GetRenderHandler(self) -> cef.CefRenderHandler:
+        return self
+
+    def MouseEvent(self, x: int, y: int, buttons: int) -> cef.CefMouseEvent:
+        # The window has physical pixels, the browser wants DIPs.
+        event = cef.CefMouseEvent()
+        event.x = round(x / self.scale)
+        event.y = round(y / self.scale)
+        event.modifiers = Modifiers(buttons)
+        return event
+
+    def WindowProcedure(self, hwnd: int, message: int, wParam: int, lParam: int) -> int:
+        host = self.browser.GetHost() if self.browser else None
+        if not host:
+            return DefWindowProcW(hwnd, message, wParam, lParam)
+
+        if message in kButtons:
+            button, mouse_up, click_count = kButtons[message]
+            if mouse_up:
+                ReleaseCapture()
+            else:
+                SetCapture(hwnd)
+                self.click_count = click_count
+            event = self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam)
+            host.SendMouseClickEvent(event, button, mouse_up, self.click_count)
+        elif message == WM_MOUSEMOVE:
+            if not self.tracking_mouse:
+                track = TRACKMOUSEEVENT(ctypes.sizeof(TRACKMOUSEEVENT), TME_LEAVE, hwnd, 0)
+                self.tracking_mouse = TrackMouseEvent(ctypes.byref(track))
+            host.SendMouseMoveEvent(self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam), False)
+        elif message == WM_MOUSELEAVE:
+            self.tracking_mouse = False
+            point = w.POINT()
+            GetCursorPos(ctypes.byref(point))
+            ScreenToClient(hwnd, ctypes.byref(point))
+            host.SendMouseMoveEvent(self.MouseEvent(point.x, point.y, 0), True)
+        elif message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
+            # Wheel events come with screen coordinates.
+            point = w.POINT(LowWord(lParam), HighWord(lParam))
+            ScreenToClient(hwnd, ctypes.byref(point))
+            delta = HighWord(wParam)
+            event = self.MouseEvent(point.x, point.y, LowWord(wParam))
+            if message == WM_MOUSEWHEEL:
+                host.SendMouseWheelEvent(event, 0, delta)
+            else:
+                host.SendMouseWheelEvent(event, delta, 0)
+        elif message == WM_CAPTURECHANGED:
+            host.SendCaptureLostEvent()
+        elif message in kKeys:
+            event = cef.CefKeyEvent()
+            event.type = kKeys[message]
+            event.windows_key_code = wParam
+            # The top bit of lParam is set on key ups, C++ would wrap it into the int the same way.
+            event.native_key_code = ctypes.c_int(lParam).value
+            event.is_system_key = message in (WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR)
+            event.modifiers = Modifiers()
+            host.SendKeyEvent(event)
+            # Windows still turns Alt+F4 into WM_CLOSE.
+            if message == WM_SYSKEYDOWN:
+                return DefWindowProcW(hwnd, message, wParam, lParam)
+        elif message in (WM_SETFOCUS, WM_KILLFOCUS):
+            host.SetFocus(message == WM_SETFOCUS)
+        elif message == WM_SETCURSOR and LowWord(lParam) == HTCLIENT:
+            SetCursor(self.cursor)
+            return 1
+        elif message == WM_DPICHANGED:
+            # Moved to a monitor with another scale, Windows suggests where the window goes.
+            self.scale = LowWord(wParam) / 96
+            rect = w.RECT.from_address(lParam)
+            SetWindowPos(hwnd, None, rect.left, rect.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+            host.NotifyScreenInfoChanged()
+        elif message == WM_CLOSE:
+            host.CloseBrowser(False)
+        else:
+            return DefWindowProcW(hwnd, message, wParam, lParam)
+        return 0
+
+    # Commands from the page, see WidgetHandler.
+    def OnProcessMessageReceived(
+        self,
+        browser: cef.CefBrowser,
+        frame: cef.CefFrame,
+        source_process: cef.cef_process_id_t,
+        message: cef.CefProcessMessage,
+    ) -> bool:
+        command = message.GetName()
+        if command == 'drag':
+            # Windows moves the window as if the clock was its title bar.
+            ReleaseCapture()
+            PostMessageW(self.hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0)
+        elif command == 'pin' and (arguments := message.GetArgumentList()):
+            after = HWND_TOPMOST if arguments.GetBool(0) else HWND_NOTOPMOST
+            SetWindowPos(self.hwnd, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+        elif command == 'close':
+            browser.GetHost().CloseBrowser(False)
+        else:
+            return False
+        return True
+
