@@ -13,9 +13,6 @@
 #include "include/internal/cef_logging_internal.h"
 
 #if defined(OS_WIN)
-// Chromium only gives subprocesses stdio when it logs to stderr. Python's errors
-// there go to the browser process's stderr then, like the script's own, through a
-// duplicate of it that Chromium's logging doesn't know about.
 static py::object
 BrowserStderr()
 {
@@ -52,8 +49,6 @@ BrowserStderr()
 }
 #endif
 
-// Without one (pythonw.exe) they go to CEF's log, with Chromium's own. Python
-// flushes after each one.
 class LogWriter
 {
 public:
@@ -80,8 +75,7 @@ private:
     std::string buffer_;
 };
 
-// Every Bind...() there is, in the order they run: a class goes after its bases
-// and the enums it names.
+// A class goes after its bases and the enums it names.
 #if defined(OS_WIN)
 #define CEF_PLATFORM_BINDINGS(BIND) BIND(CefWin)
 #else
@@ -118,62 +112,55 @@ private:
     BIND(CefDownloadHandler)             \
     BIND(CefCallback)                    \
     BIND(CefRequest)                     \
+    BIND(CefResponse)                    \
+    BIND(CefResourceHandler)             \
+    BIND(CefScheme)                      \
+    BIND(CefX509Certificate)             \
+    BIND(CefSSLInfo)                     \
+    BIND(CefAuthCallback)                \
+    BIND(CefUnresponsiveProcessCallback) \
+    BIND(CefStream)                      \
+    BIND(CefResponseFilter)              \
+    BIND(CefURLRequest)                  \
+    BIND(CefResourceRequestHandler)      \
+    BIND(CefRequestHandler)              \
+    BIND(CefStreamResourceHandler)       \
+    BIND(CefByteReadHandler)             \
+    BIND(CefResourceManager)             \
+    BIND(CefMessageRouter)               \
+    BIND(CefMenuModelDelegate)           \
+    BIND(CefMenuModel)                   \
+    BIND(CefContextMenuHandler)          \
+    BIND(CefDragHandler)                 \
+    BIND(CefFocusHandler)                \
+    BIND(CefKeyboardHandler)             \
+    BIND(CefDisplayHandler)              \
+    BIND(CefLifeSpanHandler)             \
+    BIND(CefLoadHandler)                 \
+    BIND(CefRenderHandler)               \
+    BIND(CefRenderProcessHandler)        \
+    BIND(CefClient)                      \
+    BIND(CefBrowserProcessHandler)       \
+    BIND(CefApp)                         \
+    BIND(CefDisplay)                     \
+    BIND(CefView)                        \
+    BIND(CefPanel)                       \
+    BIND(CefWindow)                      \
+    BIND(CefBrowserView)                 \
+    BIND(CefViewDelegate)                \
+    BIND(CefPanelDelegate)               \
+    BIND(CefWindowDelegate)              \
+    BIND(CefBrowserViewDelegate)
+
+#define DECLARE(name) void Bind##name(py::module_& m);
+CEF_BINDINGS(DECLARE)
+#undef DECLARE
 
 PYBIND11_MODULE(_cef, m)
 {
-    BindCefTimeWrappers(m);
-    BindCefTypes(m);
-    BindCefStringWrappers(m);
-    BindCefPtr(m);
-    BindCefBase(m);
-    BindCefWin(m);
-    BindCefValues(m);
-    BindCefSharedMemoryRegion(m);
-    BindCefProcessMessage(m);
-    BindCefSharedProcessMessageBuilder(m);
-    BindCefStringVisitor(m);
-    BindCefDOM(m);
-    BindCefV8(m);
-    BindCefRequestContext(m);
-    BindCefCommandLine(m);
-    BindCefTask(m);
-    BindCefClosureTask(m);
-    BindCefParser(m);
-    BindCefFrame(m);
-    BindCefBrowser(m);
-    BindCefCallback(m);
-    BindCefRequest(m);
-    BindCefResponse(m);
-    BindCefResourceHandler(m);
-    BindCefScheme(m);
-    BindCefX509Certificate(m);
-    BindCefSSLInfo(m);
-    BindCefAuthCallback(m);
-    BindCefUnresponsiveProcessCallback(m);
-    BindCefStream(m);
-    BindCefResponseFilter(m);
-    BindCefURLRequest(m);
-    BindCefResourceRequestHandler(m);
-    BindCefRequestHandler(m);
-    BindCefStreamResourceHandler(m);
-    BindCefByteReadHandler(m);
-    BindCefResourceManager(m);
-    BindCefMessageRouter(m);
-    BindCefDisplayHandler(m);
-    BindCefLifeSpanHandler(m);
-    BindCefLoadHandler(m);
-    BindCefRenderProcessHandler(m);
-    BindCefClient(m);
-    BindCefBrowserProcessHandler(m);
-    BindCefApp(m);
-    BindCefView(m);
-    BindCefPanel(m);
-    BindCefWindow(m);
-    BindCefBrowserView(m);
-    BindCefViewDelegate(m);
-    BindCefPanelDelegate(m);
-    BindCefWindowDelegate(m);
-    BindCefBrowserViewDelegate(m);
+#define CALL(name) Bind##name(m);
+    CEF_BINDINGS(CALL)
+#undef CALL
 
     py::class_<LogWriter>(m, "_LogWriter")
         .def(py::init<>())
@@ -181,6 +168,11 @@ PYBIND11_MODULE(_cef, m)
         .def("flush", &LogWriter::flush);
 
     py::module_ sys = py::module_::import("sys");
+
+#if defined(OS_WIN)
+    if (sys.attr("stderr").is_none())
+        sys.attr("stderr") = BrowserStderr();
+#endif
 
     if (sys.attr("stderr").is_none())
         sys.attr("stderr") = m.attr("_LogWriter")();

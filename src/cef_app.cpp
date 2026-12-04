@@ -1,4 +1,4 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #include "cef_python.h"
@@ -12,9 +12,8 @@
 #if DCHECK_IS_ON()
 #include "libcef_dll/shutdown_checker.h"
 
-// Python doesn't free everything when it exits, so a CEF object still referenced then
-// never reaches CEF's shutdown checker like it would in C++. This checks the ones CEF
-// made, Python's own implementations are subclasses and can outlive CEF.
+// Python doesn't free everything at exit. Its own subclasses can outlive CEF, the
+// objects CEF made can't.
 void
 AssertReleasedAtExit()
 {
@@ -47,24 +46,19 @@ public:
     CefRefPtr<CefBrowserProcessHandler>
     GetBrowserProcessHandler() override
     {
-        return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler")
-            .value_or(CefApp::GetBrowserProcessHandler());
+        return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefRenderProcessHandler>
     GetRenderProcessHandler() override
     {
-        return Override<CefRefPtr<CefRenderProcessHandler>>("GetRenderProcessHandler")
-            .value_or(CefApp::GetRenderProcessHandler());
+        return Override<CefRefPtr<CefRenderProcessHandler>>("GetRenderProcessHandler").value_or(nullptr);
     }
 };
 
 #if !defined(OS_WIN)
-// The zygote forks every renderer from inside CefExecuteProcess() and gives it a
-// stack canary of its own, every frame under the call still checks the old one
-// on return (C++ marks main() NO_STACK_PROTECTOR for this). Python's frames are
-// among them, so a forked process ends here, its output flushed, instead of
-// returning to them. This frame too, hence NO_STACK_PROTECTOR.
+// The zygote's children come back with a stack canary of their own, Python's frames
+// would fail their check on return.
 NO_STACK_PROTECTOR static int
 ExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void* windows_sandbox_info)
 {
