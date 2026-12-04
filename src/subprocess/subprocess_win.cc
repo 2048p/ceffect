@@ -1,6 +1,8 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
+#include "subprocess.h"
+
 #include <windows.h>
 
 #include <Python.h>
@@ -8,11 +10,8 @@
 #include <string>
 #include <vector>
 
-#include "include/capi/cef_app_capi.h"
-#include "include/cef_api_hash.h"
-
-static int
-RunCefSubprocess(HINSTANCE instance)
+void*
+LoadLibcef()
 {
     std::wstring_view argument = L"--libcef-path=";
     const wchar_t*    path     = nullptr;
@@ -23,19 +22,13 @@ RunCefSubprocess(HINSTANCE instance)
             path = __wargv[i] + argument.size();
     }
 
-    HMODULE libcef = path ? LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH) : LoadLibraryW(L"libcef.dll");
+    return path ? LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH) : LoadLibraryW(L"libcef.dll");
+}
 
-    if (!libcef)
-        return 1;
-
-    auto api_hash        = reinterpret_cast<decltype(&cef_api_hash)>(GetProcAddress(libcef, "cef_api_hash"));
-    auto execute_process = reinterpret_cast<decltype(&cef_execute_process)>(GetProcAddress(libcef, "cef_execute_process"));
-
-    api_hash(CEF_API_VERSION, 0);
-
-    cef_main_args_t main_args{instance};
-
-    return execute_process(&main_args, nullptr, nullptr);
+void*
+GetLibcefFunction(void* libcef, const char* name)
+{
+    return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(libcef), name));
 }
 
 static int
@@ -86,7 +79,10 @@ wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     python.resize(GetEnvironmentVariableW(L"CEFFECT_SUBPROCESS", python.data(), static_cast<DWORD>(python.size())));
 
     if (python.empty())
-        return RunCefSubprocess(instance);
+    {
+        cef_main_args_t main_args{instance};
+        return RunCefSubprocess(&main_args);
+    }
 
     return RunMainScript(python);
 }

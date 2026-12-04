@@ -3,6 +3,8 @@
 
 # CEF launches this for its renderer, GPU... processes, otherwise it would
 # launch python.exe again.
+add_executable(cef_subprocess subprocess.cc subprocess_${CEF_OS}.cc)
+
 include(subprocess_${CEF_OS}.cmake)
 
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)

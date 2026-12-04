@@ -12,3 +12,7 @@ CefPyGetSubprocessPath();
 // Tells cef_subprocess which Python runs the main script there again, like C++ runs the same executable.
 void
 CefPyExportMainScript();
+
+// What __main__ runs: its absolute path, "-m <module>" for a module, nothing in an interactive Python.
+std::filesystem::path::string_type
+CefPyGetMainScript();

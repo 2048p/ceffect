@@ -1,6 +1,8 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
+#include "subprocess.h"
+
 #include <dlfcn.h>
 #include <unistd.h>
 
@@ -9,26 +11,19 @@
 #include <vector>
 
 #include "include/base/cef_compiler_specific.h"
-#include "include/capi/cef_app_capi.h"
-#include "include/cef_api_hash.h"
 
-NO_STACK_PROTECTOR static int
-RunCefSubprocess(int argc, char* argv[])
+void*
+LoadLibcef()
 {
-    const char* path   = std::getenv("CEFFECT_LIBCEF");
-    void*       libcef = path ? dlopen(path, RTLD_NOW) : nullptr;
+    const char* path = std::getenv("CEFFECT_LIBCEF");
 
-    if (!libcef)
-        return 1;
+    return path ? dlopen(path, RTLD_NOW) : nullptr;
+}
 
-    auto api_hash        = reinterpret_cast<decltype(&cef_api_hash)>(dlsym(libcef, "cef_api_hash"));
-    auto execute_process = reinterpret_cast<decltype(&cef_execute_process)>(dlsym(libcef, "cef_execute_process"));
-
-    api_hash(CEF_API_VERSION, 0);
-
-    cef_main_args_t main_args{argc, argv};
-
-    return execute_process(&main_args, nullptr, nullptr);
+void*
+GetLibcefFunction(void* libcef, const char* name)
+{
+    return dlsym(libcef, name);
 }
 
 static int
@@ -55,14 +50,17 @@ RunMainScript(const std::string& python, int argc, char* argv[])
     return 1;
 }
 
-// The zygote's children return through here with a stack canary of their own.
+// Like RunCefSubprocess, the zygote's children return through here.
 NO_STACK_PROTECTOR int
 main(int argc, char* argv[])
 {
     const char* python = std::getenv("CEFFECT_SUBPROCESS");
 
     if (!python)
-        return RunCefSubprocess(argc, argv);
+    {
+        cef_main_args_t main_args{argc, argv};
+        return RunCefSubprocess(&main_args);
+    }
 
     return RunMainScript(python, argc, argv);
 }

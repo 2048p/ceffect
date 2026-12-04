@@ -5,25 +5,12 @@
 
 #include <pybind11/pybind11.h>
 
-#include <cstdint>
-#include <string>
-
-#include "include/base/cef_build.h"
-#include "include/cef_api_hash.h"
-
-#if defined(OS_WIN)
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#include <stdlib.h>
-#endif
-
 namespace py = pybind11;
 
 using String = std::filesystem::path::string_type;
 
-static String
-GetMainScript()
+String
+CefPyGetMainScript()
 {
     py::object main = py::module_::import("__main__");
 
@@ -37,36 +24,6 @@ GetMainScript()
 
     return std::filesystem::path("-m ").native() + spec.attr("name").cast<String>();
 }
-
-String
-CefPyGetSubprocessPath()
-{
-    std::filesystem::path module = py::module_::import("cef._cef").attr("__file__").cast<String>();
-
-#if defined(OS_WIN)
-    return module.replace_filename("cef_subprocess.exe").native();
-#else
-    return module.replace_filename("cef_subprocess").native();
-#endif
-}
-
-void
-CefPyExportMainScript()
-{
-#if !defined(OS_WIN)
-    // Windows gets --libcef-path from CEF.
-    Dl_info libcef;
-    dladdr(reinterpret_cast<void*>(&cef_api_hash), &libcef);
-
-    setenv("CEFFECT_LIBCEF", std::filesystem::absolute(libcef.dli_fname).c_str(), 1);
-#endif
-
-    String script = GetMainScript();
-
-    if (script.empty())
-        return;
-
-    String executable = py::module_::import("sys").attr("executable").cast<String>();
 
 #if defined(OS_WIN)
     HMODULE python = nullptr;
