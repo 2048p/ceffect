@@ -16,8 +16,8 @@ Installing
     python -m cef install
 
 CEF is too big for PyPI, ``python -m cef install`` downloads the build ceffect was made with from CEF's own builds
-(checked against its SHA1) into a folder every environment shares: ``%LOCALAPPDATA%\ceffect`` on Windows,
-``~/.cache/ceffect`` on Linux, or wherever ``CEFFECT_CEF_PATH`` says. Built from source, CEF is already in the package.
+(checked against its SHA1) into the user's cache, shared by every environment: ``%LOCALAPPDATA%\ceffect\Cache`` on
+Windows, ``~/.cache/ceffect`` on Linux. Built from source, CEF is already in the package.
 
 Linux
 -----
@@ -28,7 +28,7 @@ desktops already have them:
 .. code:: sh
 
     # Debian, Ubuntu, Pop!_OS, Mint (libasound2t64 instead of libasound2 since Ubuntu 24.04)
-    sudo apt install libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libpango-1.0-0 libcairo2 libasound2
+    sudo apt install ca-certificates libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libpango-1.0-0 libcairo2 libasound2
     # Fedora, RHEL, Rocky, Alma
     sudo dnf install nss at-spi2-atk cups-libs mesa-libgbm libxkbcommon libXcomposite libXdamage libXrandr pango cairo alsa-lib
     # Arch, Manjaro

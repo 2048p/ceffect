@@ -3,16 +3,18 @@
 
 """Finds and loads CEF, next to _cef when built from source or in the user's cache after python -m cef install."""
 
-import ctypes
 import os
 import sys
 
-import platformdirs
-
 from . import _cef_binary
 
+if sys.platform == 'win32':
+    CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'ceffect', 'Cache')
+else:
+    CACHE = os.path.join(os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache'), 'ceffect')
+
 FOLDER = os.path.dirname(_cef_binary.__file__)
-INSTALLED = os.path.join(platformdirs.user_cache_dir('ceffect', False), _cef_binary.NAME)
+INSTALLED = os.path.join(CACHE, _cef_binary.NAME)
 LIBCEF = 'libcef.dll' if sys.platform == 'win32' else 'libcef.so'
 
 
@@ -32,5 +34,8 @@ def load() -> None:
     if folder is None:
         raise ImportError(f"{_cef_binary.NAME} isn't installed, run: python -m cef install")
 
+    # ctypes takes as long to import as everything else here, so only when it's needed.
     if folder == INSTALLED:
+        import ctypes
+
         ctypes.CDLL(os.path.join(folder, LIBCEF))
