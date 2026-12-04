@@ -76,3 +76,20 @@ protected:
         return CefPyCallOverride<Return>(static_cast<const T*>(this), name, std::forward<Args>(args)...);
     }
 
+private:
+    void
+    KeepAlive() const
+    {
+        py::gil_scoped_acquire gil;
+
+        bool held = count_.load(std::memory_order_acquire) > 1;
+
+        if (held && !self_)
+            self_ = py::cast(static_cast<const T*>(this)).release().ptr();
+        else if (!held && self_)
+            Py_DECREF(std::exchange(self_, nullptr));
+    }
+
+    mutable std::atomic<int> count_ = 0;
+    mutable PyObject*        self_  = nullptr;
+};

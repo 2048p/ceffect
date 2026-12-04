@@ -1,0 +1,110 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
+#pragma once
+
+#include <pybind11/pybind11.h>
+
+#include <cstddef>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace py = pybind11;
+
+// Memory CEF hands to Python.
+struct CefPyMemory
+{
+    const void* data;
+    size_t      size;
+    bool        readonly = false;
+};
+
+// Memory Python hands to CEF, None is an empty buffer.
+template <class T>
+struct CefPyBuffer
+{
+    operator T*() const
+    {
+        return data;
+    }
+
+    void
+    CheckSize(size_t required) const
+    {
+        if (required > size)
+            throw py::value_error("buffer must hold at least " + std::to_string(required) + " bytes");
+    }
+
+    T*     data = nullptr;
+    size_t size = 0;
+};
+
+template <class T>
+constexpr bool kIsCefPyBuffer = false;
+
+template <class T>
+constexpr bool kIsCefPyBuffer<CefPyBuffer<T>> = true;
+
+template <size_t I, class... Args>
+constexpr bool
+IsBufferSizeAt()
+{
+    if constexpr (I < sizeof...(Args))
+    {
+        using Arg = std::remove_cvref_t<std::tuple_element_t<I, std::tuple<Args...>>>;
+        return std::is_integral_v<Arg> && !std::is_same_v<Arg, bool>;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+// A buffer holds as many bytes as the size next to it says, the one after it or before it when it's last.
+template <class... Args>
+void
+CefPyCheckBufferSizes(const Args&... args)
+{
+    auto values = std::tie(args...);
+
+    [&]<size_t... I>(std::index_sequence<I...>)
+    {
+        ([&]
+        {
+            if constexpr (kIsCefPyBuffer<std::tuple_element_t<I, std::tuple<Args...>>>)
+            {
+                if constexpr (IsBufferSizeAt<I + 1, Args...>())
+                    std::get<I>(values).CheckSize(static_cast<size_t>(std::get<I + 1>(values)));
+                else if constexpr (IsBufferSizeAt<I - 1, Args...>())
+                    std::get<I>(values).CheckSize(static_cast<size_t>(std::get<I - 1>(values)));
+            }
+        }(), ...);
+    }(std::index_sequence_for<Args...>());
+}
+
+namespace pybind11::detail
+{
+    template <>
+    struct type_caster<CefPyMemory>
+    {
+        PYBIND11_TYPE_CASTER(CefPyMemory, const_name("memoryview | None"));
+
+        bool
+        load(handle, bool)
+        {
+            return false;
+        }
+
+        static handle
+        cast(CefPyMemory source, return_value_policy, handle)
+        {
+            if (!source.data)
+                return none().release();
+
+            return memoryview::from_memory(const_cast<void*>(source.data), static_cast<ssize_t>(source.size), source.readonly)
+                .release();
+        }
+    };
+
