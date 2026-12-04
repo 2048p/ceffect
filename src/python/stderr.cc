@@ -7,6 +7,7 @@
 
 #include "include/base/cef_build.h"
 #include "include/internal/cef_logging_internal.h"
+#include "include/internal/cef_types.h"
 
 #if defined(OS_WIN)
 #include <windows.h>
