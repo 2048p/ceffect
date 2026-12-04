@@ -358,3 +358,75 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             return False
         return True
 
+    # CefLifeSpanHandler methods:
+    def OnAfterCreated(self, browser: cef.CefBrowser) -> None:
+        self.browser = browser
+
+    def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
+        self.browser = None
+        DestroyWindow(self.hwnd)
+        DeleteDC(self.dc)
+        DeleteObject(self.bitmap)
+        cef.CefQuitMessageLoop()
+
+    # CefDisplayHandler methods:
+    def OnCursorChange(
+        self, browser: cef.CefBrowser, cursor: int | None, type: cef.cef_cursor_type_t, custom_cursor_info: cef.CefCursorInfo
+    ) -> bool:
+        self.cursor = cursor
+        SetCursor(cursor)
+        return True
+
+    # CefRenderHandler methods:
+    def GetViewRect(self, browser: cef.CefBrowser, rect: cef.CefRect) -> None:
+        rect.Set(0, 0, kWidth, kHeight)
+
+    def GetScreenInfo(self, browser: cef.CefBrowser, screen_info: cef.CefScreenInfo) -> bool:
+        screen_info.device_scale_factor = self.scale
+        return True
+
+    def GetScreenPoint(
+        self, browser: cef.CefBrowser, viewX: int, viewY: int, screenX: ctypes.c_int, screenY: ctypes.c_int
+    ) -> bool:
+        point = w.POINT(round(viewX * self.scale), round(viewY * self.scale))
+        ClientToScreen(self.hwnd, ctypes.byref(point))
+        screenX.value, screenY.value = point.x, point.y
+        return True
+
+    def OnPaint(
+        self,
+        browser: cef.CefBrowser,
+        type: cef.cef_paint_element_type_t,
+        dirtyRects: list[cef.CefRect],
+        buffer: memoryview,
+        width: int,
+        height: int,
+    ) -> None:
+        # Popups like <select> lists come as PET_POPUP, the page has none.
+        if type != cef.PET_VIEW:
+            return
+
+        if len(self.pixels) != len(buffer):
+            header = BITMAPINFOHEADER(ctypes.sizeof(BITMAPINFOHEADER), width, -height, 1, 32)
+            bits = ctypes.c_void_p()
+            bitmap = CreateDIBSection(self.dc, ctypes.byref(header), 0, ctypes.byref(bits), None, 0)
+            SelectObject(self.dc, bitmap)
+            DeleteObject(self.bitmap)
+            self.bitmap = bitmap
+            self.pixels = memoryview((ctypes.c_ubyte * len(buffer)).from_address(bits.value or 0)).cast('B')
+
+        # The layered window takes the whole image each time. It wants premultiplied
+        # BGRA, which is what the browser paints.
+        self.pixels[:] = buffer
+        size = w.SIZE(width, height)
+        UpdateLayeredWindow(
+            self.hwnd,
+            None,
+            None,
+            ctypes.byref(size),
+            self.dc,
+            ctypes.byref(w.POINT()),
+            0,
+            ctypes.byref(self.blend),
+            ULW_ALPHA,
+        )
