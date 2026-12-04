@@ -66,30 +66,27 @@ public:
     bool
     OnContentsBoundsChange(CefRefPtr<CefBrowser> browser, const CefRect& new_bounds) override
     {
-        return Override<bool>("OnContentsBoundsChange", browser, new_bounds)
-            .value_or(CefDisplayHandler::OnContentsBoundsChange(browser, new_bounds));
+        return Override<bool>("OnContentsBoundsChange", browser, new_bounds).value_or(false);
     }
 
     bool
     GetRootWindowScreenRect(CefRefPtr<CefBrowser> browser, CefRect& rect) override
     {
-        return Override<bool>("GetRootWindowScreenRect", browser, &rect)
-            .value_or(CefDisplayHandler::GetRootWindowScreenRect(browser, rect));
+        return Override<bool>("GetRootWindowScreenRect", browser, &rect).value_or(false);
     }
 
     bool
     OnCursorChange(CefRefPtr<CefBrowser> browser, CefCursorHandle cursor, cef_cursor_type_t type,
                    const CefCursorInfo& custom_cursor_info) override
     {
-        return Override<bool>("OnCursorChange", browser, FromHandle(cursor), type, custom_cursor_info)
-            .value_or(CefDisplayHandler::OnCursorChange(browser, cursor, type, custom_cursor_info));
+        return Override<bool>("OnCursorChange", browser, cursor, type, custom_cursor_info).value_or(false);
     }
 };
 
 void
 BindCefDisplayHandler(py::module_& m)
 {
-    py::class_<CefDisplayHandler, PyCefDisplayHandler, CefRefPtr<CefDisplayHandler>>(m, "CefDisplayHandler")
+    py::class_<CefDisplayHandler, CefDisplayHandlerPyToCpp, CefRefPtr<CefDisplayHandler>>(m, "CefDisplayHandler")
         .def(py::init<>())
         .def("OnAddressChange",         &CefDisplayHandler::OnAddressChange)
         .def("OnTitleChange",           &CefDisplayHandler::OnTitleChange)
@@ -103,9 +100,9 @@ BindCefDisplayHandler(py::module_& m)
         .def("OnContentsBoundsChange",  &CefDisplayHandler::OnContentsBoundsChange)
         .def("GetRootWindowScreenRect", &CefDisplayHandler::GetRootWindowScreenRect)
         .def("OnCursorChange",          [](CefDisplayHandler& self, CefRefPtr<CefBrowser> browser,
-                                           std::optional<std::uintptr_t> cursor, cef_cursor_type_t type,
+                                           std::optional<CefCursorHandle> cursor, cef_cursor_type_t type,
                                            const CefCursorInfo& custom_cursor_info)
         {
-            return self.OnCursorChange(browser, ToHandle<CefCursorHandle>(cursor), type, custom_cursor_info);
+            return self.OnCursorChange(browser, cursor.value_or(CefCursorHandle()), type, custom_cursor_info);
         });
 }
