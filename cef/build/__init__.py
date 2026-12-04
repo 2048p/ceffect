@@ -6,14 +6,24 @@
 import sys
 
 from .build import Build
-from .download import Download
-from .folder import Folder
-from .installation import Installation
+from .downloads import ArchiveDownload, BuildDownload, Download
+from .folders import Folder, PackageFolder, TemporaryFolder
+from .installations import Installation, LinuxInstallation, WindowsInstallation
 from .record import Record
 
-if sys.platform == 'win32':
-    from .installation_win import WindowsInstallation as PlatformInstallation
-else:
-    from .installation_linux import LinuxInstallation as PlatformInstallation
+PlatformInstallation = WindowsInstallation if sys.platform == 'win32' else LinuxInstallation
 
-__all__ = ('Build', 'Download', 'Folder', 'Installation', 'PlatformInstallation', 'Record')
+__all__ = (
+    'ArchiveDownload',
+    'Build',
+    'BuildDownload',
+    'Download',
+    'Folder',
+    'Installation',
+    'LinuxInstallation',
+    'PackageFolder',
+    'PlatformInstallation',
+    'Record',
+    'TemporaryFolder',
+    'WindowsInstallation',
+)

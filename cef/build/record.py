@@ -52,14 +52,10 @@ class Record:
         with self.path.open(newline='') as stream:
             return [row for row in csv.reader(stream) if row[0] not in names]
 
-    def write(self, paths: Iterable[Path], listed: bool) -> None:
-        names = {path.relative_to(self.base).as_posix() for path in paths}
+    @staticmethod
+    def rows_for(names: set[str]) -> list[Row]:
+        return [[name, '', ''] for name in sorted(names)]
 
-        with self.path.open(newline='') as stream:
-            rows = [row for row in csv.reader(stream) if row[0] not in names]
-
-        if listed:
-            rows += [[name, '', ''] for name in sorted(names)]
-
+    def write_rows(self, rows: list[Row]) -> None:
         with self.path.open('w', newline='') as stream:
             csv.writer(stream, lineterminator='\n').writerows(rows)

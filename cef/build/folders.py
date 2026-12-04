@@ -1,16 +1,30 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+from __future__ import annotations
+
 import shutil
 import tempfile
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from pathlib import Path
 
 from . import _cef_binary
 
+__all__ = (
+    'Folder',
+    'TemporaryFolder',
+    'PackageFolder',
+)
+
 
 class Folder:
-    """A folder of files and folders, each by its name."""
+    """Represents a folder of files and folders, each found by its name.
+
+    Attributes
+    -----------
+    path: :class:`pathlib.Path`
+        The folder's path.
+    """
 
     __slots__ = ('path',)
 
@@ -18,13 +32,28 @@ class Folder:
         self.path = path
 
     def path_of(self, name: str) -> Path:
+        """Returns the path of the file or folder named ``name`` in this folder."""
         return self.path / name
 
     def has_file(self, name: str) -> bool:
+        """Returns whether this folder has a file named ``name``."""
         return self.path_of(name).is_file()
 
-    def files_named(self, names: Iterable[str]) -> Iterator[Path]:
-        """The files named, and the files in the folders named."""
+    def files_named(self, names: Iterable[str]) -> list[Path]:
+        """Returns the files named, and the files inside the folders named.
+
+        Parameters
+        -----------
+        names: Iterable[:class:`str`]
+            The names of the files and folders.
+
+        Returns
+        --------
+        List[:class:`pathlib.Path`]
+            The files found, names that aren't in this folder are skipped.
+        """
+        files: list[Path] = []
+
         for name in names:
             yield from self.files_at(self.path_of(name))
 
