@@ -1,115 +1,228 @@
 # Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-# A desktop widget: a clock and a to-do list floating over the desktop, with
-# rounded corners and a soft shadow over whatever is behind it.
-#
-# There is no browser window. The browser renders offscreen and hands Python
-# its pixels, Python puts them on a transparent Win32 window and sends the
-# browser every mouse and keyboard event that window gets.
-#
-# Drag it by the clock, close it with the x or Alt+F4. The pin keeps it above
-# other windows.
-
 import ctypes
-import ctypes.wintypes as w
-import sys
+import os
+import re
 from collections.abc import Callable
 from typing import Any
 
 import cef
 
-kernel32 = ctypes.WinDLL('kernel32')
-user32 = ctypes.WinDLL('user32')
-gdi32 = ctypes.WinDLL('gdi32')
+libX11 = ctypes.CDLL('libX11.so.6')
+libglib = ctypes.CDLL('libglib-2.0.so.0')
 
 
-def Function(dll: ctypes.WinDLL, name: str, restype: Any, *argtypes: Any) -> Callable[..., Any]:
-    function = getattr(dll, name)
+def Function(library: ctypes.CDLL, name: str, restype: Any, *argtypes: Any) -> Callable[..., Any]:
+    function = getattr(library, name)
     function.restype, function.argtypes = restype, argtypes
     return function
 
 
-WNDPROC = ctypes.WINFUNCTYPE(w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
-
-
-class WNDCLASSEXW(ctypes.Structure):
+class XVisualInfo(ctypes.Structure):
     _fields_ = [
-        ('cbSize', w.UINT),
-        ('style', w.UINT),
-        ('lpfnWndProc', WNDPROC),
-        ('cbClsExtra', ctypes.c_int),
-        ('cbWndExtra', ctypes.c_int),
-        ('hInstance', w.HINSTANCE),
-        ('hIcon', w.HICON),
-        ('hCursor', w.HANDLE),
-        ('hbrBackground', w.HBRUSH),
-        ('lpszMenuName', w.LPCWSTR),
-        ('lpszClassName', w.LPCWSTR),
-        ('hIconSm', w.HICON),
+        ('visual', ctypes.c_void_p),
+        ('visualid', ctypes.c_ulong),
+        ('screen', ctypes.c_int),
+        ('depth', ctypes.c_int),
+        ('class', ctypes.c_int),
+        ('red_mask', ctypes.c_ulong),
+        ('green_mask', ctypes.c_ulong),
+        ('blue_mask', ctypes.c_ulong),
+        ('colormap_size', ctypes.c_int),
+        ('bits_per_rgb', ctypes.c_int),
     ]
 
 
-class TRACKMOUSEEVENT(ctypes.Structure):
-    _fields_ = [('cbSize', w.DWORD), ('dwFlags', w.DWORD), ('hwndTrack', w.HWND), ('dwHoverTime', w.DWORD)]
-
-
-class BLENDFUNCTION(ctypes.Structure):
-    _fields_ = [('BlendOp', w.BYTE), ('BlendFlags', w.BYTE), ('SourceConstantAlpha', w.BYTE), ('AlphaFormat', w.BYTE)]
-
-
-class BITMAPINFOHEADER(ctypes.Structure):
+class XSetWindowAttributes(ctypes.Structure):
     _fields_ = [
-        ('biSize', w.DWORD),
-        ('biWidth', w.LONG),
-        ('biHeight', w.LONG),
-        ('biPlanes', w.WORD),
-        ('biBitCount', w.WORD),
-        ('biCompression', w.DWORD),
-        ('biSizeImage', w.DWORD),
-        ('biXPelsPerMeter', w.LONG),
-        ('biYPelsPerMeter', w.LONG),
-        ('biClrUsed', w.DWORD),
-        ('biClrImportant', w.DWORD),
+        ('background_pixmap', ctypes.c_ulong),
+        ('background_pixel', ctypes.c_ulong),
+        ('border_pixmap', ctypes.c_ulong),
+        ('border_pixel', ctypes.c_ulong),
+        ('bit_gravity', ctypes.c_int),
+        ('win_gravity', ctypes.c_int),
+        ('backing_store', ctypes.c_int),
+        ('backing_planes', ctypes.c_ulong),
+        ('backing_pixel', ctypes.c_ulong),
+        ('save_under', ctypes.c_int),
+        ('event_mask', ctypes.c_long),
+        ('do_not_propagate_mask', ctypes.c_long),
+        ('override_redirect', ctypes.c_int),
+        ('colormap', ctypes.c_ulong),
+        ('cursor', ctypes.c_ulong),
     ]
 
 
-GetModuleHandleW = Function(kernel32, 'GetModuleHandleW', w.HMODULE, w.LPCWSTR)
-RegisterClassExW = Function(user32, 'RegisterClassExW', w.ATOM, ctypes.POINTER(WNDCLASSEXW))
-CreateWindowExW = Function(
-    user32, 'CreateWindowExW', w.HWND, w.DWORD, w.LPCWSTR, w.LPCWSTR, w.DWORD, ctypes.c_int, ctypes.c_int,
-    ctypes.c_int, ctypes.c_int, w.HWND, w.HMENU, w.HINSTANCE, w.LPVOID,
-)  # fmt: skip
-DefWindowProcW = Function(user32, 'DefWindowProcW', w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
-PostMessageW = Function(user32, 'PostMessageW', w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
-ShowWindow = Function(user32, 'ShowWindow', w.BOOL, w.HWND, ctypes.c_int)
-DestroyWindow = Function(user32, 'DestroyWindow', w.BOOL, w.HWND)
-SetWindowPos = Function(
-    user32, 'SetWindowPos', w.BOOL, w.HWND, w.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, w.UINT
+class XSizeHints(ctypes.Structure):
+    _fields_ = [
+        ('flags', ctypes.c_long),
+        *[(name, ctypes.c_int) for name in ('x', 'y', 'width', 'height', 'min_width', 'min_height', 'max_width')],
+        *[(name, ctypes.c_int) for name in ('max_height', 'width_inc', 'height_inc', 'min_aspect_x', 'min_aspect_y')],
+        *[(name, ctypes.c_int) for name in ('max_aspect_x', 'max_aspect_y', 'base_width', 'base_height', 'win_gravity')],
+    ]
+
+
+kHeader = [
+    ('type', ctypes.c_int),
+    ('serial', ctypes.c_ulong),
+    ('send_event', ctypes.c_int),
+    ('display', ctypes.c_void_p),
+    ('window', ctypes.c_ulong),
+]
+kPointer = [
+    ('root', ctypes.c_ulong),
+    ('subwindow', ctypes.c_ulong),
+    ('time', ctypes.c_ulong),
+    ('x', ctypes.c_int),
+    ('y', ctypes.c_int),
+    ('x_root', ctypes.c_int),
+    ('y_root', ctypes.c_int),
+]
+
+
+class XButtonEvent(ctypes.Structure):
+    _fields_ = [*kHeader, *kPointer, ('state', ctypes.c_uint), ('button', ctypes.c_uint), ('same_screen', ctypes.c_int)]
+
+
+class XKeyEvent(ctypes.Structure):
+    _fields_ = [*kHeader, *kPointer, ('state', ctypes.c_uint), ('keycode', ctypes.c_uint), ('same_screen', ctypes.c_int)]
+
+
+class XMotionEvent(ctypes.Structure):
+    _fields_ = [*kHeader, *kPointer, ('state', ctypes.c_uint), ('is_hint', ctypes.c_char), ('same_screen', ctypes.c_int)]
+
+
+class XCrossingEvent(ctypes.Structure):
+    _fields_ = [
+        *kHeader,
+        *kPointer,
+        ('mode', ctypes.c_int),
+        ('detail', ctypes.c_int),
+        ('same_screen', ctypes.c_int),
+        ('focus', ctypes.c_int),
+        ('state', ctypes.c_uint),
+    ]
+
+
+class XClientMessageEvent(ctypes.Structure):
+    _fields_ = [*kHeader, ('message_type', ctypes.c_ulong), ('format', ctypes.c_int), ('data', ctypes.c_long * 5)]
+
+
+class XEvent(ctypes.Union):
+    _fields_ = [
+        ('type', ctypes.c_int),
+        ('xbutton', XButtonEvent),
+        ('xkey', XKeyEvent),
+        ('xmotion', XMotionEvent),
+        ('xcrossing', XCrossingEvent),
+        ('xclient', XClientMessageEvent),
+        ('pad', ctypes.c_long * 24),
+    ]
+
+
+Display, Window = ctypes.c_void_p, ctypes.c_ulong
+Int = ctypes.POINTER(ctypes.c_int)
+XOpenDisplay = Function(libX11, 'XOpenDisplay', Display, ctypes.c_char_p)
+XCloseDisplay = Function(libX11, 'XCloseDisplay', ctypes.c_int, Display)
+XDefaultScreen = Function(libX11, 'XDefaultScreen', ctypes.c_int, Display)
+XDefaultRootWindow = Function(libX11, 'XDefaultRootWindow', Window, Display)
+XDisplayWidth = Function(libX11, 'XDisplayWidth', ctypes.c_int, Display, ctypes.c_int)
+XConnectionNumber = Function(libX11, 'XConnectionNumber', ctypes.c_int, Display)
+XResourceManagerString = Function(libX11, 'XResourceManagerString', ctypes.c_char_p, Display)
+XMatchVisualInfo = Function(
+    libX11, 'XMatchVisualInfo', ctypes.c_int, Display, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.POINTER(XVisualInfo)
 )
-GetDpiForWindow = Function(user32, 'GetDpiForWindow', w.UINT, w.HWND)
-SystemParametersInfoW = Function(user32, 'SystemParametersInfoW', w.BOOL, w.UINT, w.UINT, w.LPVOID, w.UINT)
-SetCapture = Function(user32, 'SetCapture', w.HWND, w.HWND)
-ReleaseCapture = Function(user32, 'ReleaseCapture', w.BOOL)
-TrackMouseEvent = Function(user32, 'TrackMouseEvent', w.BOOL, ctypes.POINTER(TRACKMOUSEEVENT))
-GetCursorPos = Function(user32, 'GetCursorPos', w.BOOL, ctypes.POINTER(w.POINT))
-ScreenToClient = Function(user32, 'ScreenToClient', w.BOOL, w.HWND, ctypes.POINTER(w.POINT))
-ClientToScreen = Function(user32, 'ClientToScreen', w.BOOL, w.HWND, ctypes.POINTER(w.POINT))
-GetKeyState = Function(user32, 'GetKeyState', w.SHORT, ctypes.c_int)
-LoadCursorW = Function(user32, 'LoadCursorW', w.HANDLE, w.HINSTANCE, w.LPVOID)
-SetCursor = Function(user32, 'SetCursor', w.HANDLE, w.HANDLE)
-UpdateLayeredWindow = Function(
-    user32, 'UpdateLayeredWindow', w.BOOL, w.HWND, w.HDC, ctypes.POINTER(w.POINT), ctypes.POINTER(w.SIZE), w.HDC,
-    ctypes.POINTER(w.POINT), w.COLORREF, ctypes.POINTER(BLENDFUNCTION), w.DWORD,
-)  # fmt: skip
-CreateCompatibleDC = Function(gdi32, 'CreateCompatibleDC', w.HDC, w.HDC)
-DeleteDC = Function(gdi32, 'DeleteDC', w.BOOL, w.HDC)
-CreateDIBSection = Function(
-    gdi32, 'CreateDIBSection', w.HBITMAP, w.HDC, ctypes.POINTER(BITMAPINFOHEADER), w.UINT,
-    ctypes.POINTER(ctypes.c_void_p), w.HANDLE, w.DWORD,
-)  # fmt: skip
-SelectObject = Function(gdi32, 'SelectObject', w.HGDIOBJ, w.HDC, w.HGDIOBJ)
-DeleteObject = Function(gdi32, 'DeleteObject', w.BOOL, w.HGDIOBJ)
+XCreateColormap = Function(libX11, 'XCreateColormap', ctypes.c_ulong, Display, Window, ctypes.c_void_p, ctypes.c_int)
+XFreeColormap = Function(libX11, 'XFreeColormap', ctypes.c_int, Display, ctypes.c_ulong)
+XCreateWindow = Function(
+    libX11,
+    'XCreateWindow',
+    Window,
+    Display,
+    Window,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_uint,
+    ctypes.c_uint,
+    ctypes.c_uint,
+    ctypes.c_int,
+    ctypes.c_uint,
+    ctypes.c_void_p,
+    ctypes.c_ulong,
+    ctypes.POINTER(XSetWindowAttributes),
+)
+XDestroyWindow = Function(libX11, 'XDestroyWindow', ctypes.c_int, Display, Window)
+XMapWindow = Function(libX11, 'XMapWindow', ctypes.c_int, Display, Window)
+XResizeWindow = Function(libX11, 'XResizeWindow', ctypes.c_int, Display, Window, ctypes.c_uint, ctypes.c_uint)
+XStoreName = Function(libX11, 'XStoreName', ctypes.c_int, Display, Window, ctypes.c_char_p)
+XSetWMNormalHints = Function(libX11, 'XSetWMNormalHints', None, Display, Window, ctypes.POINTER(XSizeHints))
+XSetWMProtocols = Function(
+    libX11, 'XSetWMProtocols', ctypes.c_int, Display, Window, ctypes.POINTER(ctypes.c_ulong), ctypes.c_int
+)
+XInternAtom = Function(libX11, 'XInternAtom', ctypes.c_ulong, Display, ctypes.c_char_p, ctypes.c_int)
+XChangeProperty = Function(
+    libX11,
+    'XChangeProperty',
+    ctypes.c_int,
+    Display,
+    Window,
+    ctypes.c_ulong,
+    ctypes.c_ulong,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_void_p,
+    ctypes.c_int,
+)
+XGetWindowProperty = Function(
+    libX11,
+    'XGetWindowProperty',
+    ctypes.c_int,
+    Display,
+    Window,
+    ctypes.c_ulong,
+    ctypes.c_long,
+    ctypes.c_long,
+    ctypes.c_int,
+    ctypes.c_ulong,
+    ctypes.POINTER(ctypes.c_ulong),
+    Int,
+    ctypes.POINTER(ctypes.c_ulong),
+    ctypes.POINTER(ctypes.c_ulong),
+    ctypes.POINTER(ctypes.POINTER(ctypes.c_long)),
+)
+XFree = Function(libX11, 'XFree', ctypes.c_int, ctypes.c_void_p)
+XCreateGC = Function(libX11, 'XCreateGC', ctypes.c_void_p, Display, Window, ctypes.c_ulong, ctypes.c_void_p)
+XFreeGC = Function(libX11, 'XFreeGC', ctypes.c_int, Display, ctypes.c_void_p)
+XCreateImage = Function(
+    libX11,
+    'XCreateImage',
+    ctypes.c_void_p,
+    Display,
+    ctypes.c_void_p,
+    ctypes.c_uint,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_void_p,
+    ctypes.c_uint,
+    ctypes.c_uint,
+    ctypes.c_int,
+    ctypes.c_int,
+)
+XPutImage = Function(
+    libX11,
+    'XPutImage',
+    ctypes.c_int,
+    Display,
+    Window,
+    ctypes.c_void_p,
+    ctypes.c_void_p,
+    *[ctypes.c_int] * 4,
+    ctypes.c_uint,
+    ctypes.c_uint,
+)
+XDefineCursor = Function(libX11, 'XDefineCursor', ctypes.c_int, Display, Window, ctypes.c_ulong)
+XTranslateCoordinates = Function(
 
 WS_POPUP = 0x80000000
 WS_EX_TOPMOST = 0x8
