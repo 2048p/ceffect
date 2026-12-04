@@ -1,0 +1,7 @@
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+# governed by an MIT license that can be found in the LICENSE file.
+
+NAME = 'cef_binary_@CEF_VERSION@_@CEF_PLATFORM@'
+URL = '@CEF_URL@'
+SHA1 = '@CEF_SHA1@'
+FILES = ['@CEF_BINARY_NAMES@']

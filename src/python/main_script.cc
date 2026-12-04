@@ -24,21 +24,3 @@ CefPyGetMainScript()
 
     return std::filesystem::path("-m ").native() + spec.attr("name").cast<String>();
 }
-
-#if defined(OS_WIN)
-    HMODULE python = nullptr;
-    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                       reinterpret_cast<LPCWSTR>(&Py_IsInitialized), &python);
-
-    std::wstring dll(32768, L'\0');
-    dll.resize(GetModuleFileNameW(python, dll.data(), static_cast<DWORD>(dll.size())));
-
-    SetEnvironmentVariableW(L"CEFFECT_SUBPROCESS", (dll + L"|" + executable + L"|" + script).c_str());
-
-    std::uintptr_t error = reinterpret_cast<std::uintptr_t>(GetStdHandle(STD_ERROR_HANDLE));
-
-    SetEnvironmentVariableW(L"CEFFECT_STDERR", (std::to_wstring(GetCurrentProcessId()) + L"|" + std::to_wstring(error)).c_str());
-#else
-    setenv("CEFFECT_SUBPROCESS", (executable + "|" + script).c_str(), 1);
-#endif
-}

@@ -5,6 +5,10 @@
 
 #include <pybind11/pybind11.h>
 
-// A subprocess has no stderr of its own: Windows writes to the browser process's, the rest goes to CEF's log.
+// A subprocess has no stderr of its own: it writes to the browser process's, or else to CEF's log.
 void
 CefPyRedirectStderr(pybind11::module_& m);
+
+// The browser process's stderr, None where the subprocess already has it.
+pybind11::object
+CefPyGetBrowserStderr();

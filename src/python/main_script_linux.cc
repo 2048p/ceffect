@@ -1,0 +1,42 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
+#include "python/main_script.h"
+
+#include <pybind11/pybind11.h>
+
+#include <dlfcn.h>
+#include <stdlib.h>
+
+#include "include/cef_api_hash.h"
+
+namespace py = pybind11;
+
+using String = std::filesystem::path::string_type;
+
+String
+CefPyGetSubprocessPath()
+{
+    std::filesystem::path module = py::module_::import("cef._cef").attr("__file__").cast<String>();
+
+    return module.replace_filename("cef_subprocess").native();
+}
+
+void
+CefPyExportMainScript()
+{
+    // Windows gets --libcef-path from CEF.
+    Dl_info libcef;
+    dladdr(reinterpret_cast<void*>(&cef_api_hash), &libcef);
+
+    setenv("CEFFECT_LIBCEF", std::filesystem::absolute(libcef.dli_fname).c_str(), 1);
+
+    String script = CefPyGetMainScript();
+
+    if (script.empty())
+        return;
+
+    String executable = py::module_::import("sys").attr("executable").cast<String>();
+
+    setenv("CEFFECT_SUBPROCESS", (executable + "|" + script).c_str(), 1);
+}

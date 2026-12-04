@@ -3,12 +3,8 @@
 
 # What python -m cef install downloads when the package comes without CEF.
 string(JOIN "', '" CEF_BINARY_NAMES ${CEF_BINARY_FILES})
-file(CONFIGURE OUTPUT _cef_binary.py @ONLY CONTENT [[NAME = 'cef_binary_@CEF_VERSION@_@CEF_PLATFORM@'
-URL = '@CEF_URL@'
-SHA1 = '@CEF_SHA1@'
-FILES = ['@CEF_BINARY_NAMES@']
-]])
 
+configure_file("${CMAKE_CURRENT_LIST_DIR}/_cef_binary.py.in" _cef_binary.py @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/_cef_binary.py" DESTINATION cef)
 
 option(CEF_BUNDLE "Put CEF's binaries in the package" ON)
