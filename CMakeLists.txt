@@ -111,6 +111,11 @@ endif()
 
 pybind11_add_module(_cef src/module.cpp ${CEF_BINDINGS})
 target_include_directories(_cef PRIVATE src)
+
+# pybind11's own GIL bookkeeping trusts the thread state's gilstate_counter,
+# Python 3.15 leaves it at 0 on the main thread and pybind11 frees that thread
+# state. CPython's PyGILState_Ensure() gets it right.
+target_compile_definitions(_cef PRIVATE PYBIND11_SIMPLE_GIL_MANAGEMENT)
 target_link_libraries(_cef PRIVATE libcef_dll_wrapper)
 
 # libcef.so is installed next to both, and no sandbox means no chrome-sandbox.
