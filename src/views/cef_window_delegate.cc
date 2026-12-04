@@ -1,9 +1,12 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #include "views/cef_view_delegate.h"
 
 #include "include/views/cef_window.h"
 #include "include/views/cef_window_delegate.h"
 
-class PyCefWindowDelegate : public PyCefViewDelegate<CefWindowDelegate>
+class CefWindowDelegatePyToCpp : public CefViewDelegatePyToCpp<CefWindowDelegate>
 {
 public:
     void
@@ -45,26 +48,25 @@ public:
     bool
     IsWindowModalDialog(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("IsWindowModalDialog", window).value_or(CefWindowDelegate::IsWindowModalDialog(window));
+        return Override<bool>("IsWindowModalDialog", window).value_or(false);
     }
 
     CefRect
     GetInitialBounds(CefRefPtr<CefWindow> window) override
     {
-        return Override<CefRect>("GetInitialBounds", window).value_or(CefWindowDelegate::GetInitialBounds(window));
+        return Override<CefRect>("GetInitialBounds", window).value_or(CefRect());
     }
 
     cef_show_state_t
     GetInitialShowState(CefRefPtr<CefWindow> window) override
     {
-        return Override<cef_show_state_t>("GetInitialShowState", window)
-            .value_or(CefWindowDelegate::GetInitialShowState(window));
+        return Override<cef_show_state_t>("GetInitialShowState", window).value_or(CEF_SHOW_STATE_NORMAL);
     }
 
     bool
     IsFrameless(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("IsFrameless", window).value_or(CefWindowDelegate::IsFrameless(window));
+        return Override<bool>("IsFrameless", window).value_or(false);
     }
 
     bool
@@ -77,7 +79,7 @@ public:
     cef_state_t
     AcceptsFirstMouse(CefRefPtr<CefWindow> window) override
     {
-        return Override<cef_state_t>("AcceptsFirstMouse", window).value_or(CefWindowDelegate::AcceptsFirstMouse(window));
+        return Override<cef_state_t>("AcceptsFirstMouse", window).value_or(STATE_DEFAULT);
     }
 
     bool
