@@ -10,7 +10,6 @@ import shutil
 import sys
 import tarfile
 import urllib.request
-from collections.abc import Iterator
 from pathlib import Path
 
 import cef
@@ -19,34 +18,20 @@ from ._binary import CEF_BINARY, INSTALLED, find
 
 NAME = CEF_BINARY['name']
 
-# The download is unpacked next to its final folder and only renamed into place at the end, so a failed install
-# never leaves a half-made folder behind.
-ARCHIVE = Path(f'{INSTALLED}.tar.bz2')
-PARTIAL = Path(f'{INSTALLED}.partial')
-
 
 def main() -> None:
-    parser = make_parser()
+    parser = argparse.ArgumentParser(prog='python -m cef', description='Tools for helping with ceffect')
+    parser.add_argument('-v', '--version', action='store_true', help='shows the library version')
+    subparsers = parser.add_subparsers(dest='command', title='subcommands')
+    subparsers.add_parser('install', help='downloads the CEF this was built with')
     args = parser.parse_args()
 
     if args.command == 'install':
         install()
-        return
-
-    if args.version:
+    elif args.version:
         show_version()
-        return
-
-    parser.print_help()
-
-
-def make_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog='python -m cef', description='Tools for helping with ceffect')
-    parser.add_argument('-v', '--version', action='store_true', help='shows the library version')
-
-    subparsers = parser.add_subparsers(dest='command', title='subcommands')
-    subparsers.add_parser('install', help='downloads the CEF this was built with')
-    return parser
+    else:
+        parser.print_help()
 
 
 def show_version() -> None:
@@ -57,53 +42,50 @@ def show_version() -> None:
 
 
 def install() -> None:
-    existing = find()
-
-    if existing is not None:
-        print(f'{NAME} is already in {existing}')
+    if folder := find():
+        print(f'{NAME} is already in {folder}')
         return
 
-    download()
-    extract()
-    print(f'{NAME} installed in {Path(INSTALLED).parent}')
-
-
-def download() -> None:
-    ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
-
-    print(f'Downloading {NAME}')
-    sha1 = fetch(CEF_BINARY['url'], ARCHIVE)
-
-    if sha1 != CEF_BINARY['sha1']:
-        ARCHIVE.unlink()
-        sys.exit(f"The download doesn't match {NAME}'s SHA1, nothing was installed")
-
-
-def fetch(url: str, path: Path) -> str:
-    """Downloads url into path, printing the progress, and returns its SHA1."""
+    # Downloaded and unpacked next to its folder, then renamed into place, so a failed install leaves nothing behind.
+    archive = Path(f'{INSTALLED}.tar.bz2')
+    partial = Path(f'{INSTALLED}.partial')
+    archive.parent.mkdir(parents=True, exist_ok=True)
     sha1 = hashlib.sha1()
 
-    with urllib.request.urlopen(url) as response, path.open('wb') as file:
+    print(f'Downloading {NAME}')
+    with urllib.request.urlopen(CEF_BINARY['url']) as response, archive.open('wb') as file:
         size = int(response.headers.get('Content-Length', 0)) / 1e6
-
         while data := response.read(1 << 20):
             sha1.update(data)
             file.write(data)
             print(f'\r{file.tell() / 1e6:.0f} of {size:.0f} MB', end='', flush=True)
-
     print()
-    return sha1.hexdigest()
+
+    if sha1.hexdigest() != CEF_BINARY['sha1']:
+        archive.unlink()
+        sys.exit(f"The download doesn't match {NAME}'s SHA1, nothing was installed")
+
+    shutil.rmtree(partial, ignore_errors=True)
+    with tarfile.open(archive, 'r:bz2') as tar:
+        tar.extractall(partial, filter=keep)
+
+    archive.unlink()
+    partial.rename(INSTALLED)
+    print(f'{NAME} installed in {partial.parent}')
 
 
-def extract() -> None:
-    shutil.rmtree(PARTIAL, ignore_errors=True)
+def keep(member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
+    """tarfile's data filter for only the files a package built from source has next to _cef, renamed to their path
+    there. Paths in the archive look like cef_binary_<version>_<platform>_minimal/Release/libcef.dll."""
+    folder, _, name = member.name.partition('/')[2].partition('/')
 
-    if args.command == 'install':
-        install()
-    elif args.version:
-        show_version()
-    else:
-        parser.print_help()
+    if not member.isfile():
+        return None
+
+    if folder == 'Resources' or folder == 'Release' and name in CEF_BINARY['files']:
+        return tarfile.data_filter(member.replace(name=name), path)
+
+    return None
 
 
 if __name__ == '__main__':

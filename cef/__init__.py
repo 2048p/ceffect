@@ -20,7 +20,7 @@ from collections import namedtuple
 
 from . import _binary
 
-# python -m cef imports this first, and installing CEF is what it's for.
+# python -m cef install has to run before CEF is there, so the bindings are skipped for it.
 _cli_without_cef = sys.argv[0] == '-m' and _binary.find() is None
 
 if not _cli_without_cef:
