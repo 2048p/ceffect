@@ -1,30 +1,43 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-import os
 import tarfile
-from typing import TYPE_CHECKING
+from collections.abc import Collection
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 
 import pooch
 
-if TYPE_CHECKING:
-    from .build import Build
 
+@dataclass(frozen=True, slots=True)
+class Archive:
+    """A build's archive on https://cef-builds.spotifycdn.com.
 
-def extract(build: 'Build', folder: str) -> None:
-    """Downloads the build's archive into folder, checks its SHA1 and extracts what a CEF app needs."""
-    path = pooch.retrieve(build.url, f'sha1:{build.sha1}', path=folder, progressbar=True)
+    Attributes
+    ----------
+    url: str
+        Where it's downloaded from.
+    sha1: str
+        Its SHA1, checked before anything is extracted.
+    """
 
-    # What CEF's own samples copy next to their executable: Release's binaries and the resources.
-    def runtime_files(member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
-        parts = member.name.split('/')[1:]
+    url: str
+    sha1: str
 
-        if len(parts) > 1 and parts[0] in ('Release', 'Resources') and parts[1] in build.files:
-            return tarfile.data_filter(member.replace(name='/'.join(parts[1:])), path)
+    def extract(self, folder: Path, files: Collection[str]) -> None:
+        """Downloads the archive into folder and extracts files from it, the way CEF's own samples copy them next to
+        their executable: Release's binaries and the resources, side by side."""
+        archive = Path(pooch.retrieve(self.url, f'sha1:{self.sha1}', path=folder, progressbar=True))
 
-        return None
+        def runtime_file(member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
+            _, *parts = PurePosixPath(member.name).parts
 
-    with tarfile.open(path) as tar:
-        tar.extractall(folder, filter=runtime_files)
+            if len(parts) > 1 and parts[0] in ('Release', 'Resources') and parts[1] in files:
+                return tarfile.data_filter(member.replace(name='/'.join(parts[1:])), path)
 
-    os.remove(path)
+            return None
+
+        with tarfile.open(archive) as tar:
+            tar.extractall(folder, filter=runtime_file)
+
+        archive.unlink()

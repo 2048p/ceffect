@@ -36,26 +36,23 @@ class Build(ABC):
     """
 
     name: str
-    url: str
-    sha1: str
+    archive: Archive
     files: tuple[str, ...]
-    strip: tuple[str, ...]
-    folder: str = FOLDER
+    folder: Path = FOLDER
 
     @classmethod
-    def current(cls) -> 'Build':
+    def current(cls: type[BuildT]) -> BuildT:
         """The build ceffect was made with."""
-        return cls(
-            _cef_binary.NAME,
-            _cef_binary.URL,
-            _cef_binary.SHA1,
-            tuple(_cef_binary.FILES),
-            tuple(_cef_binary.STRIP),
-        )
+        return cls(_cef_binary.NAME, Archive(_cef_binary.URL, _cef_binary.SHA1), tuple(_cef_binary.FILES))
+
+    @property
+    @abstractmethod
+    def libcef(self) -> str:
+        """libcef's file name."""
 
     @property
     def installed(self) -> bool:
-        return os.path.isfile(os.path.join(self.folder, 'libcef.dll' if sys.platform == 'win32' else 'libcef.so'))
+        return (self.folder / self.libcef).is_file()
 
     def check(self) -> None:
         """Raises :exc:`ImportError` when the build isn't installed."""
@@ -64,41 +61,43 @@ class Build(ABC):
 
     def install(self) -> None:
         """Downloads the build into :attr:`folder`, nothing goes in place until its SHA1 matched."""
-        with tempfile.TemporaryDirectory(dir=self.folder) as folder:
-            archive.extract(self, folder)
+        with tempfile.TemporaryDirectory(dir=self.folder) as temporary:
+            downloaded = Path(temporary)
 
-            # Linux's libcef.so comes with 1.1 GB of debug info, the bundled build strips it too.
-            if strip := shutil.which('strip'):
-                for name in self.strip:
-                    subprocess.run([strip, '--strip-unneeded', os.path.join(folder, name)], check=True)
+            self.archive.extract(downloaded, self.files)
+            self.prepare(downloaded)
 
-            for name in os.listdir(folder):
-                remove(os.path.join(self.folder, name))
-                os.replace(os.path.join(folder, name), os.path.join(self.folder, name))
+            for path in downloaded.iterdir():
+                self.remove(self.folder / path.name)
+                path.replace(self.folder / path.name)
 
-        record.add(self.paths())
+        if record := Record.find('ceffect'):
+            record.add(self.paths())
+
+    def prepare(self, folder: Path) -> None:
+        """Called with the downloaded files before they go in place."""
 
     def uninstall(self) -> None:
         """Removes the build from :attr:`folder`."""
-        record.remove(self.paths())
+        if record := Record.find('ceffect'):
+            record.remove(self.paths())
 
         for name in self.files:
-            remove(os.path.join(self.folder, name))
+            self.remove(self.folder / name)
 
-    def paths(self) -> Iterator[str]:
+    def paths(self) -> Iterator[Path]:
         """The build's files in :attr:`folder`."""
         for name in self.files:
-            path = os.path.join(self.folder, name)
+            path = self.folder / name
 
-            if os.path.isfile(path):
+            if path.is_dir():
+                yield from (child for child in path.rglob('*') if child.is_file())
+            elif path.is_file():
                 yield path
 
-            for root, _, children in os.walk(path):
-                yield from (os.path.join(root, child) for child in children)
-
-
-def remove(path: str) -> None:
-    if os.path.isdir(path):
-        shutil.rmtree(path)
-    elif os.path.exists(path):
-        os.remove(path)
+    @staticmethod
+    def remove(path: Path) -> None:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink(missing_ok=True)

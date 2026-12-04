@@ -1,42 +1,58 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-"""ceffect's RECORD, the files pip and uv remove when it's uninstalled."""
-
 import csv
 import importlib.metadata
-import os
 from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
 
 
-def add(paths: Iterable[str]) -> None:
-    update(paths, listed=True)
+@dataclass(frozen=True, slots=True)
+class Record:
+    """An installed distribution's RECORD, the files pip and uv remove when it's uninstalled.
 
+    Attributes
+    ----------
+    path: Path
+        The RECORD file.
+    base: Path
+        The folder its paths are relative to, ``site-packages``.
+    """
 
-def remove(paths: Iterable[str]) -> None:
-    update(paths, listed=False)
+    path: Path
+    base: Path
 
+    @classmethod
+    def find(cls, distribution: str) -> 'Record | None':
+        """The RECORD of an installed distribution, None when it isn't installed."""
+        try:
+            files = importlib.metadata.distribution(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            return None
 
-def update(paths: Iterable[str], listed: bool) -> None:
-    try:
-        distribution = importlib.metadata.distribution('ceffect')
-    except importlib.metadata.PackageNotFoundError:
-        return
+        record = next((file for file in files.files or () if file.name == 'RECORD'), None)
 
-    record = next((file for file in distribution.files or () if file.name == 'RECORD'), None)
+        if record is None:
+            return None
 
-    if record is None:
-        return
+        return cls(Path(str(files.locate_file(record))), Path(str(files.locate_file(''))))
 
-    location = str(distribution.locate_file(record))
-    base = str(distribution.locate_file(''))
-    names = {os.path.relpath(path, base).replace(os.sep, '/') for path in paths}
+    def add(self, paths: Iterable[Path]) -> None:
+        """Lists paths, without a hash since they weren't in the wheel."""
+        self.write(paths, listed=True)
 
-    with open(location, newline='') as stream:
-        rows = [row for row in csv.reader(stream) if row[0] not in names]
+    def remove(self, paths: Iterable[Path]) -> None:
+        self.write(paths, listed=False)
 
-    if listed:
-        rows += [[name, '', ''] for name in sorted(names)]
+    def write(self, paths: Iterable[Path], listed: bool) -> None:
+        names = {path.relative_to(self.base).as_posix() for path in paths}
 
-    with open(location, 'w', newline='') as stream:
-        csv.writer(stream, lineterminator='\n').writerows(rows)
+        with self.path.open(newline='') as stream:
+            rows = [row for row in csv.reader(stream) if row[0] not in names]
+
+        if listed:
+            rows += [[name, '', ''] for name in sorted(names)]
+
+        with self.path.open('w', newline='') as stream:
+            csv.writer(stream, lineterminator='\n').writerows(rows)
