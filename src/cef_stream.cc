@@ -108,7 +108,12 @@ BindCefStream(py::module_& m)
 
     py::class_<CefStreamReader, CefRefPtr<CefStreamReader>>(m, "CefStreamReader")
         .def_static("CreateForFile",    &CefStreamReader::CreateForFile)
-        .def_static("CreateForData",    CefPyWrap(&CefStreamReader::CreateForData))
+        .def_static("CreateForData",    [](CefPyBuffer<const void> data, size_t size)
+        {
+            // CEF copies it, it only needs to be readable.
+            data.CheckSize(size);
+            return CefStreamReader::CreateForData(const_cast<void*>(data.data), size);
+        })
         .def_static("CreateForHandler", &CefStreamReader::CreateForHandler)
         .def("Read",                    ReadInto<CefStreamReader>())
         .def("Seek",                    &CefStreamReader::Seek)

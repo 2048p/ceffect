@@ -1,4 +1,4 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 import ctypes
@@ -72,7 +72,6 @@ def main(argc: int, argv: list[str]) -> int:
 
     # Specify CEF global settings here.
     settings = cef.CefSettings()
-    settings.no_sandbox = True
 
     # SimpleApp implements application-level callbacks for the browser process.
     # It will create the first browser instance in OnContextInitialized() after

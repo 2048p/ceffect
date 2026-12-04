@@ -104,3 +104,73 @@ class CefWriteHandler:
         Write raw binary data.
         """
 
+    def Seek(self, offset: int, whence: int, /) -> int:
+        """
+        Seek to the specified offset position. |whence| may be any one of
+        SEEK_CUR, SEEK_END or SEEK_SET. Return zero on success and non-zero on
+        failure.
+        """
+
+    def Tell(self, /) -> int:
+        """
+        Return the current offset position.
+        """
+
+    def Flush(self, /) -> int:
+        """
+        Flush the stream.
+        """
+
+    def MayBlock(self, /) -> bool:
+        """
+        Return true if this handler performs work like accessing the file system
+        which may block. Used as a hint for determining the thread to access the
+        handler from.
+        """
+
+class CefStreamWriter:
+    """
+    Class used to write data to a stream. The methods of this class may be
+    called on any thread.
+    """
+
+    @staticmethod
+    def CreateForFile(fileName: str, /) -> CefStreamWriter | None:
+        """
+        Create a new CefStreamWriter object for a file.
+        """
+
+    @staticmethod
+    def CreateForHandler(handler: CefWriteHandler | None, /) -> CefStreamWriter | None:
+        """
+        Create a new CefStreamWriter object for a custom handler.
+        """
+
+    def Write(self, ptr: Buffer, size: int, n: int, /) -> int:
+        """
+        Write raw binary data.
+        """
+
+    def Seek(self, offset: int, whence: int, /) -> int:
+        """
+        Seek to the specified offset position. |whence| may be any one of
+        SEEK_CUR, SEEK_END or SEEK_SET. Returns zero on success and non-zero on
+        failure.
+        """
+
+    def Tell(self, /) -> int:
+        """
+        Return the current offset position.
+        """
+
+    def Flush(self, /) -> int:
+        """
+        Flush the stream.
+        """
+
+    def MayBlock(self, /) -> bool:
+        """
+        Returns true if this writer performs work like accessing the file system
+        which may block. Used as a hint for determining the thread to access the
+        writer from.
+        """
