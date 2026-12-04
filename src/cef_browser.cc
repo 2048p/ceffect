@@ -1,11 +1,44 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #include "cef_python.h"
 
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
+#include "include/cef_devtools_message_observer.h"
+
+class CefPdfPrintCallbackPyToCpp : public CefPyToCppRefCounted<CefPdfPrintCallback>
+{
+public:
+    void
+    OnPdfPrintFinished(const CefString& path, bool ok) override
+    {
+        Override("OnPdfPrintFinished", path, ok);
+    }
+};
+
+class CefDownloadImageCallbackPyToCpp : public CefPyToCppRefCounted<CefDownloadImageCallback>
+{
+public:
+    void
+    OnDownloadImageFinished(const CefString& image_url, int http_status_code, CefRefPtr<CefImage> image) override
+    {
+        Override("OnDownloadImageFinished", image_url, http_status_code, image);
+    }
+};
 
 void
 BindCefBrowser(py::module_& m)
 {
+    py::class_<CefPdfPrintCallback, CefPdfPrintCallbackPyToCpp, CefRefPtr<CefPdfPrintCallback>>(m, "CefPdfPrintCallback")
+        .def(py::init<>())
+        .def("OnPdfPrintFinished", &CefPdfPrintCallback::OnPdfPrintFinished);
+
+    py::class_<CefDownloadImageCallback, CefDownloadImageCallbackPyToCpp, CefRefPtr<CefDownloadImageCallback>>(
+        m, "CefDownloadImageCallback")
+        .def(py::init<>())
+        .def("OnDownloadImageFinished", &CefDownloadImageCallback::OnDownloadImageFinished);
+
     py::class_<CefBrowser, CefRefPtr<CefBrowser>>(m, "CefBrowser")
         .def("IsValid",           &CefBrowser::IsValid)
         .def("GetHost",           &CefBrowser::GetHost)
