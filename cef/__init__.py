@@ -18,11 +18,11 @@ __version__ = '0.1.0'
 import sys
 from collections import namedtuple
 
-from . import _binary
+from . import build
 
 # python -m cef installs and removes CEF, it doesn't load it.
 if sys.argv[0] != '-m':
-    _binary.check()
+    build.Build.current().check()
     from ._cef import *  # noqa: F403
 
 VersionInfo = namedtuple('VersionInfo', 'major minor micro releaselevel serial')

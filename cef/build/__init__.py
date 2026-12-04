@@ -3,6 +3,15 @@
 
 """The CEF build ceffect runs on, from CEF's own builds."""
 
-from .build import Build
+import sys
 
-__all__ = ('Build',)
+from .archive import Archive
+from .build import Build
+from .record import Record
+
+if sys.platform == 'win32':
+    from .build_win import WindowsBuild as PlatformBuild
+else:
+    from .build_linux import LinuxBuild as PlatformBuild
+
+__all__ = ('Archive', 'Build', 'PlatformBuild', 'Record')

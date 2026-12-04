@@ -6,7 +6,7 @@ string(JOIN " " CEF_FILE_NAMES  ${CEF_BINARY_FILES} ${CEF_RESOURCE_FILES})
 string(JOIN " " CEF_STRIP_NAMES ${CEF_STRIP_FILES})
 
 configure_file("${CMAKE_CURRENT_LIST_DIR}/_cef_binary.py.in" _cef_binary.py @ONLY)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/_cef_binary.py" DESTINATION cef)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/_cef_binary.py" DESTINATION cef/build)
 
 option(CEF_BUNDLE "Put CEF's binaries in the package" ON)
 
