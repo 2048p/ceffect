@@ -1,4 +1,4 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #include "cef_python.h"
@@ -25,7 +25,7 @@ BindCefRequest(py::module_& m)
         .def("GetReferrerPolicy",        &CefRequest::GetReferrerPolicy)
         .def("GetPostData",              &CefRequest::GetPostData)
         .def("SetPostData",              &CefRequest::SetPostData)
-        .def("GetHeaderMap",             ByReference(&CefRequest::GetHeaderMap))
+        .def("GetHeaderMap",             CefPyWrap(&CefRequest::GetHeaderMap))
         .def("SetHeaderMap",             &CefRequest::SetHeaderMap)
         .def("GetHeaderByName",          &CefRequest::GetHeaderByName)
         .def("SetHeaderByName",          &CefRequest::SetHeaderByName)
@@ -50,17 +50,11 @@ BindCefRequest(py::module_& m)
         .def("IsReadOnly",       &CefPostDataElement::IsReadOnly)
         .def("SetToEmpty",       &CefPostDataElement::SetToEmpty)
         .def("SetToFile",        &CefPostDataElement::SetToFile)
-        .def("SetToBytes",       [](CefPostDataElement& self, size_t size, py::buffer bytes)
-        {
-            self.SetToBytes(size, Buffer(bytes, size, false));
-        })
+        .def("SetToBytes",       CefPyWrap(&CefPostDataElement::SetToBytes))
         .def("GetType",          &CefPostDataElement::GetType)
         .def("GetFile",          &CefPostDataElement::GetFile)
         .def("GetBytesCount",    &CefPostDataElement::GetBytesCount)
-        .def("GetBytes",         [](CefPostDataElement& self, size_t size, py::buffer bytes)
-        {
-            return self.GetBytes(size, Buffer(bytes, size, true));
-        });
+        .def("GetBytes",         CefPyWrap(&CefPostDataElement::GetBytes));
 
     element.attr("Type") = m.attr("cef_postdataelement_type_t");
 
@@ -71,7 +65,7 @@ BindCefRequest(py::module_& m)
         .def("IsReadOnly",           &CefPostData::IsReadOnly)
         .def("HasExcludedElements",  &CefPostData::HasExcludedElements)
         .def("GetElementCount",      &CefPostData::GetElementCount)
-        .def("GetElements",          ByReference(&CefPostData::GetElements))
+        .def("GetElements",          CefPyWrap(&CefPostData::GetElements))
         .def("RemoveElement",        &CefPostData::RemoveElement)
         .def("AddElement",           &CefPostData::AddElement)
         .def("RemoveElements",       &CefPostData::RemoveElements);
