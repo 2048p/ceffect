@@ -7,6 +7,18 @@ Installed as ``ceffect``, imported as ``cef``.
 The API is a 1 to 1 translation of CEF: same names, same signatures and the same documentation,
 so the `CEF docs <https://cef-builds.spotifycdn.com/docs/stable.html>`_ apply directly.
 
+Installing
+----------
+
+.. code:: sh
+
+    pip install ceffect
+    python -m cef install
+
+CEF is too big for PyPI, ``python -m cef install`` downloads the build ceffect was made with from CEF's own builds
+(checked against its SHA1) into a folder every environment shares: ``%LOCALAPPDATA%\ceffect`` on Windows,
+``~/.cache/ceffect`` on Linux, or wherever ``CEFFECT_CEF_PATH`` says. Built from source, CEF is already in the package.
+
 Linux
 -----
 
@@ -33,8 +45,9 @@ on Windows, GCC on Linux.
     uv sync
     uv run python -m examples.cefsimple
 
-The Linux wheel for PyPI is built in the manylinux image (needs Docker):
+The wheels for PyPI leave CEF out, Linux's are built in the manylinux image (needs Docker):
 
 .. code:: sh
 
+    uvx cibuildwheel --platform windows
     uvx cibuildwheel --platform linux

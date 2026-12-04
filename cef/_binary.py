@@ -12,7 +12,8 @@ from importlib.util import find_spec
 from pathlib import Path
 
 _spec = find_spec('cef._cef')
-assert _spec and _spec.origin
+if not (_spec and _spec.origin):
+    raise ModuleNotFoundError("cef._cef isn't built", name='cef._cef')
 
 FOLDER = Path(_spec.origin).parent
 CEF_BINARY = json.loads((FOLDER / 'cef_binary.json').read_text(encoding='utf-8'))

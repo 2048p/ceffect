@@ -42,24 +42,19 @@ dev = [
 build-dir = "build/{wheel_tag}"
 wheel.packages = ["cef"]
 
+# CEF is bigger than what PyPI takes, the wheels leave it out and python -m cef
+# install downloads it. Neither delvewheel nor auditwheel should look for it.
+# Their own build folder, CMake would keep CEF_BUNDLE off in the one uv sync uses.
 [tool.cibuildwheel]
 skip = ["cp3??t-*", "*-musllinux_*"]
+config-settings = { "cmake.define.CEF_BUNDLE" = "OFF", "build-dir" = "build/{wheel_tag}-pypi" }
 
-# The wheel already has libcef.dll next to _cef, delvewheel would only look for
-# it on PATH.
 [tool.cibuildwheel.windows]
 repair-wheel-command = ""
 
-# libcef.so's desktop libraries come from the system (the README's packages),
-# bundling them would break with the user's own NSS, X11, ALSA...
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
-repair-wheel-command = """auditwheel repair -w {dest_dir} {wheel} \
-    --exclude libnspr4.so --exclude libnss3.so --exclude libnssutil3.so --exclude libsmime3.so \
-    --exclude libgio-2.0.so.0 --exclude libatk-1.0.so.0 --exclude libatk-bridge-2.0.so.0 --exclude libatspi.so.0 \
-    --exclude libdbus-1.so.3 --exclude libcups.so.2 --exclude libgbm.so.1 --exclude libudev.so.1 --exclude libasound.so.2 \
-    --exclude libxcb.so.1 --exclude libXcomposite.so.1 --exclude libXdamage.so.1 --exclude libXfixes.so.3 \
-    --exclude libXrandr.so.2 --exclude libxkbcommon.so.0 --exclude libcairo.so.2 --exclude libpango-1.0.so.0"""
+repair-wheel-command = "auditwheel repair --exclude libcef.so -w {dest_dir} {wheel}"
 
 [tool.black]
 line-length = 125
