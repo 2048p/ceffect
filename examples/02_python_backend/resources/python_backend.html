@@ -1,0 +1,99 @@
+<!-- Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+     governed by an MIT license that can be found in the LICENSE file. -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Python file browser</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; font: 14px system-ui; }
+  header, footer { display: flex; gap: 8px; align-items: center; padding: 8px; background: #f3f3f3; }
+  footer { justify-content: space-between; color: #555; font-size: 12px; }
+  #path { flex: 1; font: inherit; padding: 4px 8px; }
+  main { display: grid; grid-template-columns: 320px 1fr; min-height: 0; }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; border-right: 1px solid #ddd; }
+  li { padding: 4px 10px; cursor: pointer; display: flex; justify-content: space-between; }
+  li:hover { background: #e8f0fe; }
+  li.dir { font-weight: 600; }
+  li span:last-child { color: #888; }
+  pre { margin: 0; padding: 10px; overflow: auto; white-space: pre-wrap; }
+  .error { color: #c00; }
+</style>
+</head>
+<body>
+<header>
+  <button id="up">Up</button>
+  <input id="path" spellcheck="false">
+  <button id="go">Open</button>
+</header>
+<main>
+  <ul id="entries"></ul>
+  <pre id="preview">Pick a file to see its first lines.</pre>
+</main>
+<footer><span id="system"></span><span id="clock"></span></footer>
+<script>
+// Calls a Python function exposed by the script, its result comes back as a promise.
+function py(name, ...args) {
+  return new Promise((resolve, reject) => window.cefQuery({
+    request: JSON.stringify({name, args}),
+    onSuccess: response => resolve(JSON.parse(response)),
+    onFailure: (code, message) => reject(new Error(message)),
+  }));
+}
+
+let parent = null;
+
+async function browse(path) {
+  const preview = document.getElementById('preview');
+  try {
+    const listing = await py('list_directory', path);
+    document.getElementById('path').value = listing.path;
+    parent = listing.parent;
+    const list = document.getElementById('entries');
+    list.replaceChildren(...listing.entries.map(entry => {
+      const item = document.createElement('li');
+      item.className = entry.is_dir ? 'dir' : '';
+      item.innerHTML = '<span></span><span></span>';
+      item.firstChild.textContent = entry.name;
+      item.lastChild.textContent = entry.is_dir ? '' : (entry.size / 1024).toFixed(1) + ' KB';
+      const full = listing.path.replace(/\\$/, '') + '\\' + entry.name;
+      item.onclick = () => entry.is_dir ? browse(full) : show(full);
+      return item;
+    }));
+  } catch (error) {
+    preview.className = 'error';
+    preview.textContent = error.message;
+  }
+}
+
+async function show(path) {
+  const preview = document.getElementById('preview');
+  try {
+    preview.textContent = await py('read_text', path);
+    preview.className = '';
+  } catch (error) {
+    preview.className = 'error';
+    preview.textContent = error.message;
+  }
+}
+
+document.getElementById('up').onclick = () => parent && browse(parent);
+document.getElementById('go').onclick = () => browse(document.getElementById('path').value);
+document.getElementById('path').onkeydown = event => event.key === 'Enter' && browse(event.target.value);
+
+// Python keeps answering this one, once a second.
+window.cefQuery({
+  request: JSON.stringify({name: 'clock'}),
+  persistent: true,
+  onSuccess: response => document.getElementById('clock').textContent = JSON.parse(response),
+  onFailure: () => {},
+});
+
+py('system_info').then(info => {
+  document.getElementById('system').textContent = 'Python ' + info.python + ' on ' + info.system;
+  browse(info.home);
+});
+</script>
+</body>
+</html>
