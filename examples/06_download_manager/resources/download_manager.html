@@ -1,0 +1,73 @@
+<!-- Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+     governed by an MIT license that can be found in the LICENSE file. -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Downloads</title>
+<style>
+  body { font: 14px system-ui; margin: 20px; }
+  form { display: flex; gap: 8px; margin-bottom: 12px; }
+  form input { flex: 1; font: inherit; padding: 4px 8px; }
+  .samples a { margin-right: 14px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  td { padding: 6px 4px; border-top: 1px solid #eee; vertical-align: middle; }
+  td.name { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  progress { width: 160px; }
+  .muted { color: #888; font-size: 12px; }
+  #empty { color: #888; }
+</style>
+</head>
+<body>
+<form id="form">
+  <input id="url" placeholder="https://..." spellcheck="false">
+  <button>Download</button>
+  <button type="button" id="folder">Open folder</button>
+</form>
+<div class="samples">Or a link on this page:
+  <a href="https://www.python.org/static/img/python-logo.png" download>Python logo (15 KB)</a>
+  <a href="https://www.python.org/ftp/python/3.13.1/python-3.13.1-embed-amd64.zip">Embeddable Python (10 MB)</a>
+  <a href="https://www.python.org/ftp/python/3.13.1/Python-3.13.1.tar.xz">Python source (22 MB)</a>
+</div>
+<p class="muted">Saved to <span id="target"></span></p>
+<table><tbody id="list"><tr id="empty"><td>Nothing downloaded yet.</td></tr></tbody></table>
+<script>
+const send = command => sendToPython(JSON.stringify(command));
+const size = bytes => bytes < 1048576 ? (bytes / 1024).toFixed(0) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+
+document.getElementById('target').textContent = $FOLDER;
+document.getElementById('folder').onclick = () => send({action: 'folder'});
+document.getElementById('form').onsubmit = event => {
+  event.preventDefault();
+  const url = document.getElementById('url').value.trim();
+  if (url) send({action: 'download', url});
+};
+
+// Called by Python each time a download changes.
+function update(state) {
+  document.getElementById('empty')?.remove();
+  let row = document.getElementById('download-' + state.id);
+  if (!row) {
+    row = document.getElementById('list').insertRow(0);
+    row.id = 'download-' + state.id;
+    row.innerHTML = '<td class="name"></td><td><progress max="100"></progress></td><td class="muted"></td><td></td>';
+  }
+  const [name, bar, info, actions] = row.cells;
+  name.textContent = state.name;
+  name.title = state.url;
+  bar.firstChild.value = state.percent < 0 ? 0 : state.percent;
+  info.textContent = state.status === 'downloading'
+    ? size(state.received) + ' of ' + (state.total > 0 ? size(state.total) : '?') + ', ' + size(state.speed) + '/s'
+    : state.status + (state.received ? ', ' + size(state.received) : '');
+
+  const buttons = {downloading: ['pause', 'cancel'], paused: ['resume', 'cancel'], complete: ['show']}[state.status] || [];
+  actions.replaceChildren(...buttons.map(action => {
+    const button = document.createElement('button');
+    button.textContent = action[0].toUpperCase() + action.slice(1);
+    button.onclick = () => send({action, id: state.id});
+    return button;
+  }));
+}
+</script>
+</body>
+</html>
