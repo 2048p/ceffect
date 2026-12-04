@@ -13,7 +13,6 @@
 
 namespace py = pybind11;
 
-// Calls Python's override of |name| on |self|, nothing comes back when there's none.
 template <class Return = void, class Self, class... Args>
 CefPyResult<Return>
 CefPyCallOverride(const Self* self, const char* name, Args&&... args)

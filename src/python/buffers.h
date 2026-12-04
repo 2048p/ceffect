@@ -63,24 +63,26 @@ IsBufferSizeAt()
 }
 
 // A buffer holds as many bytes as the size next to it says, the one after it or before it when it's last.
+template <size_t I, class... Args>
+void
+CheckBufferSizeAt(const std::tuple<const Args&...>& args)
+{
+    if constexpr (kIsCefPyBuffer<std::tuple_element_t<I, std::tuple<Args...>>>)
+    {
+        if constexpr (IsBufferSizeAt<I + 1, Args...>())
+            std::get<I>(args).CheckSize(static_cast<size_t>(std::get<I + 1>(args)));
+        else if constexpr (IsBufferSizeAt<I - 1, Args...>())
+            std::get<I>(args).CheckSize(static_cast<size_t>(std::get<I - 1>(args)));
+    }
+}
+
 template <class... Args>
 void
 CefPyCheckBufferSizes(const Args&... args)
 {
-    auto values = std::tie(args...);
-
     [&]<size_t... I>(std::index_sequence<I...>)
     {
-        ([&]
-        {
-            if constexpr (kIsCefPyBuffer<std::tuple_element_t<I, std::tuple<Args...>>>)
-            {
-                if constexpr (IsBufferSizeAt<I + 1, Args...>())
-                    std::get<I>(values).CheckSize(static_cast<size_t>(std::get<I + 1>(values)));
-                else if constexpr (IsBufferSizeAt<I - 1, Args...>())
-                    std::get<I>(values).CheckSize(static_cast<size_t>(std::get<I - 1>(values)));
-            }
-        }(), ...);
+        (CheckBufferSizeAt<I, Args...>(std::tie(args...)), ...);
     }(std::index_sequence_for<Args...>());
 }
 

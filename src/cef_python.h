@@ -1,114 +1,22 @@
-// Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
 #pragma once
 
 #include <pybind11/pybind11.h>
-#include <pybind11/gil_safe_call_once.h>
 #include <pybind11/native_enum.h>
 #include <pybind11/stl.h>
 
-#include <atomic>
-#include <cstdint>
-#include <map>
-#include <optional>
-#include <string>
-#include <type_traits>
-#include <utility>
-
-#include "include/cef_base.h"
+#include "python/buffers.h"
+#include "python/call.h"
+#include "python/handle_casters.h"
+#include "python/out_params.h"
+#include "python/py_class.h"
+#include "python/pytocpp_ref_counted.h"
+#include "python/type_casters.h"
+#include "python/wrap.h"
 
 namespace py = pybind11;
-
-PYBIND11_DECLARE_HOLDER_TYPE(T, CefRefPtr<T>, true);
-
-// A bool&, int&... CEF hands out to be written is the ctypes object of that type
-// over the same memory, Python writes its .value where C++ writes the variable.
-template <class T>
-struct CType
-{
-    CType() = default;
-
-    CType(T& value) : pointer(&value)
-    {
-    }
-
-    operator T&() const
-    {
-        return *pointer;
-    }
-
-    T* pointer = nullptr;
-};
-
-template <class T>
-constexpr auto
-CTypeName()
-{
-    using py::detail::const_name;
-
-    if constexpr (std::is_same_v<T, bool>)
-        return const_name("c_bool");
-    else if constexpr (std::is_same_v<T, int>)
-        return const_name("c_int");
-    else if constexpr (std::is_same_v<T, uint32_t>)
-        return const_name("c_uint32");
-    else if constexpr (std::is_same_v<T, int64_t>)
-        return const_name("c_int64");
-    else if constexpr (std::is_same_v<T, uint64_t>)
-        return const_name("c_uint64");
-    else if constexpr (std::is_same_v<T, float>)
-        return const_name("c_float");
-    else if constexpr (std::is_same_v<T, double>)
-        return const_name("c_double");
-}
-
-// Python strings can't be changed, so where CEF hands out a CefString& to be
-// written Python gets CEF's string class, attached to that same string.
-struct PyCefString
-{
-    PyCefString() = default;
-
-    explicit PyCefString(CefString& target) : string(target.GetWritableStruct())
-    {
-    }
-
-    CefString string;
-};
-
-namespace pybind11::detail
-{
-    template <class T>
-    struct type_caster<CType<T>>
-    {
-        PYBIND11_TYPE_CASTER(CType<T>, const_name("ctypes.") + CTypeName<T>());
-
-        static handle
-        Type()
-        {
-            PYBIND11_CONSTINIT static gil_safe_call_once_and_store<object> storage;
-
-            return storage
-                .call_once_and_store_result([] { return module_::import("ctypes").attr(CTypeName<T>().text); })
-                .get_stored();
-        }
-
-        bool
-        load(handle source, bool)
-        {
-            Py_buffer view;
-
-            if (!isinstance(source, Type()) || PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
-            {
-                PyErr_Clear();
-                return false;
-            }
-
-            value.pointer = static_cast<T*>(view.buf);
-            PyBuffer_Release(&view);
-            return true;
-        }
-
         static handle
         cast(CType<T> source, return_value_policy, handle)
         {

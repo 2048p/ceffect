@@ -32,6 +32,12 @@ constexpr bool kIsCefPyContainer<std::map<T...>> = true;
 template <class... T>
 constexpr bool kIsCefPyContainer<std::multimap<T...>> = true;
 
+template <class T>
+constexpr bool kIsCefPyDict = false;
+
+template <class... T>
+constexpr bool kIsCefPyDict<std::map<T...>> = true;
+
 // A CefRefPtr<T>& that the call writes to the CefRefPtr Python passed.
 template <class T>
 class CefPyRefPtrArgument
@@ -62,9 +68,7 @@ template <class T>
 class CefPyContainerArgument
 {
 public:
-    static constexpr bool kIsDict = requires { typename T::mapped_type; } && !std::is_same_v<T, std::multimap<typename T::key_type, typename T::mapped_type>>;
-
-    using Python = std::conditional_t<kIsDict, py::dict, py::list>;
+    using Python = std::conditional_t<kIsCefPyDict<T>, py::dict, py::list>;
 
     explicit CefPyContainerArgument(Python container) : container_(std::move(container)), value_(container_.template cast<T>())
     {
@@ -79,7 +83,7 @@ public:
     Finish()
     {
         container_.attr("clear")();
-        container_.attr(kIsDict ? "update" : "extend")(value_);
+        container_.attr(kIsCefPyDict<T> ? "update" : "extend")(value_);
     }
 
 private:
@@ -110,3 +114,114 @@ struct CefPyArgument<CefString&> : CefPyArgumentAs<CefPyString&>
 {
 };
 
+template <class T>
+    requires kIsCefPyWritable<T>
+struct CefPyArgument<T&> : CefPyArgumentAs<CefPyCType<T>>
+{
+};
+
+template <class T>
+    requires kIsCefPyWritable<T>
+struct CefPyArgument<T*> : CefPyArgumentAs<CefPyCType<T>>
+{
+};
+
+template <>
+struct CefPyArgument<void*> : CefPyArgumentAs<CefPyBuffer<void>>
+{
+};
+
+template <>
+struct CefPyArgument<const void*> : CefPyArgumentAs<CefPyBuffer<const void>>
+{
+};
+
+template <class T>
+struct CefPyArgument<CefRefPtr<T>&>
+{
+    using Type = CefPyRefPtr&;
+
+    static CefPyRefPtrArgument<T>
+    Pass(CefPyRefPtr& value)
+    {
+        return CefPyRefPtrArgument<T>(value);
+    }
+};
+
+template <class T>
+    requires kIsCefPyContainer<T>
+struct CefPyArgument<T&>
+{
+    using Type = typename CefPyContainerArgument<T>::Python;
+
+    static CefPyContainerArgument<T>
+    Pass(Type& value)
+    {
+        return CefPyContainerArgument<T>(value);
+    }
+};
+
+struct CefPyNoGuard
+{
+};
+
+template <class T>
+void
+CefPyFinish(T& argument)
+{
+    if constexpr (requires { argument.Finish(); })
+        argument.Finish();
+}
+
+template <class Guard, class Return, class... Args, class Function>
+Return
+CefPyInvoke(Function&& function, typename CefPyArgument<Args>::Type&... args)
+{
+    CefPyCheckBufferSizes(args...);
+
+    std::tuple<decltype(CefPyArgument<Args>::Pass(args))...> passed(CefPyArgument<Args>::Pass(args)...);
+
+    auto call = [&]() -> Return
+    {
+        [[maybe_unused]] Guard guard;
+        return std::apply(std::forward<Function>(function), std::move(passed));
+    };
+
+    auto finish = [&] { std::apply([](auto&... arguments) { (CefPyFinish(arguments), ...); }, passed); };
+
+    if constexpr (std::is_void_v<Return>)
+    {
+        call();
+        finish();
+    }
+    else
+    {
+        Return result = call();
+        finish();
+        return result;
+    }
+}
+
+// CEF's own method or function, with the arguments only Python's types can stand for translated.
+template <class Guard = CefPyNoGuard, class Class, class Return, class... Args>
+auto
+CefPyWrap(Return (Class::*method)(Args...))
+{
+    return [method](Class& self, typename CefPyArgument<Args>::Type... args) -> Return
+    {
+        return CefPyInvoke<Guard, Return, Args...>([&](auto&&... values) -> Return
+        {
+            return (self.*method)(std::forward<decltype(values)>(values)...);
+        }, args...);
+    };
+}
+
+template <class Guard = CefPyNoGuard, class Return, class... Args>
+auto
+CefPyWrap(Return (*function)(Args...))
+{
+    return [function](typename CefPyArgument<Args>::Type... args) -> Return
+    {
+        return CefPyInvoke<Guard, Return, Args...>(function, args...);
+    };
+}
