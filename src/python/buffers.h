@@ -108,3 +108,28 @@ namespace pybind11::detail
         }
     };
 
+    template <class T>
+    struct type_caster<CefPyBuffer<T>>
+    {
+        PYBIND11_TYPE_CASTER(CefPyBuffer<T>, const_name("collections.abc.Buffer | None"));
+
+        bool
+        load(handle source, bool)
+        {
+            if (source.is_none())
+                return true;
+
+            if (!PyObject_CheckBuffer(source.ptr()))
+                return false;
+
+            buffer_info info = reinterpret_borrow<buffer>(source).request(!std::is_const_v<T>);
+
+            if (!PyBuffer_IsContiguous(info.view(), 'C'))
+                throw value_error("buffer must be contiguous");
+
+            value.data = info.ptr;
+            value.size = static_cast<size_t>(info.view()->len);
+            return true;
+        }
+    };
+}
