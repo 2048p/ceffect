@@ -59,3 +59,22 @@ canvas.fillStyle = 'white';
 canvas.font = 'bold 64px system-ui';
 canvas.fillText('Hello, pixels', 110, 140);
 
+$('gray').onclick = () => {
+  const image = canvas.getImageData(0, 0, 640, 240);
+  const took = native.grayscale(image.data.buffer);
+  canvas.putImageData(image, 0, 0);
+  $('took').textContent = took.toFixed(1) + ' ms in Python, no copies';
+};
+
+$('primes').onclick = async () => {
+  $('count').textContent = 'counting...';
+  const start = performance.now();
+  const count = await native.primes(20000000);
+  $('count').textContent = count.toLocaleString() + ' primes in ' + ((performance.now() - start) / 1000).toFixed(2) + ' s';
+};
+
+let frames = 0;
+(function tick() { $('ticker').textContent = ++frames; requestAnimationFrame(tick); })();
+</script>
+</body>
+</html>
