@@ -15,8 +15,8 @@ desktops already have them:
 
 .. code:: sh
 
-    # Debian, Ubuntu, Pop!_OS, Mint
-    sudo apt install libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libpango-1.0-0 libcairo2 libasound2
+    # Debian, Ubuntu, Pop!_OS, Mint (libasound2t64 instead of libasound2 since Ubuntu 24.04)
+    sudo apt install libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libpango-1.0-0 libcairo2 libasound2
     # Fedora, RHEL, Rocky, Alma
     sudo dnf install nss at-spi2-atk cups-libs mesa-libgbm libxkbcommon libXcomposite libXdamage libXrandr pango cairo alsa-lib
     # Arch, Manjaro
