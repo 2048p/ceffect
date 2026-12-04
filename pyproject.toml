@@ -32,7 +32,6 @@ dependencies = [
     "pooch>=1.9.0",
     "tqdm>=4.70.1",
 ]
-
 [project.urls]
 "Issue tracker" = "https://github.com/2048p/ceffect/issues"
 

@@ -15,9 +15,7 @@ Installing
     pip install ceffect
     python -m cef install
 
-CEF is too big for PyPI, ``python -m cef install`` downloads the build ceffect was made with from CEF's own builds
-(checked against its SHA1) into the user's cache, shared by every environment: ``%LOCALAPPDATA%\ceffect\Cache`` on
-Windows, ``~/.cache/ceffect`` on Linux. Built from source, CEF is already in the package.
+``python -m cef install`` downloads CEF into the package, ``python -m cef uninstall`` removes it.
 
 Linux
 -----

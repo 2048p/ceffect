@@ -20,9 +20,8 @@ from collections import namedtuple
 
 from . import _binary
 
-_installing_cef = sys.argv[0] == '-m' and not _binary.installed()
-
-if not _installing_cef:
+# python -m cef installs and removes CEF, it doesn't load it.
+if sys.argv[0] != '-m':
     _binary.check()
     from ._cef import *  # noqa: F403
 
