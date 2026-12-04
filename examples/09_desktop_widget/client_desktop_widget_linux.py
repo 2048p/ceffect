@@ -1,4 +1,4 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 import ctypes
@@ -223,7 +223,16 @@ XPutImage = Function(
 )
 XDefineCursor = Function(libX11, 'XDefineCursor', ctypes.c_int, Display, Window, ctypes.c_ulong)
 XTranslateCoordinates = Function(
-    libX11, 'XTranslateCoordinates', ctypes.c_int, Display, Window, Window, ctypes.c_int, ctypes.c_int, Int, Int,
+    libX11,
+    'XTranslateCoordinates',
+    ctypes.c_int,
+    Display,
+    Window,
+    Window,
+    ctypes.c_int,
+    ctypes.c_int,
+    Int,
+    Int,
     ctypes.POINTER(Window),
 )
 XQueryPointer = Function(
@@ -241,18 +250,28 @@ XQueryPointer = Function(
     ctypes.POINTER(ctypes.c_uint),
 )
 XUngrabPointer = Function(libX11, 'XUngrabPointer', ctypes.c_int, Display, ctypes.c_ulong)
-XSendEvent = Function(libX11, 'XSendEvent', ctypes.c_int, Display, Window, ctypes.c_int, ctypes.c_long, ctypes.POINTER(XEvent))
+XSendEvent = Function(
+    libX11, 'XSendEvent', ctypes.c_int, Display, Window, ctypes.c_int, ctypes.c_long, ctypes.POINTER(XEvent)
+)
 XPending = Function(libX11, 'XPending', ctypes.c_int, Display)
 XNextEvent = Function(libX11, 'XNextEvent', ctypes.c_int, Display, ctypes.POINTER(XEvent))
 XLookupString = Function(
-    libX11, 'XLookupString', ctypes.c_int, ctypes.POINTER(XKeyEvent), ctypes.c_char_p, ctypes.c_int,
-    ctypes.POINTER(ctypes.c_ulong), ctypes.c_void_p,
+    libX11,
+    'XLookupString',
+    ctypes.c_int,
+    ctypes.POINTER(XKeyEvent),
+    ctypes.c_char_p,
+    ctypes.c_int,
+    ctypes.POINTER(ctypes.c_ulong),
+    ctypes.c_void_p,
 )
 XLookupKeysym = Function(libX11, 'XLookupKeysym', ctypes.c_ulong, ctypes.POINTER(XKeyEvent), ctypes.c_int)
 XFlush = Function(libX11, 'XFlush', ctypes.c_int, Display)
 
 GUnixFDSourceFunc = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p)
-g_unix_fd_add = Function(libglib, 'g_unix_fd_add', ctypes.c_uint, ctypes.c_int, ctypes.c_int, GUnixFDSourceFunc, ctypes.c_void_p)
+g_unix_fd_add = Function(
+    libglib, 'g_unix_fd_add', ctypes.c_uint, ctypes.c_int, ctypes.c_int, GUnixFDSourceFunc, ctypes.c_void_p
+)
 g_source_remove = Function(libglib, 'g_source_remove', ctypes.c_int, ctypes.c_uint)
 
 TrueColor, AllocNone, InputOutput, ZPixmap, CurrentTime = 4, 0, 1, 2, 0
@@ -315,7 +334,10 @@ kKeyboardCodes = {
     0xFFAF: 0x6F,  # KP_Divide
     **{0xFFB0 + digit: 0x60 + digit for digit in range(10)},  # KP_0...
     **{0xFFBE + number: 0x70 + number for number in range(12)},  # F1...
-    **{ord(key): code for key, code in zip(';=,-./`[\\]\'', (0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xDB, 0xDC, 0xDD, 0xDE))},
+    **{
+        ord(key): code
+        for key, code in zip(";=,-./`[\\]'", (0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xDB, 0xDC, 0xDD, 0xDE))
+    },
 }
 
 # Keys that type a control character.
@@ -419,8 +441,8 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         self.SetProperty('_NET_WM_PID', XA_CARDINAL, os.getpid())
 
         # The window manager asks before closing it, Alt+F4 included.
-        protocols = (ctypes.c_ulong * 1)(self.Atom('WM_DELETE_WINDOW'))
-        XSetWMProtocols(self.display, self.window, protocols, 1)
+        self.delete_window = self.Atom('WM_DELETE_WINDOW')
+        XSetWMProtocols(self.display, self.window, (ctypes.c_ulong * 1)(self.delete_window), 1)
 
         XMapWindow(self.display, self.window)
         XFlush(self.display)
@@ -440,11 +462,11 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     # Top right corner of the desktop, past panels and docks.
     def WorkAreaCorner(self) -> tuple[int, int]:
-        type, format, count, remaining = ctypes.c_ulong(), ctypes.c_int(), ctypes.c_ulong(), ctypes.c_ulong()
+        actual_type, format, count, remaining = ctypes.c_ulong(), ctypes.c_int(), ctypes.c_ulong(), ctypes.c_ulong()
         data = ctypes.POINTER(ctypes.c_long)()
-        workarea = XInternAtom(self.display, b'_NET_WORKAREA', False)
+        workarea = self.Atom('_NET_WORKAREA')
         XGetWindowProperty(
-            self.display, self.root, workarea, 0, 4, False, XA_CARDINAL, type, format, count, remaining, data
+            self.display, self.root, workarea, 0, 4, False, XA_CARDINAL, actual_type, format, count, remaining, data
         )
         if count.value >= 4:
             left, top, width = data[0], data[1], data[2]
@@ -484,7 +506,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def OnXEvents(self, fd: int, condition: int, data: int | None) -> int:
         event = XEvent()
-        while self.browser and XPending(self.display):
+        while self.source and XPending(self.display):
             XNextEvent(self.display, event)
             self.OnXEvent(event)
         return True
@@ -541,7 +563,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             host.SetFocus(event.type == FocusIn)
         elif event.type == Expose and self.image:
             XPutImage(self.display, self.window, self.gc, self.image, 0, 0, 0, 0, *self.size)
-        elif event.type == ClientMessage and event.xclient.data[0] == self.Atom('WM_DELETE_WINDOW'):
+        elif event.type == ClientMessage and event.xclient.data[0] == self.delete_window:
             host.CloseBrowser(False)
 
     # Commands from the page, see WidgetHandler.
@@ -578,6 +600,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         self.browser = None
         g_source_remove(self.source)
+        self.source = 0
         if self.image:
             XFree(self.image)
         XFreeGC(self.display, self.gc)
@@ -628,9 +651,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             if self.image:
                 XFree(self.image)
             self.pixels = (ctypes.c_ubyte * len(buffer))()
-            self.image = XCreateImage(
-                self.display, self.visual.visual, 32, ZPixmap, 0, self.pixels, width, height, 32, 0
-            )
+            self.image = XCreateImage(self.display, self.visual.visual, 32, ZPixmap, 0, self.pixels, width, height, 32, 0)
             if self.size != (width, height):
                 self.size = (width, height)
                 XResizeWindow(self.display, self.window, width, height)

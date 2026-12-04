@@ -1,5 +1,7 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
+
+import sys
 
 import cef
 from examples.shared.client_util import IsAlloyStyleEnabled, IsViewsEnabled
@@ -89,9 +91,10 @@ def CreateBrowser(client: cef.CefClient, startup_url: str, settings: cef.CefBrow
         # Information used when creating the native window.
         window_info = cef.CefWindowInfo()
 
-        # On Windows we need to specify certain flags that will be passed to
-        # CreateWindowEx().
-        window_info.SetAsPopup(None, 'examples')
+        if sys.platform == 'win32':
+            # On Windows we need to specify certain flags that will be passed to
+            # CreateWindowEx().
+            window_info.SetAsPopup(None, 'examples')
 
         # Alloy style will create a basic native window. Chrome style will create a
         # fully styled Chrome UI window.

@@ -1,9 +1,10 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 import cef
-from examples.minimal.client_minimal import Client
-from examples.shared import app_factory, browser_util
+from examples.shared import browser_util
+
+from .client_minimal import Client
 
 kStartupURL = 'https://www.google.com'
 
@@ -32,6 +33,3 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
 
 def CreateBrowserProcessApp() -> cef.CefApp | None:
     return BrowserApp()
-
-
-app_factory.CreateBrowserProcessApp = CreateBrowserProcessApp

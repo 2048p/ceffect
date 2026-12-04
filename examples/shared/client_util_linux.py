@@ -1,4 +1,4 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 import ctypes
@@ -37,7 +37,7 @@ def PlatformTitleChange(browser: cef.CefBrowser, title: str) -> None:
 
     # Retrieve the X11 window handle for the browser.
     window = browser.GetHost().GetWindowHandle()
-    assert window != cef.kNullWindowHandle
+    assert window
 
     # Retrieve the atoms required by the below XChangeProperty call.
     kAtoms = (ctypes.c_char_p * 2)(b'_NET_WM_NAME', b'UTF8_STRING')
