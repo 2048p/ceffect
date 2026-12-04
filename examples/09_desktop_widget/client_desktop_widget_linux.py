@@ -223,81 +223,141 @@ XPutImage = Function(
 )
 XDefineCursor = Function(libX11, 'XDefineCursor', ctypes.c_int, Display, Window, ctypes.c_ulong)
 XTranslateCoordinates = Function(
+    libX11, 'XTranslateCoordinates', ctypes.c_int, Display, Window, Window, ctypes.c_int, ctypes.c_int, Int, Int,
+    ctypes.POINTER(Window),
+)
+XQueryPointer = Function(
+    libX11,
+    'XQueryPointer',
+    ctypes.c_int,
+    Display,
+    Window,
+    ctypes.POINTER(Window),
+    ctypes.POINTER(Window),
+    Int,
+    Int,
+    Int,
+    Int,
+    ctypes.POINTER(ctypes.c_uint),
+)
+XUngrabPointer = Function(libX11, 'XUngrabPointer', ctypes.c_int, Display, ctypes.c_ulong)
+XSendEvent = Function(libX11, 'XSendEvent', ctypes.c_int, Display, Window, ctypes.c_int, ctypes.c_long, ctypes.POINTER(XEvent))
+XPending = Function(libX11, 'XPending', ctypes.c_int, Display)
+XNextEvent = Function(libX11, 'XNextEvent', ctypes.c_int, Display, ctypes.POINTER(XEvent))
+XLookupString = Function(
+    libX11, 'XLookupString', ctypes.c_int, ctypes.POINTER(XKeyEvent), ctypes.c_char_p, ctypes.c_int,
+    ctypes.POINTER(ctypes.c_ulong), ctypes.c_void_p,
+)
+XLookupKeysym = Function(libX11, 'XLookupKeysym', ctypes.c_ulong, ctypes.POINTER(XKeyEvent), ctypes.c_int)
+XFlush = Function(libX11, 'XFlush', ctypes.c_int, Display)
 
-WS_POPUP = 0x80000000
-WS_EX_TOPMOST = 0x8
-WS_EX_LAYERED = 0x80000
-CS_DBLCLKS = 0x8
-SW_SHOWNORMAL = 1
-SPI_GETWORKAREA = 0x30
-SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x2, 0x4, 0x10
-HWND_TOPMOST, HWND_NOTOPMOST = -1, -2
-IDC_ARROW = 32512
-TME_LEAVE = 0x2
-ULW_ALPHA = 0x2
-HTCLIENT, HTCAPTION = 1, 2
-MK_LBUTTON, MK_RBUTTON, MK_MBUTTON = 0x1, 0x2, 0x10
-VK_SHIFT, VK_CONTROL, VK_MENU, VK_CAPITAL, VK_NUMLOCK = 0x10, 0x11, 0x12, 0x14, 0x90
+GUnixFDSourceFunc = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p)
+g_unix_fd_add = Function(libglib, 'g_unix_fd_add', ctypes.c_uint, ctypes.c_int, ctypes.c_int, GUnixFDSourceFunc, ctypes.c_void_p)
+g_source_remove = Function(libglib, 'g_source_remove', ctypes.c_int, ctypes.c_uint)
 
-WM_SETFOCUS, WM_KILLFOCUS, WM_CLOSE, WM_SETCURSOR = 0x7, 0x8, 0x10, 0x20
-WM_NCLBUTTONDOWN = 0xA1
-WM_KEYDOWN, WM_KEYUP, WM_CHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR = 0x100, 0x101, 0x102, 0x104, 0x105, 0x106
-WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_MOUSELEAVE = 0x200, 0x20A, 0x20E, 0x2A3
-WM_LBUTTONDOWN, WM_LBUTTONUP, WM_LBUTTONDBLCLK = 0x201, 0x202, 0x203
-WM_RBUTTONDOWN, WM_RBUTTONUP, WM_RBUTTONDBLCLK = 0x204, 0x205, 0x206
-WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MBUTTONDBLCLK = 0x207, 0x208, 0x209
-WM_CAPTURECHANGED = 0x215
-WM_DPICHANGED = 0x2E0
+TrueColor, AllocNone, InputOutput, ZPixmap, CurrentTime = 4, 0, 1, 2, 0
+CWBackPixel, CWBorderPixel, CWEventMask, CWColormap = 0x2, 0x8, 0x800, 0x2000
+USPosition, PMinSize, PMaxSize = 0x1, 0x10, 0x20
+XA_ATOM, XA_CARDINAL = 4, 6
+PropModeReplace = 0
+G_IO_IN = 1
+KeyPressMask, KeyReleaseMask, ButtonPressMask, ButtonReleaseMask = 0x1, 0x2, 0x4, 0x8
+LeaveWindowMask, PointerMotionMask, ExposureMask, FocusChangeMask = 0x20, 0x40, 0x8000, 0x200000
+SubstructureNotifyMask, SubstructureRedirectMask = 0x80000, 0x100000
+KeyPress, KeyRelease, ButtonPress, ButtonRelease, MotionNotify = 2, 3, 4, 5, 6
+LeaveNotify, FocusIn, FocusOut, Expose, ClientMessage = 8, 9, 10, 12, 33
+NotifyNormal = 0
+ShiftMask, LockMask, ControlMask, Mod1Mask, Mod2Mask = 0x1, 0x2, 0x4, 0x8, 0x10
+Button1Mask, Button2Mask, Button3Mask = 0x100, 0x200, 0x400
+MOTIF_HINTS_DECORATIONS = 0x2
+NET_WM_MOVERESIZE_MOVE = 8
+NET_WM_STATE_REMOVE, NET_WM_STATE_ADD = 0, 1
 
-# Message: (button, mouse up, click count).
-kButtons = {
-    WM_LBUTTONDOWN: (cef.MBT_LEFT, False, 1),
-    WM_LBUTTONDBLCLK: (cef.MBT_LEFT, False, 2),
-    WM_LBUTTONUP: (cef.MBT_LEFT, True, 0),
-    WM_RBUTTONDOWN: (cef.MBT_RIGHT, False, 1),
-    WM_RBUTTONDBLCLK: (cef.MBT_RIGHT, False, 2),
-    WM_RBUTTONUP: (cef.MBT_RIGHT, True, 0),
-    WM_MBUTTONDOWN: (cef.MBT_MIDDLE, False, 1),
-    WM_MBUTTONDBLCLK: (cef.MBT_MIDDLE, False, 2),
-    WM_MBUTTONUP: (cef.MBT_MIDDLE, True, 0),
+kButtons = {1: cef.MBT_LEFT, 2: cef.MBT_MIDDLE, 3: cef.MBT_RIGHT}
+
+# Wheel buttons: (x, y) direction, scrolled the pixels cefclient does for a tick.
+kWheel = {4: (0, 1), 5: (0, -1), 6: (1, 0), 7: (-1, 0)}
+kScrollPixels = 40
+
+# The longest two clicks of a double click are apart, GTK's default.
+kDoubleClickTime = 400
+
+# X keysyms the browser knows by another key code, letters and digits are the same.
+kKeyboardCodes = {
+    0xFF08: 0x08,  # BackSpace
+    0xFF09: 0x09,  # Tab
+    0xFF0D: 0x0D,  # Return
+    0xFF8D: 0x0D,  # KP_Enter
+    0xFF1B: 0x1B,  # Escape
+    0x0020: 0x20,  # space
+    0xFF55: 0x21,  # Page_Up
+    0xFF56: 0x22,  # Page_Down
+    0xFF57: 0x23,  # End
+    0xFF50: 0x24,  # Home
+    0xFF51: 0x25,  # Left
+    0xFF52: 0x26,  # Up
+    0xFF53: 0x27,  # Right
+    0xFF54: 0x28,  # Down
+    0xFF63: 0x2D,  # Insert
+    0xFFFF: 0x2E,  # Delete
+    0xFFE1: 0x10,  # Shift_L
+    0xFFE2: 0x10,  # Shift_R
+    0xFFE3: 0x11,  # Control_L
+    0xFFE4: 0x11,  # Control_R
+    0xFFE9: 0x12,  # Alt_L
+    0xFFEA: 0x12,  # Alt_R
+    0xFFE5: 0x14,  # Caps_Lock
+    0xFF7F: 0x90,  # Num_Lock
+    0xFFAA: 0x6A,  # KP_Multiply
+    0xFFAB: 0x6B,  # KP_Add
+    0xFFAD: 0x6D,  # KP_Subtract
+    0xFFAE: 0x6E,  # KP_Decimal
+    0xFFAF: 0x6F,  # KP_Divide
+    **{0xFFB0 + digit: 0x60 + digit for digit in range(10)},  # KP_0...
+    **{0xFFBE + number: 0x70 + number for number in range(12)},  # F1...
+    **{ord(key): code for key, code in zip(';=,-./`[\\]\'', (0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xDB, 0xDC, 0xDD, 0xDE))},
 }
 
-kKeys = {
-    WM_KEYDOWN: cef.KEYEVENT_RAWKEYDOWN,
-    WM_SYSKEYDOWN: cef.KEYEVENT_RAWKEYDOWN,
-    WM_KEYUP: cef.KEYEVENT_KEYUP,
-    WM_SYSKEYUP: cef.KEYEVENT_KEYUP,
-    WM_CHAR: cef.KEYEVENT_CHAR,
-    WM_SYSCHAR: cef.KEYEVENT_CHAR,
-}
+# Keys that type a control character.
+kCharacters = {0xFF08: 0x08, 0xFF09: 0x09, 0xFF0D: 0x0D, 0xFF8D: 0x0D, 0xFF1B: 0x1B}
 
 # Size of the page in DIPs, the window is this times the monitor scale.
 kWidth, kHeight = 340, 460
 kMargin = 24
 
 
-def LowWord(value: int) -> int:
-    return ctypes.c_short(value & 0xFFFF).value
+def KeyboardCode(keysym: int) -> int:
+    if ord('a') <= keysym <= ord('z'):
+        return keysym - 0x20
+    if ord('A') <= keysym <= ord('Z') or ord('0') <= keysym <= ord('9'):
+        return keysym
+    return kKeyboardCodes.get(keysym, 0)
 
 
-def HighWord(value: int) -> int:
-    return ctypes.c_short(value >> 16 & 0xFFFF).value
+def Character(keysym: int) -> int:
+    if 0x20 <= keysym <= 0x7E or 0xA0 <= keysym <= 0xFF:
+        return keysym
+    if 0xFFB0 <= keysym <= 0xFFB9:
+        return keysym - 0xFFB0 + ord('0')
+    # Unicode keysyms, the browser takes a UTF-16 unit.
+    if keysym & 0xFF000000 == 0x01000000 and keysym & 0xFFFFFF <= 0xFFFF:
+        return keysym & 0xFFFF
+    return kCharacters.get(keysym, 0)
 
 
-def Modifiers(buttons: int = 0) -> int:
+def Modifiers(state: int) -> int:
     modifiers = 0
-    for key, flag in ((VK_SHIFT, cef.EVENTFLAG_SHIFT_DOWN), (VK_CONTROL, cef.EVENTFLAG_CONTROL_DOWN), (VK_MENU, cef.EVENTFLAG_ALT_DOWN)):
-        if GetKeyState(key) & 0x8000:
-            modifiers |= flag
-    for key, flag in ((VK_CAPITAL, cef.EVENTFLAG_CAPS_LOCK_ON), (VK_NUMLOCK, cef.EVENTFLAG_NUM_LOCK_ON)):
-        if GetKeyState(key) & 1:
-            modifiers |= flag
-    for button, flag in (
-        (MK_LBUTTON, cef.EVENTFLAG_LEFT_MOUSE_BUTTON),
-        (MK_RBUTTON, cef.EVENTFLAG_RIGHT_MOUSE_BUTTON),
-        (MK_MBUTTON, cef.EVENTFLAG_MIDDLE_MOUSE_BUTTON),
+    for mask, flag in (
+        (ShiftMask, cef.EVENTFLAG_SHIFT_DOWN),
+        (ControlMask, cef.EVENTFLAG_CONTROL_DOWN),
+        (Mod1Mask, cef.EVENTFLAG_ALT_DOWN),
+        (LockMask, cef.EVENTFLAG_CAPS_LOCK_ON),
+        (Mod2Mask, cef.EVENTFLAG_NUM_LOCK_ON),
+        (Button1Mask, cef.EVENTFLAG_LEFT_MOUSE_BUTTON),
+        (Button2Mask, cef.EVENTFLAG_MIDDLE_MOUSE_BUTTON),
+        (Button3Mask, cef.EVENTFLAG_RIGHT_MOUSE_BUTTON),
     ):
-        if buttons & button:
+        if state & mask:
             modifiers |= flag
     return modifiers
 
@@ -310,37 +370,100 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         cef.CefRenderHandler.__init__(self)
 
         self.browser: cef.CefBrowser | None = None
-        self.cursor = LoadCursorW(None, IDC_ARROW)
-        self.tracking_mouse = False
         self.click_count = 1
+        self.last_click = (0, 0)
 
-        # The pixels go into a bitmap selected into this DC, the layered window shows it.
-        self.dc = CreateCompatibleDC(None)
-        self.bitmap = None
-        self.pixels = memoryview(b'')
-        self.blend = BLENDFUNCTION(0, 0, 255, 1)
+        # A connection of its own, Chromium's is busy with its own windows.
+        self.display = XOpenDisplay(None)
+        assert self.display
+        self.root = XDefaultRootWindow(self.display)
 
-        # Windows calls it as long as the window lives, it has to stay referenced.
-        self.window_procedure = WNDPROC(self.WindowProcedure)
-        instance = GetModuleHandleW(None)
-        window_class = WNDCLASSEXW(
-            ctypes.sizeof(WNDCLASSEXW), CS_DBLCLKS, self.window_procedure, 0, 0, instance, None, self.cursor
+        # Xft.dpi is the scale desktops give X11 apps, 96 is 1.
+        resources = XResourceManagerString(self.display) or b''
+        dpi = re.search(rb'Xft\.dpi:\s*([\d.]+)', resources)
+        self.scale = float(dpi[1]) / 96 if dpi else 1.0
+        self.size = (round(kWidth * self.scale), round(kHeight * self.scale))
+
+        # 32 bits visual, its alpha shows the desktop through.
+        self.visual = XVisualInfo()
+        assert XMatchVisualInfo(self.display, XDefaultScreen(self.display), 32, TrueColor, self.visual)
+        attributes = XSetWindowAttributes()
+        attributes.colormap = XCreateColormap(self.display, self.root, self.visual.visual, AllocNone)
+        attributes.event_mask = (
+            KeyPressMask
+            | KeyReleaseMask
+            | ButtonPressMask
+            | ButtonReleaseMask
+            | LeaveWindowMask
+            | PointerMotionMask
+            | ExposureMask
+            | FocusChangeMask
         )
-        window_class.lpszClassName = 'CefDesktopWidget'
-        RegisterClassExW(ctypes.byref(window_class))
-
-        self.hwnd = CreateWindowExW(
-            WS_EX_LAYERED | WS_EX_TOPMOST, 'CefDesktopWidget', 'Widget', WS_POPUP, 0, 0, 0, 0, None, None, instance, None
+        flags = CWBackPixel | CWBorderPixel | CWEventMask | CWColormap
+        x, y = self.WorkAreaCorner()
+        self.window = XCreateWindow(
+            self.display, self.root, x, y, *self.size, 0, 32, InputOutput, self.visual.visual, flags, attributes
         )
-        self.scale = GetDpiForWindow(self.hwnd) / 96
+        self.colormap = attributes.colormap
+        self.gc = XCreateGC(self.display, self.window, 0, None)
+        self.image: int | None = None
+        self.pixels = (ctypes.c_ubyte * 0)()
 
-        # Top right corner of the desktop.
-        work_area = w.RECT()
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(work_area), 0)
-        x = work_area.right - round((kWidth + kMargin) * self.scale)
-        y = work_area.top + round(kMargin * self.scale)
-        SetWindowPos(self.hwnd, None, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
-        ShowWindow(self.hwnd, SW_SHOWNORMAL)
+        # Placed where it was asked to, at a size of its own and without the
+        # window manager's title bar.
+        XStoreName(self.display, self.window, b'Widget')
+        hints = XSizeHints(USPosition | PMinSize | PMaxSize, x, y, *self.size, *self.size, *self.size)
+        XSetWMNormalHints(self.display, self.window, hints)
+        self.SetProperty('_MOTIF_WM_HINTS', '_MOTIF_WM_HINTS', MOTIF_HINTS_DECORATIONS, 0, 0, 0, 0)
+        self.SetProperty('_NET_WM_STATE', XA_ATOM, self.Atom('_NET_WM_STATE_ABOVE'))
+        self.SetProperty('_NET_WM_PID', XA_CARDINAL, os.getpid())
+
+        # The window manager asks before closing it, Alt+F4 included.
+        protocols = (ctypes.c_ulong * 1)(self.Atom('WM_DELETE_WINDOW'))
+        XSetWMProtocols(self.display, self.window, protocols, 1)
+
+        XMapWindow(self.display, self.window)
+        XFlush(self.display)
+
+        # CEF's message loop is GLib's on Linux, the window's events are read
+        # whenever the X connection has some.
+        self.events = GUnixFDSourceFunc(self.OnXEvents)
+        self.source = g_unix_fd_add(XConnectionNumber(self.display), G_IO_IN, self.events, None)
+
+    def Atom(self, name: str) -> int:
+        return XInternAtom(self.display, name.encode(), False)
+
+    def SetProperty(self, name: str, type: str | int, *values: int) -> None:
+        atom = self.Atom(type) if isinstance(type, str) else type
+        data = (ctypes.c_long * len(values))(*values)
+        XChangeProperty(self.display, self.window, self.Atom(name), atom, 32, PropModeReplace, data, len(values))
+
+    # Top right corner of the desktop, past panels and docks.
+    def WorkAreaCorner(self) -> tuple[int, int]:
+        type, format, count, remaining = ctypes.c_ulong(), ctypes.c_int(), ctypes.c_ulong(), ctypes.c_ulong()
+        data = ctypes.POINTER(ctypes.c_long)()
+        workarea = XInternAtom(self.display, b'_NET_WORKAREA', False)
+        XGetWindowProperty(
+            self.display, self.root, workarea, 0, 4, False, XA_CARDINAL, type, format, count, remaining, data
+        )
+        if count.value >= 4:
+            left, top, width = data[0], data[1], data[2]
+        else:
+            left, top, width = 0, 0, XDisplayWidth(self.display, XDefaultScreen(self.display))
+        if data:
+            XFree(data)
+        return left + width - round((kWidth + kMargin) * self.scale), top + round(kMargin * self.scale)
+
+    # Asks the window manager to change the window, like any app's request.
+    def SendToWindowManager(self, message_type: str, *data: int) -> None:
+        event = XEvent()
+        event.xclient.type = ClientMessage
+        event.xclient.window = self.window
+        event.xclient.message_type = self.Atom(message_type)
+        event.xclient.format = 32
+        event.xclient.data[: len(data)] = data
+        XSendEvent(self.display, self.root, False, SubstructureNotifyMask | SubstructureRedirectMask, event)
+        XFlush(self.display)
 
     def GetLifeSpanHandler(self) -> cef.CefLifeSpanHandler:
         return self
@@ -351,7 +474,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
     def GetRenderHandler(self) -> cef.CefRenderHandler:
         return self
 
-    def MouseEvent(self, x: int, y: int, buttons: int) -> cef.CefMouseEvent:
+    def MouseEvent(self, x: int, y: int, state: int) -> cef.CefMouseEvent:
         # The window has physical pixels, the browser wants DIPs.
         event = cef.CefMouseEvent()
         event.x = round(x / self.scale)
