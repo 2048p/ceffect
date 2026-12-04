@@ -1,23 +1,28 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-"""python -m cef install: downloads the CEF this was built with, the same archive CMakeLists.txt does, and keeps the
+"""python -m cef: install downloads the CEF this was built with, the same archive CMakeLists.txt does, and keeps the
 files a package built from source would have next to _cef."""
 
+from __future__ import annotations
+
+import argparse
 import hashlib
+import os
+import platform
 import shutil
 import sys
 import tarfile
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-from ._binary import CEF_BINARY, FOLDER, INSTALLED, LIBCEF
+import cef
+
+from . import _binary
 
 
-def install() -> int:
-    if (FOLDER / LIBCEF).is_file():
-        print(f'{FOLDER} already has CEF, it was built with it')
-        return 0
+def show_version() -> None:
+    entries = []
 
     if (INSTALLED / LIBCEF).is_file():
         print(f'{INSTALLED.name} is already installed in {INSTALLED.parent}')
