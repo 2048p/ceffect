@@ -1,9 +1,12 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #include "views/cef_view_delegate.h"
 
 #include "include/views/cef_browser_view.h"
 #include "include/views/cef_browser_view_delegate.h"
 
-class PyCefBrowserViewDelegate : public PyCefViewDelegate<CefBrowserViewDelegate>
+class CefBrowserViewDelegatePyToCpp : public CefViewDelegatePyToCpp<CefBrowserViewDelegate>
 {
 public:
     void
@@ -24,64 +27,57 @@ public:
     {
         return Override<CefRefPtr<CefBrowserViewDelegate>>(
                    "GetDelegateForPopupBrowserView", browser_view, settings, client, is_devtools)
-            .value_or(CefBrowserViewDelegate::GetDelegateForPopupBrowserView(browser_view, settings, client, is_devtools));
+            .value_or(this);
     }
 
     bool
     OnPopupBrowserViewCreated(CefRefPtr<CefBrowserView> browser_view, CefRefPtr<CefBrowserView> popup_browser_view,
                               bool is_devtools) override
     {
-        return Override<bool>("OnPopupBrowserViewCreated", browser_view, popup_browser_view, is_devtools)
-            .value_or(CefBrowserViewDelegate::OnPopupBrowserViewCreated(browser_view, popup_browser_view, is_devtools));
+        return Override<bool>("OnPopupBrowserViewCreated", browser_view, popup_browser_view, is_devtools).value_or(false);
     }
 
     ChromeToolbarType
     GetChromeToolbarType(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<ChromeToolbarType>("GetChromeToolbarType", browser_view)
-            .value_or(CefBrowserViewDelegate::GetChromeToolbarType(browser_view));
+        return Override<ChromeToolbarType>("GetChromeToolbarType", browser_view).value_or(CEF_CTT_NONE);
     }
 
     bool
     UseFramelessWindowForPictureInPicture(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>("UseFramelessWindowForPictureInPicture", browser_view)
-            .value_or(CefBrowserViewDelegate::UseFramelessWindowForPictureInPicture(browser_view));
+        return Override<bool>("UseFramelessWindowForPictureInPicture", browser_view).value_or(false);
     }
 
     bool
     AllowMoveForPictureInPicture(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>("AllowMoveForPictureInPicture", browser_view)
-            .value_or(CefBrowserViewDelegate::AllowMoveForPictureInPicture(browser_view));
+        return Override<bool>("AllowMoveForPictureInPicture", browser_view).value_or(false);
     }
 
     bool
     AllowPictureInPictureWithoutUserActivation(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>("AllowPictureInPictureWithoutUserActivation", browser_view)
-            .value_or(CefBrowserViewDelegate::AllowPictureInPictureWithoutUserActivation(browser_view));
+        return Override<bool>("AllowPictureInPictureWithoutUserActivation", browser_view).value_or(false);
     }
 
     bool
     OnGestureCommand(CefRefPtr<CefBrowserView> browser_view, cef_gesture_command_t gesture_command) override
     {
-        return Override<bool>("OnGestureCommand", browser_view, gesture_command)
-            .value_or(CefBrowserViewDelegate::OnGestureCommand(browser_view, gesture_command));
+        return Override<bool>("OnGestureCommand", browser_view, gesture_command).value_or(false);
     }
 
     cef_runtime_style_t
     GetBrowserRuntimeStyle() override
     {
-        return Override<cef_runtime_style_t>("GetBrowserRuntimeStyle")
-            .value_or(CefBrowserViewDelegate::GetBrowserRuntimeStyle());
+        return Override<cef_runtime_style_t>("GetBrowserRuntimeStyle").value_or(CEF_RUNTIME_STYLE_DEFAULT);
     }
 };
 
 void
 BindCefBrowserViewDelegate(py::module_& m)
 {
-    py::class_<CefBrowserViewDelegate, PyCefBrowserViewDelegate, CefViewDelegate, CefRefPtr<CefBrowserViewDelegate>>
+    py::class_<CefBrowserViewDelegate, CefBrowserViewDelegatePyToCpp, CefViewDelegate, CefRefPtr<CefBrowserViewDelegate>>
         delegate(m, "CefBrowserViewDelegate");
 
     delegate

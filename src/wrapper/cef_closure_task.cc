@@ -5,7 +5,6 @@
 
 #include "include/wrapper/cef_closure_task.h"
 
-// A Python callable is the closure of these overloads, None isn't one.
 void
 BindCefClosureTask(py::module_& m)
 {

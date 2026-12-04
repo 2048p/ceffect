@@ -105,8 +105,10 @@ namespace pybind11::detail
             if (!source.data)
                 return none().release();
 
-            return memoryview::from_memory(const_cast<void*>(source.data), static_cast<ssize_t>(source.size), source.readonly)
-                .release();
+            void*   data = const_cast<void*>(source.data);
+            ssize_t size = static_cast<ssize_t>(source.size);
+
+            return memoryview::from_memory(data, size, source.readonly).release();
         }
     };
 

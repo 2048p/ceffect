@@ -85,32 +85,37 @@ public:
     bool
     CanResize(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("CanResize", window).value_or(CefWindowDelegate::CanResize(window));
+        return Override<bool>("CanResize", window).value_or(true);
     }
 
     bool
     CanMaximize(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("CanMaximize", window).value_or(CefWindowDelegate::CanMaximize(window));
+        return Override<bool>("CanMaximize", window).value_or(true);
     }
 
     bool
     CanMinimize(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("CanMinimize", window).value_or(CefWindowDelegate::CanMinimize(window));
+        return Override<bool>("CanMinimize", window).value_or(true);
     }
 
     bool
     CanClose(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("CanClose", window).value_or(CefWindowDelegate::CanClose(window));
+        return Override<bool>("CanClose", window).value_or(true);
     }
 
     bool
     OnAccelerator(CefRefPtr<CefWindow> window, int command_id) override
     {
-        return Override<bool>("OnAccelerator", window, command_id)
-            .value_or(CefWindowDelegate::OnAccelerator(window, command_id));
+        return Override<bool>("OnAccelerator", window, command_id).value_or(false);
+    }
+
+    bool
+    OnKeyEvent(CefRefPtr<CefWindow> window, const CefKeyEvent& event) override
+    {
+        return Override<bool>("OnKeyEvent", window, event).value_or(false);
     }
 
     void
@@ -122,15 +127,14 @@ public:
     cef_runtime_style_t
     GetWindowRuntimeStyle() override
     {
-        return Override<cef_runtime_style_t>("GetWindowRuntimeStyle")
-            .value_or(CefWindowDelegate::GetWindowRuntimeStyle());
+        return Override<cef_runtime_style_t>("GetWindowRuntimeStyle").value_or(CEF_RUNTIME_STYLE_DEFAULT);
     }
 };
 
 void
 BindCefWindowDelegate(py::module_& m)
 {
-    py::class_<CefWindowDelegate, PyCefWindowDelegate, CefPanelDelegate, CefRefPtr<CefWindowDelegate>>(
+    py::class_<CefWindowDelegate, CefWindowDelegatePyToCpp, CefPanelDelegate, CefRefPtr<CefWindowDelegate>>(
         m, "CefWindowDelegate")
         .def(py::init<>())
         .def("OnWindowCreated",              &CefWindowDelegate::OnWindowCreated)
@@ -150,6 +154,7 @@ BindCefWindowDelegate(py::module_& m)
         .def("CanMinimize",                  &CefWindowDelegate::CanMinimize)
         .def("CanClose",                     &CefWindowDelegate::CanClose)
         .def("OnAccelerator",                &CefWindowDelegate::OnAccelerator)
+        .def("OnKeyEvent",                   &CefWindowDelegate::OnKeyEvent)
         .def("OnThemeColorsChanged",         &CefWindowDelegate::OnThemeColorsChanged)
         .def("GetWindowRuntimeStyle",        &CefWindowDelegate::GetWindowRuntimeStyle);
 }

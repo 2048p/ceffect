@@ -70,7 +70,8 @@ class CefPyContainerArgument
 public:
     using Python = std::conditional_t<kIsCefPyDict<T>, py::dict, py::list>;
 
-    explicit CefPyContainerArgument(Python container) : container_(std::move(container)), value_(container_.template cast<T>())
+    explicit CefPyContainerArgument(Python container)
+        : container_(std::move(container)), value_(container_.template cast<T>())
     {
     }
 

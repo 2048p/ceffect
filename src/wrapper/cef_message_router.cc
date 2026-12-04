@@ -67,10 +67,11 @@ BindCefMessageRouter(py::module_& m)
 
     handler
         .def(py::init<>())
-        .def("OnQuery", py::overload_cast<CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, int64_t, const CefString&, bool,
-                                          CefRefPtr<Callback>>(&Handler::OnQuery))
-        .def("OnQuery", [](Handler& self, CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int64_t query_id,
-                           CefRefPtr<CefBinaryBuffer> request, bool persistent, CefRefPtr<Callback> callback)
+        .def("OnQuery",         py::overload_cast<CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, int64_t, const CefString&,
+                                                  bool, CefRefPtr<Callback>>(&Handler::OnQuery))
+        .def("OnQuery",         [](Handler& self, CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
+                                   int64_t query_id, CefRefPtr<CefBinaryBuffer> request, bool persistent,
+                                   CefRefPtr<Callback> callback)
         {
             return self.OnQuery(browser, frame, query_id, request, persistent, callback);
         })

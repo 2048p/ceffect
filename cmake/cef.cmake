@@ -3,8 +3,10 @@
 
 set(CEF_VERSION "150.0.25+g326fdac+chromium-150.0.7871.290")
 
+set(CEF_URL "https://cef-builds.spotifycdn.com/cef_binary_${CEF_VERSION}_${CEF_PLATFORM}_minimal.tar.bz2")
+
 # The CDN reads "+" as a space.
-string(REPLACE "+" "%2B" CEF_URL "https://cef-builds.spotifycdn.com/cef_binary_${CEF_VERSION}_${CEF_PLATFORM}_minimal.tar.bz2")
+string(REPLACE "+" "%2B" CEF_URL "${CEF_URL}")
 
 # Download only, CEF's own CMakeLists.txt builds the samples.
 include(FetchContent)
