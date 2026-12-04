@@ -1,0 +1,78 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
+#pragma once
+
+#include <pybind11/pybind11.h>
+
+#include <atomic>
+#include <utility>
+
+#include "python/call.h"
+#include "python/type_casters.h"
+
+namespace py = pybind11;
+
+// Calls Python's override of |name| on |self|, nothing comes back when there's none.
+template <class Return = void, class Self, class... Args>
+CefPyResult<Return>
+CefPyCallOverride(const Self* self, const char* name, Args&&... args)
+{
+    py::gil_scoped_acquire gil;
+
+    if (py::function override = py::get_override(self, name))
+        return CefPyCall<Return>(override, name, std::forward<Args>(args)...);
+
+    if constexpr (!std::is_void_v<Return>)
+        return std::nullopt;
+}
+
+// A CEF class implemented in Python, CEF's references keep its Python object alive.
+template <class T>
+class CefPyToCppRefCounted : public T
+{
+public:
+    void
+    AddRef() const override
+    {
+        if (count_.fetch_add(1, std::memory_order_relaxed) == 1)
+            KeepAlive();
+    }
+
+    bool
+    Release() const override
+    {
+        int count = count_.fetch_sub(1, std::memory_order_acq_rel);
+
+        if (count == 1)
+        {
+            delete this;
+            return true;
+        }
+
+        if (count == 2)
+            KeepAlive();
+
+        return false;
+    }
+
+    bool
+    HasOneRef() const override
+    {
+        return count_.load(std::memory_order_acquire) == 1;
+    }
+
+    bool
+    HasAtLeastOneRef() const override
+    {
+        return count_.load(std::memory_order_acquire) >= 1;
+    }
+
+protected:
+    template <class Return = void, class... Args>
+    CefPyResult<Return>
+    Override(const char* name, Args&&... args) const
+    {
+        return CefPyCallOverride<Return>(static_cast<const T*>(this), name, std::forward<Args>(args)...);
+    }
+
