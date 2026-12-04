@@ -635,59 +635,11 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
                 self.size = (width, height)
                 XResizeWindow(self.display, self.window, width, height)
 
-  li.done span { color: #667; text-decoration: line-through; }
-  li button { border: 0; background: none; color: #667; cursor: pointer; visibility: hidden; }
-  li:hover button { visibility: visible; }
-</style>
-</head>
-<body>
-<div class="card">
-  <header id="header">
-    <div id="time"></div>
-    <div id="date"></div>
-    <div class="buttons">
-      <button id="pin" class="on" title="Keep on top">&#9650;</button>
-      <button id="close" title="Close">&#10005;</button>
-    </div>
-  </header>
-  <form id="form"><input type="text" id="task" placeholder="Add a task and press Enter" autocomplete="off"></form>
-  <ul id="list"></ul>
-</div>
-<script>
-function tick() {
-  const now = new Date();
-  document.getElementById('time').textContent = now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
-  document.getElementById('date').textContent = now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'});
-}
-tick();
-setInterval(tick, 1000);
-
-function add(text) {
-  const item = document.createElement('li');
-  item.innerHTML = '<input type="checkbox"><span></span><button title="Remove">&#10005;</button>';
-  item.querySelector('span').textContent = text;
-  item.querySelector('input').onchange = event => item.classList.toggle('done', event.target.checked);
-  item.querySelector('button').onclick = () => item.remove();
-  document.getElementById('list').append(item);
-}
-['Drag me by the clock', 'Type a task below', 'Scroll the list with the wheel'].forEach(add);
-
-document.getElementById('form').onsubmit = event => {
-  event.preventDefault();
-  const task = document.getElementById('task');
-  if (task.value.trim()) add(task.value.trim());
-  task.value = '';
-};
-document.getElementById('header').onmousedown = event => {
-  if (event.button === 0 && !event.target.closest('button')) widget.drag();
-};
-document.getElementById('pin').onclick = event => widget.pin(event.currentTarget.classList.toggle('on'));
-document.getElementById('close').onclick = () => widget.close();
-</script>
-</body>
-</html>
-"""
-
-
-if __name__ == '__main__':
-    sys.exit(main())
+        # The window takes premultiplied ARGB, the bytes of which are the
+        # browser's BGRA. Only what changed goes to the X server.
+        memoryview(self.pixels).cast('B')[:] = buffer
+        for rect in dirtyRects:
+            XPutImage(
+                self.display, self.window, self.gc, self.image, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height
+            )
+        XFlush(self.display)

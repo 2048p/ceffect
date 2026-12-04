@@ -7,10 +7,26 @@ Installed as ``ceffect``, imported as ``cef``.
 The API is a 1 to 1 translation of CEF: same names, same signatures and the same documentation,
 so the `CEF docs <https://cef-builds.spotifycdn.com/docs/stable.html>`_ apply directly.
 
+Linux
+-----
+
+x64 with X11 (Wayland desktops run it through XWayland). CEF needs a few of the desktop's libraries, most
+desktops already have them:
+
+.. code:: sh
+
+    # Debian, Ubuntu, Pop!_OS, Mint
+    sudo apt install libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libpango-1.0-0 libcairo2 libasound2
+    # Fedora, RHEL, Rocky, Alma
+    sudo dnf install nss at-spi2-atk cups-libs mesa-libgbm libxkbcommon libXcomposite libXdamage libXrandr pango cairo alsa-lib
+    # Arch, Manjaro
+    sudo pacman -S --needed nss at-spi2-core libcups mesa libxkbcommon libxcomposite libxdamage libxrandr pango cairo alsa-lib
+
 Building
 --------
 
-Requires `uv <https://docs.astral.sh/uv/>`_ and the Visual Studio Build Tools with the C++ workload.
+Requires `uv <https://docs.astral.sh/uv/>`_ and a C++ compiler: the Visual Studio Build Tools with the C++ workload
+on Windows, GCC on Linux.
 
 .. code:: sh
 

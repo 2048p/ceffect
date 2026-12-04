@@ -3,7 +3,7 @@ requires = ["scikit-build-core>=0.11", "pybind11>=3"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "cef.py"
+name = "ceffect"
 version = "0.1.0"
 description = "Bindings for the Chromium Embedded Framework (CEF) in Python."
 readme = { file = "README.rst", content-type = "text/x-rst" }
@@ -15,6 +15,7 @@ classifiers = [
     "Intended Audience :: Developers",
     "Natural Language :: English",
     "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: C++",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -29,7 +30,7 @@ classifiers = [
 ]
 
 [project.urls]
-"Issue tracker" = "https://github.com/mrcingo/cef.py/issues"
+"Issue tracker" = "https://github.com/mrcingo/ceffect/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -47,6 +48,9 @@ skip-string-normalization = true
 
 [tool.ruff]
 line-length = 125
+
+[tool.ruff.lint.per-file-ignores]
+"cef/_cef/__init__.pyi" = ["F403"]
 
 [tool.ruff.format]
 line-ending = "lf"

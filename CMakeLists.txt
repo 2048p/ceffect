@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.28)
 
-project(ceffect LANGUAGES CXX)
+project(ceffect LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
@@ -43,15 +43,20 @@ add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
 
 # Everything needed to use CEF goes through the wrapper.
 target_include_directories(libcef_dll_wrapper PUBLIC "${CEF_INCLUDE_PATH}")
-target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}" ${CEF_STANDARD_LIBS})
+target_link_libraries     (libcef_dll_wrapper PUBLIC "${CEF_LIB_RELEASE}")
 
 # NOMINMAX because windows.h defines min and max as macros, breaking the C++
 # headers. MSVC makes every enum an int, even CEF's flags past 0x7FFFFFFF, and
 # Python's IntFlag can't take them negative, /Zc:enumTypes makes those unsigned
-# like the standard.
+# like the standard. On Linux CEF's standard libs are just X11, which nothing
+# here calls. GCC only emits the RTTI of the wrapper's own classes
+# (CefStreamResourceHandler...) in the wrapper, and pybind11 needs it.
 if(WIN32)
     target_compile_definitions(libcef_dll_wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
     target_compile_options    (libcef_dll_wrapper PUBLIC /Zc:enumTypes)
+    target_link_libraries     (libcef_dll_wrapper PUBLIC ${CEF_STANDARD_LIBS})
+else()
+    target_compile_options    (libcef_dll_wrapper PRIVATE -frtti)
 endif()
 
 # For development, CEF's DCHECKs catch what a release build lets through: calls on
@@ -66,7 +71,8 @@ endif()
 # launch python.exe again. It runs the main script there with the Python that
 # started it, delay loaded since it lives wherever that Python is installed. CEF
 # delay loads DLLs it never imports (LNK4199). On Linux it just execs that Python,
-# the zygote forks every other process from there.
+# the zygote forks every other process from there. Linking an executable would
+# want libcef's own libraries (NSS, ALSA...) on the build machine too.
 if(WIN32)
     find_package(Python REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
 
@@ -84,6 +90,7 @@ else()
     find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
 
     add_executable(cef_subprocess src/subprocess_linux.cpp)
+    target_link_options  (cef_subprocess PRIVATE -Wl,--allow-shlib-undefined)
 endif()
 
 SET_EXECUTABLE_TARGET_PROPERTIES(cef_subprocess)
@@ -115,3 +122,9 @@ list(TRANSFORM CEF_BINARY_FILES PREPEND "${CEF_BINARY_DIR_RELEASE}/")
 install(TARGETS   _cef cef_subprocess    DESTINATION cef)
 install(FILES     ${CEF_BINARY_FILES}    DESTINATION cef)
 install(DIRECTORY "${CEF_RESOURCE_DIR}/" DESTINATION cef)
+
+# CEF's libcef.so comes with 1.1 GB of symbols and debug info pointing at .dwo
+# files it doesn't ship, libcef.dll has neither.
+if(NOT WIN32)
+    install(CODE "execute_process(COMMAND \"${CMAKE_STRIP}\" --strip-unneeded \"\${CMAKE_INSTALL_PREFIX}/cef/libcef.so\")")
+endif()
