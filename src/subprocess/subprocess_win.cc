@@ -5,20 +5,19 @@
 
 #include <Python.h>
 
-#include <cstdlib>
 #include <string>
 #include <vector>
 
 #include "include/capi/cef_app_capi.h"
 #include "include/cef_api_hash.h"
 
-int APIENTRY
-wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
+static int
+RunCefSubprocess(HINSTANCE instance)
 {
-    std::wstring python(32768, L'\0');
-    python.resize(GetEnvironmentVariableW(L"CEFFECT_SUBPROCESS", python.data(), static_cast<DWORD>(python.size())));
+    std::wstring_view argument = L"--libcef-path=";
+    const wchar_t*    path     = nullptr;
 
-    if (python.empty())
+    for (int i = 1; i < __argc; ++i)
     {
         std::wstring_view argument = L"--libcef-path=";
         const wchar_t*    path     = nullptr;
