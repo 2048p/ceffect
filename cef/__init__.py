@@ -20,13 +20,11 @@ from collections import namedtuple
 
 from . import _binary
 
-try:
+# python -m cef imports this first, and installing CEF is what it's for.
+_cli_without_cef = sys.argv[0] == '-m' and _binary.find() is None
+
+if not _cli_without_cef:
     _binary.load()
-except ImportError:
-    # python -m cef imports this first, and installing CEF is what it's for.
-    if sys.argv[0] != '-m':
-        raise
-else:
     from ._cef import *  # noqa: F403
 
 VersionInfo = namedtuple('VersionInfo', 'major minor micro releaselevel serial')
