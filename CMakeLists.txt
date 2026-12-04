@@ -7,15 +7,16 @@ project(ceffect)
 
 set(CMAKE_CXX_STANDARD 20)
 
-include(cmake/cef.cmake)
-
-# cef_subprocess embeds Python on Windows to run the main script.
 if(WIN32)
-    find_package(Python REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
+    set(CEF_OS "win")
 else()
-    find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
+    set(CEF_OS "linux")
 endif()
 
+include(cmake/${CEF_OS}.cmake)
+include(cmake/cef.cmake)
+
+find_package(Python REQUIRED COMPONENTS ${CEF_PYTHON_COMPONENTS})
 find_package(pybind11 CONFIG REQUIRED)
 
 add_subdirectory(src)

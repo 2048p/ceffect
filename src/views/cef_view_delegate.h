@@ -1,3 +1,6 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #pragma once
 
 #include "cef_python.h"
@@ -5,34 +8,32 @@
 #include "include/views/cef_view.h"
 #include "include/views/cef_view_delegate.h"
 
-// Every delegate derives from CefViewDelegate, so its methods are overridable
-// from all of them.
 template <class T>
-class PyCefViewDelegate : public PyRefCounted<T>
+class CefViewDelegatePyToCpp : public CefPyToCppRefCounted<T>
 {
 public:
     CefSize
     GetPreferredSize(CefRefPtr<CefView> view) override
     {
-        return this->template Override<CefSize>("GetPreferredSize", view).value_or(T::GetPreferredSize(view));
+        return this->template Override<CefSize>("GetPreferredSize", view).value_or(CefSize());
     }
 
     CefSize
     GetMinimumSize(CefRefPtr<CefView> view) override
     {
-        return this->template Override<CefSize>("GetMinimumSize", view).value_or(T::GetMinimumSize(view));
+        return this->template Override<CefSize>("GetMinimumSize", view).value_or(CefSize());
     }
 
     CefSize
     GetMaximumSize(CefRefPtr<CefView> view) override
     {
-        return this->template Override<CefSize>("GetMaximumSize", view).value_or(T::GetMaximumSize(view));
+        return this->template Override<CefSize>("GetMaximumSize", view).value_or(CefSize());
     }
 
     int
     GetHeightForWidth(CefRefPtr<CefView> view, int width) override
     {
-        return this->template Override<int>("GetHeightForWidth", view, width).value_or(T::GetHeightForWidth(view, width));
+        return this->template Override<int>("GetHeightForWidth", view, width).value_or(0);
     }
 
     void
