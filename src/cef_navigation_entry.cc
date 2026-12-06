@@ -8,7 +8,9 @@
 void
 BindCefNavigationEntry(py::module_& m)
 {
-    py::class_<CefNavigationEntry, CefRefPtr<CefNavigationEntry>> entry(m, "CefNavigationEntry");
+    py::class_<
+        CefNavigationEntry,
+        CefRefPtr<CefNavigationEntry>> entry(m, "CefNavigationEntry");
 
     entry
         .def("IsValid",           &CefNavigationEntry::IsValid)

@@ -43,7 +43,9 @@ BindCefRequest(py::module_& m)
     request.attr("ResourceType")   = m.attr("cef_resource_type_t");
     request.attr("TransitionType") = m.attr("cef_transition_type_t");
 
-    py::class_<CefPostDataElement, CefRefPtr<CefPostDataElement>> element(m, "CefPostDataElement");
+    py::class_<
+        CefPostDataElement,
+        CefRefPtr<CefPostDataElement>> element(m, "CefPostDataElement");
 
     element
         .def_static("Create", &CefPostDataElement::Create)

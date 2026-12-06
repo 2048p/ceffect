@@ -8,7 +8,9 @@
 void
 BindCefSharedMemoryRegion(py::module_& m)
 {
-    py::class_<CefSharedMemoryRegion, CefRefPtr<CefSharedMemoryRegion>>(m, "CefSharedMemoryRegion", py::buffer_protocol())
+    py::class_<
+        CefSharedMemoryRegion,
+        CefRefPtr<CefSharedMemoryRegion>>(m, "CefSharedMemoryRegion", py::buffer_protocol())
         .def_buffer(CefPyBufferOf(&CefSharedMemoryRegion::Memory, &CefSharedMemoryRegion::Size, true, "invalid region"))
         .def("IsValid", &CefSharedMemoryRegion::IsValid)
         .def("Size",    &CefSharedMemoryRegion::Size)

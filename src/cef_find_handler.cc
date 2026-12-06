@@ -9,17 +9,31 @@ class CefFindHandlerPyToCpp : public CefPyToCppRefCounted<CefFindHandler>
 {
 public:
     void
-    OnFindResult(CefRefPtr<CefBrowser> browser, int identifier, int count, const CefRect& selectionRect,
-                 int activeMatchOrdinal, bool finalUpdate) override
+    OnFindResult(CefRefPtr<CefBrowser> browser,
+                 int                   identifier,
+                 int                   count,
+                 const CefRect&        selectionRect,
+                 int                   activeMatchOrdinal,
+                 bool                  finalUpdate) override
     {
-        Override("OnFindResult", browser, identifier, count, selectionRect, activeMatchOrdinal, finalUpdate);
+        Override(
+            "OnFindResult",
+            browser,
+            identifier,
+            count,
+            selectionRect,
+            activeMatchOrdinal,
+            finalUpdate);
     }
 };
 
 void
 BindCefFindHandler(py::module_& m)
 {
-    py::class_<CefFindHandler, CefFindHandlerPyToCpp, CefRefPtr<CefFindHandler>>(m, "CefFindHandler")
+    py::class_<
+        CefFindHandler,
+        CefFindHandlerPyToCpp,
+        CefRefPtr<CefFindHandler>>(m, "CefFindHandler")
         .def(py::init<>())
         .def("OnFindResult", &CefFindHandler::OnFindResult);
 }

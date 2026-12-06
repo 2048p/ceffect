@@ -20,7 +20,10 @@ BindCefDOM(py::module_& m)
 {
     py::module_ builtins = py::module_::import("builtins");
 
-    py::class_<CefDOMVisitor, CefDOMVisitorPyToCpp, CefRefPtr<CefDOMVisitor>>(m, "CefDOMVisitor")
+    py::class_<
+        CefDOMVisitor,
+        CefDOMVisitorPyToCpp,
+        CefRefPtr<CefDOMVisitor>>(m, "CefDOMVisitor")
         .def(py::init<>())
         .def("Visit", &CefDOMVisitor::Visit);
 
