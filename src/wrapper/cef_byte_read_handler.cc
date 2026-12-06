@@ -34,14 +34,18 @@ CreateByteReadHandler(py::buffer bytes, size_t size, py::object source)
     CefPyBuffer<const void> data = bytes.cast<CefPyBuffer<const void>>();
     data.CheckSize(size);
 
-    auto* pointer = static_cast<const unsigned char*>(data.data);
-
-    return new CefByteReadHandler(pointer, size, new CefPyBytesSource(std::move(data), source));
+    return new CefByteReadHandler(
+        static_cast<const unsigned char*>(data.data),
+        size,
+        new CefPyBytesSource(std::move(data), source));
 }
 
 void
 BindCefByteReadHandler(py::module_& m)
 {
-    py::class_<CefByteReadHandler, CefReadHandler, CefRefPtr<CefByteReadHandler>>(m, "CefByteReadHandler")
+    py::class_<
+        CefByteReadHandler,
+        CefReadHandler,
+        CefRefPtr<CefByteReadHandler>>(m, "CefByteReadHandler")
         .def(py::init(&CreateByteReadHandler));
 }

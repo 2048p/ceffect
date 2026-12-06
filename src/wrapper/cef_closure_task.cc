@@ -10,8 +10,20 @@ BindCefClosureTask(py::module_& m)
 {
     using Closure = const base::RepeatingClosure&;
 
-    m.def("CefCreateClosureTask", py::overload_cast<Closure>(&CefCreateClosureTask), py::arg().none(false));
-    m.def("CefPostTask",          py::overload_cast<CefThreadId, Closure>(&CefPostTask), py::arg(), py::arg().none(false));
-    m.def("CefPostDelayedTask",   py::overload_cast<CefThreadId, Closure, int64_t>(&CefPostDelayedTask),
-                                  py::arg(), py::arg().none(false), py::arg());
+    // The closure can't be None, CEF would run a null callback.
+    m.def(
+        "CefCreateClosureTask",
+        py::overload_cast<Closure>(&CefCreateClosureTask),
+        py::arg().none(false));
+    m.def(
+        "CefPostTask",
+        py::overload_cast<CefThreadId, Closure>(&CefPostTask),
+        py::arg(),
+        py::arg().none(false));
+    m.def(
+        "CefPostDelayedTask",
+        py::overload_cast<CefThreadId, Closure, int64_t>(&CefPostDelayedTask),
+        py::arg(),
+        py::arg().none(false),
+        py::arg());
 }
