@@ -3,14 +3,6 @@
 
 #include "cef_python.h"
 
-static void
-Swap(CefPyRefPtr& self, CefPyRefPtr& r)
-{
-    py::object value = self.Get();
-    self.Set(r.Get());
-    r.Set(value);
-}
-
 void
 BindCefPtr(py::module_& m)
 {
@@ -19,13 +11,13 @@ BindCefPtr(py::module_& m)
     pointer
         .def(py::init<>())
         .def(py::init<py::object>())
-        .def("get",            &CefPyRefPtr::Get)
-        .def("reset",          [](CefPyRefPtr& self) { self.Set(py::none()); })
-        .def("swap",           &Swap)
-        .def("__bool__",       [](const CefPyRefPtr& self) { return !self.Get().is_none(); })
-        .def("__eq__",         [](const CefPyRefPtr& self, const CefPyRefPtr& other) { return self.Get().is(other.Get()); })
-        .def("__eq__",         [](const CefPyRefPtr& self, py::object other) { return self.Get().is(other); })
-        .def_property("value", &CefPyRefPtr::Get, &CefPyRefPtr::Set);
+        .def("get",            [](const CefPyRefPtr& self) { return self.value; })
+        .def("reset",          [](CefPyRefPtr& self) { self.value = py::none(); })
+        .def("swap",           [](CefPyRefPtr& self, CefPyRefPtr& r) { std::swap(self.value, r.value); })
+        .def("__bool__",       [](const CefPyRefPtr& self) { return !self.value.is_none(); })
+        .def("__eq__",         [](const CefPyRefPtr& self, const CefPyRefPtr& other) { return self.value.is(other.value); })
+        .def("__eq__",         [](const CefPyRefPtr& self, py::object other) { return self.value.is(other); })
+        .def_readwrite("value", &CefPyRefPtr::value);
 
     pointer.attr("__class_getitem__") = py::module_::import("builtins").attr("classmethod")(
         py::module_::import("types").attr("GenericAlias"));
