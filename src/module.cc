@@ -3,77 +3,7 @@
 
 #include "cef_python.h"
 
-#include <string>
-
-#if defined(OS_WIN)
-#include <fcntl.h>
-#include <io.h>
-#endif
-
-#include "include/internal/cef_logging_internal.h"
-
-#if defined(OS_WIN)
-static py::object
-BrowserStderr()
-{
-    std::wstring value(64, L'\0');
-    value.resize(GetEnvironmentVariableW(L"CEFFECT_STDERR", value.data(), static_cast<DWORD>(value.size())));
-
-    size_t separator = value.find(L'|');
-
-    if (separator == std::wstring::npos)
-        return py::none();
-
-    HANDLE browser   = OpenProcess(PROCESS_DUP_HANDLE, FALSE, std::stoul(value.substr(0, separator)));
-    HANDLE source    = reinterpret_cast<HANDLE>(std::stoull(value.substr(separator + 1)));
-    HANDLE duplicate = nullptr;
-
-    if (!browser)
-        return py::none();
-
-    BOOL duplicated = DuplicateHandle(browser, source, GetCurrentProcess(), &duplicate, 0, FALSE, DUPLICATE_SAME_ACCESS);
-    CloseHandle(browser);
-
-    int descriptor = duplicated ? _open_osfhandle(reinterpret_cast<intptr_t>(duplicate), _O_WRONLY) : -1;
-
-    if (descriptor < 0)
-    {
-        if (duplicated)
-            CloseHandle(duplicate);
-
-        return py::none();
-    }
-
-    return py::module_::import("io").attr("open")(descriptor, "w", py::arg("encoding") = "utf-8",
-                                                  py::arg("errors") = "backslashreplace", py::arg("buffering") = 1);
-}
-#endif
-
-class LogWriter
-{
-public:
-    size_t
-    write(const std::string& text)
-    {
-        buffer_ += text;
-        return text.size();
-    }
-
-    void
-    flush()
-    {
-        while (!buffer_.empty() && buffer_.back() == '\n')
-            buffer_.pop_back();
-
-        if (!buffer_.empty())
-            cef_log("python", 0, LOGSEVERITY_ERROR, buffer_.c_str());
-
-        buffer_.clear();
-    }
-
-private:
-    std::string buffer_;
-};
+#include "python/stderr.h"
 
 // A class goes after its bases and the enums it names.
 #if defined(OS_WIN)
@@ -141,6 +71,7 @@ private:
     BIND(CefRenderProcessHandler)        \
     BIND(CefClient)                      \
     BIND(CefBrowserProcessHandler)       \
+    BIND(CefVersionInfo)                 \
     BIND(CefApp)                         \
     BIND(CefDisplay)                     \
     BIND(CefView)                        \
@@ -162,18 +93,5 @@ PYBIND11_MODULE(_cef, m)
     CEF_BINDINGS(CALL)
 #undef CALL
 
-    py::class_<LogWriter>(m, "_LogWriter")
-        .def(py::init<>())
-        .def("write", &LogWriter::write)
-        .def("flush", &LogWriter::flush);
-
-    py::module_ sys = py::module_::import("sys");
-
-#if defined(OS_WIN)
-    if (sys.attr("stderr").is_none())
-        sys.attr("stderr") = BrowserStderr();
-#endif
-
-    if (sys.attr("stderr").is_none())
-        sys.attr("stderr") = m.attr("_LogWriter")();
+    CefPyRedirectStderr(m);
 }
