@@ -57,8 +57,9 @@ public:
 
         this->def_property(
             name,
-            pybind11::cpp_function([field](T& self) -> Wrapper& { return static_cast<Wrapper&>(self.*field); },
-                                   pybind11::return_value_policy::reference_internal),
+            pybind11::cpp_function(
+                [field](T& self) -> Wrapper& { return static_cast<Wrapper&>(self.*field); },
+                pybind11::return_value_policy::reference_internal),
             [field](T& self, const Wrapper& value) { self.*field = value; }
         );
         return *this;

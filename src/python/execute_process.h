@@ -7,4 +7,6 @@
 
 // CefExecuteProcess, ending the zygote's children before they return into Python.
 int
-CefPyExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void* windows_sandbox_info);
+CefPyExecuteProcess(const CefMainArgs&  args,
+                    CefRefPtr<CefApp>   application,
+                    void*               windows_sandbox_info);

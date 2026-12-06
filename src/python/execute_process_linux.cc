@@ -32,10 +32,12 @@ FlushPythonStreams()
     }
 }
 
-// The zygote and its children can come back with a stack canary of their own, Python's frames
-// would fail their check on return.
+// The zygote and its children can come back with a stack canary of their
+// own, Python's frames would fail their check on return.
 NO_STACK_PROTECTOR int
-CefPyExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void* windows_sandbox_info)
+CefPyExecuteProcess(const CefMainArgs&  args,
+                    CefRefPtr<CefApp>   application,
+                    void*               windows_sandbox_info)
 {
     pid_t          process = getpid();
     std::uintptr_t canary  = GetStackCanary();

@@ -20,7 +20,9 @@ CefPyAssertReleasedAtExit()
         PyTypeObject* type = Py_TYPE(instance);
         const auto&   info = py::detail::all_type_info(type);
 
-        if (info.size() == 1 && info[0]->type == type && info[0]->holder_enum_v == py::detail::holder_enum_t::custom_holder)
+        if (info.size() == 1 &&
+            info[0]->type == type &&
+            info[0]->holder_enum_v == py::detail::holder_enum_t::custom_holder)
             shutdown_checker::AssertNotShutdown();
     }
 }
