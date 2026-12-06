@@ -57,13 +57,14 @@ class Download:
         # python -m cef install downloads.
         import pooch
 
-        path = pooch.retrieve(
-            self.url,
-            f'sha1:{self.sha1}',
-            path=folder.path,
-            progressbar=True,
+        return Path(
+            pooch.retrieve(
+                self.url,
+                f'sha1:{self.sha1}',
+                path=folder.path,
+                progressbar=True,
+            )
         )
-        return Path(path)
 
 
 class ArchiveDownload(Download):
