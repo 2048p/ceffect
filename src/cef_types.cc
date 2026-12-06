@@ -20,8 +20,7 @@ BindCefTypes(py::module_& m)
         .value("LOGSEVERITY_ERROR",   LOGSEVERITY_ERROR)
         .value("LOGSEVERITY_FATAL",   LOGSEVERITY_FATAL)
         .value("LOGSEVERITY_DISABLE", LOGSEVERITY_DISABLE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_log_items_t>(m, "cef_log_items_t", "enum.IntFlag")
         .value("LOG_ITEMS_DEFAULT",          LOG_ITEMS_DEFAULT)
@@ -30,22 +29,19 @@ BindCefTypes(py::module_& m)
         .value("LOG_ITEMS_FLAG_THREAD_ID",   LOG_ITEMS_FLAG_THREAD_ID)
         .value("LOG_ITEMS_FLAG_TIME_STAMP",  LOG_ITEMS_FLAG_TIME_STAMP)
         .value("LOG_ITEMS_FLAG_TICK_COUNT",  LOG_ITEMS_FLAG_TICK_COUNT)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_state_t>(m, "cef_state_t", "enum.IntEnum")
         .value("STATE_DEFAULT",  STATE_DEFAULT)
         .value("STATE_ENABLED",  STATE_ENABLED)
         .value("STATE_DISABLED", STATE_DISABLED)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_runtime_style_t>(m, "cef_runtime_style_t", "enum.IntEnum")
         .value("CEF_RUNTIME_STYLE_DEFAULT", CEF_RUNTIME_STYLE_DEFAULT)
         .value("CEF_RUNTIME_STYLE_CHROME",  CEF_RUNTIME_STYLE_CHROME)
         .value("CEF_RUNTIME_STYLE_ALLOY",   CEF_RUNTIME_STYLE_ALLOY)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_errorcode_t> errorcode(m, "cef_errorcode_t", "enum.IntEnum");
     errorcode.value("ERR_NONE", ERR_NONE);
@@ -79,8 +75,7 @@ BindCefTypes(py::module_& m)
         .value("TT_SERVER_REDIRECT_FLAG", TT_SERVER_REDIRECT_FLAG)
         .value("TT_IS_REDIRECT_MASK",     TT_IS_REDIRECT_MASK)
         .value("TT_QUALIFIER_MASK",       TT_QUALIFIER_MASK)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_uri_unescape_rule_t>(m, "cef_uri_unescape_rule_t", "enum.IntFlag")
         .value("UU_NONE",                                     UU_NONE)
@@ -89,8 +84,7 @@ BindCefTypes(py::module_& m)
         .value("UU_PATH_SEPARATORS",                          UU_PATH_SEPARATORS)
         .value("UU_URL_SPECIAL_CHARS_EXCEPT_PATH_SEPARATORS", UU_URL_SPECIAL_CHARS_EXCEPT_PATH_SEPARATORS)
         .value("UU_REPLACE_PLUS_WITH_SPACE",                  UU_REPLACE_PLUS_WITH_SPACE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_thread_id_t>(m, "cef_thread_id_t", "enum.IntEnum")
         .value("TID_UI",                 TID_UI)
@@ -101,8 +95,7 @@ BindCefTypes(py::module_& m)
         .value("TID_IO",                 TID_IO)
         .value("TID_RENDERER",           TID_RENDERER)
         .value("TID_NUM_VALUES",         TID_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_chrome_toolbar_type_t>(m, "cef_chrome_toolbar_type_t", "enum.IntEnum")
         .value("CEF_CTT_UNKNOWN",    CEF_CTT_UNKNOWN)
@@ -110,8 +103,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_CTT_NORMAL",     CEF_CTT_NORMAL)
         .value("CEF_CTT_LOCATION",   CEF_CTT_LOCATION)
         .value("CEF_CTT_NUM_VALUES", CEF_CTT_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_show_state_t>(m, "cef_show_state_t", "enum.IntEnum")
         .value("CEF_SHOW_STATE_NORMAL",     CEF_SHOW_STATE_NORMAL)
@@ -120,14 +112,12 @@ BindCefTypes(py::module_& m)
         .value("CEF_SHOW_STATE_FULLSCREEN", CEF_SHOW_STATE_FULLSCREEN)
         .value("CEF_SHOW_STATE_HIDDEN",     CEF_SHOW_STATE_HIDDEN)
         .value("CEF_SHOW_STATE_NUM_VALUES", CEF_SHOW_STATE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_gesture_command_t>(m, "cef_gesture_command_t", "enum.IntEnum")
         .value("CEF_GESTURE_COMMAND_BACK",    CEF_GESTURE_COMMAND_BACK)
         .value("CEF_GESTURE_COMMAND_FORWARD", CEF_GESTURE_COMMAND_FORWARD)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_scheme_options_t>(m, "cef_scheme_options_t", "enum.IntFlag")
         .value("CEF_SCHEME_OPTION_NONE",             CEF_SCHEME_OPTION_NONE)
@@ -138,8 +128,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_SCHEME_OPTION_CORS_ENABLED",     CEF_SCHEME_OPTION_CORS_ENABLED)
         .value("CEF_SCHEME_OPTION_CSP_BYPASSING",    CEF_SCHEME_OPTION_CSP_BYPASSING)
         .value("CEF_SCHEME_OPTION_FETCH_ENABLED",    CEF_SCHEME_OPTION_FETCH_ENABLED)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_referrer_policy_t>(m, "cef_referrer_policy_t", "enum.IntEnum")
         .value("REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE",    REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE)
@@ -152,8 +141,7 @@ BindCefTypes(py::module_& m)
         .value("REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE",      REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE)
         .value("REFERRER_POLICY_NO_REFERRER",                                             REFERRER_POLICY_NO_REFERRER)
         .value("REFERRER_POLICY_NUM_VALUES",                                              REFERRER_POLICY_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_urlrequest_flags_t>(m, "cef_urlrequest_flags_t", "enum.IntFlag")
         .value("UR_FLAG_NONE",                     UR_FLAG_NONE)
@@ -164,8 +152,7 @@ BindCefTypes(py::module_& m)
         .value("UR_FLAG_REPORT_UPLOAD_PROGRESS",   UR_FLAG_REPORT_UPLOAD_PROGRESS)
         .value("UR_FLAG_NO_DOWNLOAD_DATA",         UR_FLAG_NO_DOWNLOAD_DATA)
         .value("UR_FLAG_STOP_ON_REDIRECT",         UR_FLAG_STOP_ON_REDIRECT)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_resource_type_t>(m, "cef_resource_type_t", "enum.IntEnum")
         .value("RT_MAIN_FRAME",                     RT_MAIN_FRAME)
@@ -189,16 +176,14 @@ BindCefTypes(py::module_& m)
         .value("RT_NAVIGATION_PRELOAD_MAIN_FRAME",  RT_NAVIGATION_PRELOAD_MAIN_FRAME)
         .value("RT_NAVIGATION_PRELOAD_SUB_FRAME",   RT_NAVIGATION_PRELOAD_SUB_FRAME)
         .value("RT_NUM_VALUES",                     RT_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_postdataelement_type_t>(m, "cef_postdataelement_type_t", "enum.IntEnum")
         .value("PDE_TYPE_EMPTY",      PDE_TYPE_EMPTY)
         .value("PDE_TYPE_BYTES",      PDE_TYPE_BYTES)
         .value("PDE_TYPE_FILE",       PDE_TYPE_FILE)
         .value("PDE_TYPE_NUM_VALUES", PDE_TYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_cert_status_t>(m, "cef_cert_status_t", "enum.IntFlag")
         .value("CERT_STATUS_NONE",                       CERT_STATUS_NONE)
@@ -219,8 +204,7 @@ BindCefTypes(py::module_& m)
         .value("CERT_STATUS_REV_CHECKING_ENABLED",       CERT_STATUS_REV_CHECKING_ENABLED)
         .value("CERT_STATUS_SHA1_SIGNATURE_PRESENT",     CERT_STATUS_SHA1_SIGNATURE_PRESENT)
         .value("CERT_STATUS_CT_COMPLIANCE_FAILED",       CERT_STATUS_CT_COMPLIANCE_FAILED)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_termination_status_t>(m, "cef_termination_status_t", "enum.IntEnum")
         .value("TS_ABNORMAL_TERMINATION", TS_ABNORMAL_TERMINATION)
@@ -230,8 +214,7 @@ BindCefTypes(py::module_& m)
         .value("TS_LAUNCH_FAILED",        TS_LAUNCH_FAILED)
         .value("TS_INTEGRITY_FAILURE",    TS_INTEGRITY_FAILURE)
         .value("TS_NUM_VALUES",           TS_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_window_open_disposition_t>(m, "cef_window_open_disposition_t", "enum.IntEnum")
         .value("CEF_WOD_UNKNOWN",                CEF_WOD_UNKNOWN)
@@ -248,8 +231,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_WOD_NEW_PICTURE_IN_PICTURE", CEF_WOD_NEW_PICTURE_IN_PICTURE)
         .value("CEF_WOD_NEW_SPLIT_VIEW",         CEF_WOD_NEW_SPLIT_VIEW)
         .value("CEF_WOD_NUM_VALUES",             CEF_WOD_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_urlrequest_status_t>(m, "cef_urlrequest_status_t", "enum.IntEnum")
         .value("UR_UNKNOWN",    UR_UNKNOWN)
@@ -258,22 +240,19 @@ BindCefTypes(py::module_& m)
         .value("UR_CANCELED",   UR_CANCELED)
         .value("UR_FAILED",     UR_FAILED)
         .value("UR_NUM_VALUES", UR_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_response_filter_status_t>(m, "cef_response_filter_status_t", "enum.IntEnum")
         .value("RESPONSE_FILTER_NEED_MORE_DATA", RESPONSE_FILTER_NEED_MORE_DATA)
         .value("RESPONSE_FILTER_DONE",           RESPONSE_FILTER_DONE)
         .value("RESPONSE_FILTER_ERROR",          RESPONSE_FILTER_ERROR)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_return_value_t>(m, "cef_return_value_t", "enum.IntEnum")
         .value("RV_CANCEL",         RV_CANCEL)
         .value("RV_CONTINUE",       RV_CONTINUE)
         .value("RV_CONTINUE_ASYNC", RV_CONTINUE_ASYNC)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_cookie_same_site_t>(m, "cef_cookie_same_site_t", "enum.IntEnum")
         .value("CEF_COOKIE_SAME_SITE_UNSPECIFIED",    CEF_COOKIE_SAME_SITE_UNSPECIFIED)
@@ -281,29 +260,25 @@ BindCefTypes(py::module_& m)
         .value("CEF_COOKIE_SAME_SITE_LAX_MODE",       CEF_COOKIE_SAME_SITE_LAX_MODE)
         .value("CEF_COOKIE_SAME_SITE_STRICT_MODE",    CEF_COOKIE_SAME_SITE_STRICT_MODE)
         .value("CEF_COOKIE_SAME_SITE_NUM_VALUES",     CEF_COOKIE_SAME_SITE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_cookie_priority_t>(m, "cef_cookie_priority_t", "enum.IntEnum")
         .value("CEF_COOKIE_PRIORITY_LOW",    CEF_COOKIE_PRIORITY_LOW)
         .value("CEF_COOKIE_PRIORITY_MEDIUM", CEF_COOKIE_PRIORITY_MEDIUM)
         .value("CEF_COOKIE_PRIORITY_HIGH",   CEF_COOKIE_PRIORITY_HIGH)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_v8_propertyattribute_t>(m, "cef_v8_propertyattribute_t", "enum.IntFlag")
         .value("V8_PROPERTY_ATTRIBUTE_NONE",       V8_PROPERTY_ATTRIBUTE_NONE)
         .value("V8_PROPERTY_ATTRIBUTE_READONLY",   V8_PROPERTY_ATTRIBUTE_READONLY)
         .value("V8_PROPERTY_ATTRIBUTE_DONTENUM",   V8_PROPERTY_ATTRIBUTE_DONTENUM)
         .value("V8_PROPERTY_ATTRIBUTE_DONTDELETE", V8_PROPERTY_ATTRIBUTE_DONTDELETE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_process_id_t>(m, "cef_process_id_t", "enum.IntEnum")
         .value("PID_BROWSER",  PID_BROWSER)
         .value("PID_RENDERER", PID_RENDERER)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_value_type_t>(m, "cef_value_type_t", "enum.IntEnum")
         .value("VTYPE_INVALID",    VTYPE_INVALID)
@@ -316,8 +291,7 @@ BindCefTypes(py::module_& m)
         .value("VTYPE_DICTIONARY", VTYPE_DICTIONARY)
         .value("VTYPE_LIST",       VTYPE_LIST)
         .value("VTYPE_NUM_VALUES", VTYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_dom_document_type_t>(m, "cef_dom_document_type_t", "enum.IntEnum")
         .value("DOM_DOCUMENT_TYPE_UNKNOWN",    DOM_DOCUMENT_TYPE_UNKNOWN)
@@ -325,8 +299,7 @@ BindCefTypes(py::module_& m)
         .value("DOM_DOCUMENT_TYPE_XHTML",      DOM_DOCUMENT_TYPE_XHTML)
         .value("DOM_DOCUMENT_TYPE_PLUGIN",     DOM_DOCUMENT_TYPE_PLUGIN)
         .value("DOM_DOCUMENT_TYPE_NUM_VALUES", DOM_DOCUMENT_TYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_dom_node_type_t>(m, "cef_dom_node_type_t", "enum.IntEnum")
         .value("DOM_NODE_TYPE_UNSUPPORTED",             DOM_NODE_TYPE_UNSUPPORTED)
@@ -340,8 +313,7 @@ BindCefTypes(py::module_& m)
         .value("DOM_NODE_TYPE_DOCUMENT_TYPE",           DOM_NODE_TYPE_DOCUMENT_TYPE)
         .value("DOM_NODE_TYPE_DOCUMENT_FRAGMENT",       DOM_NODE_TYPE_DOCUMENT_FRAGMENT)
         .value("DOM_NODE_TYPE_NUM_VALUES",              DOM_NODE_TYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_dom_form_control_type_t>(m, "cef_dom_form_control_type_t", "enum.IntEnum")
         .value("DOM_FORM_CONTROL_TYPE_UNSUPPORTED",          DOM_FORM_CONTROL_TYPE_UNSUPPORTED)
@@ -377,8 +349,7 @@ BindCefTypes(py::module_& m)
         .value("DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE",      DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE)
         .value("DOM_FORM_CONTROL_TYPE_TEXT_AREA",            DOM_FORM_CONTROL_TYPE_TEXT_AREA)
         .value("DOM_FORM_CONTROL_TYPE_NUM_VALUES",           DOM_FORM_CONTROL_TYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_navigation_type_t>(m, "cef_navigation_type_t", "enum.IntEnum")
         .value("NAVIGATION_LINK_CLICKED",     NAVIGATION_LINK_CLICKED)
@@ -388,8 +359,7 @@ BindCefTypes(py::module_& m)
         .value("NAVIGATION_FORM_RESUBMITTED", NAVIGATION_FORM_RESUBMITTED)
         .value("NAVIGATION_OTHER",            NAVIGATION_OTHER)
         .value("NAVIGATION_NUM_VALUES",       NAVIGATION_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_download_interrupt_reason_t>(m, "cef_download_interrupt_reason_t", "enum.IntEnum")
         .value("CEF_DOWNLOAD_INTERRUPT_REASON_NONE",                           CEF_DOWNLOAD_INTERRUPT_REASON_NONE)
@@ -422,36 +392,31 @@ BindCefTypes(py::module_& m)
         .value("CEF_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED",                  CEF_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED)
         .value("CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN",                  CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN)
         .value("CEF_DOWNLOAD_INTERRUPT_REASON_CRASH",                          CEF_DOWNLOAD_INTERRUPT_REASON_CRASH)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_pdf_print_margin_type_t>(m, "cef_pdf_print_margin_type_t", "enum.IntEnum")
         .value("PDF_PRINT_MARGIN_DEFAULT", PDF_PRINT_MARGIN_DEFAULT)
         .value("PDF_PRINT_MARGIN_NONE",    PDF_PRINT_MARGIN_NONE)
         .value("PDF_PRINT_MARGIN_CUSTOM",  PDF_PRINT_MARGIN_CUSTOM)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_paint_element_type_t>(m, "cef_paint_element_type_t", "enum.IntEnum")
         .value("PET_VIEW",  PET_VIEW)
         .value("PET_POPUP", PET_POPUP)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_mouse_button_type_t>(m, "cef_mouse_button_type_t", "enum.IntEnum")
         .value("MBT_LEFT",   MBT_LEFT)
         .value("MBT_MIDDLE", MBT_MIDDLE)
         .value("MBT_RIGHT",  MBT_RIGHT)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_key_event_type_t>(m, "cef_key_event_type_t", "enum.IntEnum")
         .value("KEYEVENT_RAWKEYDOWN", KEYEVENT_RAWKEYDOWN)
         .value("KEYEVENT_KEYDOWN",    KEYEVENT_KEYDOWN)
         .value("KEYEVENT_KEYUP",      KEYEVENT_KEYUP)
         .value("KEYEVENT_CHAR",       KEYEVENT_CHAR)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_event_flags_t>(m, "cef_event_flags_t", "enum.IntFlag")
         .value("EVENTFLAG_NONE",                      EVENTFLAG_NONE)
@@ -471,8 +436,7 @@ BindCefTypes(py::module_& m)
         .value("EVENTFLAG_IS_REPEAT",                 EVENTFLAG_IS_REPEAT)
         .value("EVENTFLAG_PRECISION_SCROLLING_DELTA", EVENTFLAG_PRECISION_SCROLLING_DELTA)
         .value("EVENTFLAG_SCROLL_BY_PAGE",            EVENTFLAG_SCROLL_BY_PAGE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_drag_operations_mask_t>(m, "cef_drag_operations_mask_t", "enum.IntFlag")
         .value("DRAG_OPERATION_NONE",    DRAG_OPERATION_NONE)
@@ -483,8 +447,7 @@ BindCefTypes(py::module_& m)
         .value("DRAG_OPERATION_MOVE",    DRAG_OPERATION_MOVE)
         .value("DRAG_OPERATION_DELETE",  DRAG_OPERATION_DELETE)
         .value("DRAG_OPERATION_EVERY",   DRAG_OPERATION_EVERY)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_menu_id_t>(m, "cef_menu_id_t", "enum.IntEnum")
         .value("MENU_ID_BACK",                       MENU_ID_BACK)
@@ -515,8 +478,7 @@ BindCefTypes(py::module_& m)
         .value("MENU_ID_CUSTOM_LAST",                MENU_ID_CUSTOM_LAST)
         .value("MENU_ID_USER_FIRST",                 MENU_ID_USER_FIRST)
         .value("MENU_ID_USER_LAST",                  MENU_ID_USER_LAST)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_menu_item_type_t>(m, "cef_menu_item_type_t", "enum.IntEnum")
         .value("MENUITEMTYPE_NONE",      MENUITEMTYPE_NONE)
@@ -525,8 +487,7 @@ BindCefTypes(py::module_& m)
         .value("MENUITEMTYPE_RADIO",     MENUITEMTYPE_RADIO)
         .value("MENUITEMTYPE_SEPARATOR", MENUITEMTYPE_SEPARATOR)
         .value("MENUITEMTYPE_SUBMENU",   MENUITEMTYPE_SUBMENU)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_context_menu_type_flags_t>(m, "cef_context_menu_type_flags_t", "enum.IntFlag")
         .value("CM_TYPEFLAG_NONE",      CM_TYPEFLAG_NONE)
@@ -536,8 +497,7 @@ BindCefTypes(py::module_& m)
         .value("CM_TYPEFLAG_MEDIA",     CM_TYPEFLAG_MEDIA)
         .value("CM_TYPEFLAG_SELECTION", CM_TYPEFLAG_SELECTION)
         .value("CM_TYPEFLAG_EDITABLE",  CM_TYPEFLAG_EDITABLE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_context_menu_media_type_t>(m, "cef_context_menu_media_type_t", "enum.IntEnum")
         .value("CM_MEDIATYPE_NONE",       CM_MEDIATYPE_NONE)
@@ -548,8 +508,7 @@ BindCefTypes(py::module_& m)
         .value("CM_MEDIATYPE_FILE",       CM_MEDIATYPE_FILE)
         .value("CM_MEDIATYPE_PLUGIN",     CM_MEDIATYPE_PLUGIN)
         .value("CM_MEDIATYPE_NUM_VALUES", CM_MEDIATYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_context_menu_media_state_flags_t>(m, "cef_context_menu_media_state_flags_t", "enum.IntFlag")
         .value("CM_MEDIAFLAG_NONE",                   CM_MEDIAFLAG_NONE)
@@ -566,8 +525,7 @@ BindCefTypes(py::module_& m)
         .value("CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE", CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE)
         .value("CM_MEDIAFLAG_PICTURE_IN_PICTURE",     CM_MEDIAFLAG_PICTURE_IN_PICTURE)
         .value("CM_MEDIAFLAG_CAN_LOOP",               CM_MEDIAFLAG_CAN_LOOP)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_context_menu_edit_state_flags_t>(m, "cef_context_menu_edit_state_flags_t", "enum.IntFlag")
         .value("CM_EDITFLAG_NONE",            CM_EDITFLAG_NONE)
@@ -580,8 +538,7 @@ BindCefTypes(py::module_& m)
         .value("CM_EDITFLAG_CAN_SELECT_ALL",  CM_EDITFLAG_CAN_SELECT_ALL)
         .value("CM_EDITFLAG_CAN_TRANSLATE",   CM_EDITFLAG_CAN_TRANSLATE)
         .value("CM_EDITFLAG_CAN_EDIT_RICHLY", CM_EDITFLAG_CAN_EDIT_RICHLY)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_quick_menu_edit_state_flags_t>(m, "cef_quick_menu_edit_state_flags_t", "enum.IntFlag")
         .value("QM_EDITFLAG_NONE",         QM_EDITFLAG_NONE)
@@ -589,30 +546,26 @@ BindCefTypes(py::module_& m)
         .value("QM_EDITFLAG_CAN_CUT",      QM_EDITFLAG_CAN_CUT)
         .value("QM_EDITFLAG_CAN_COPY",     QM_EDITFLAG_CAN_COPY)
         .value("QM_EDITFLAG_CAN_PASTE",    QM_EDITFLAG_CAN_PASTE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_focus_source_t>(m, "cef_focus_source_t", "enum.IntEnum")
         .value("FOCUS_SOURCE_NAVIGATION", FOCUS_SOURCE_NAVIGATION)
         .value("FOCUS_SOURCE_SYSTEM",     FOCUS_SOURCE_SYSTEM)
         .value("FOCUS_SOURCE_NUM_VALUES", FOCUS_SOURCE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_alpha_type_t>(m, "cef_alpha_type_t", "enum.IntEnum")
         .value("CEF_ALPHA_TYPE_OPAQUE",         CEF_ALPHA_TYPE_OPAQUE)
         .value("CEF_ALPHA_TYPE_PREMULTIPLIED",  CEF_ALPHA_TYPE_PREMULTIPLIED)
         .value("CEF_ALPHA_TYPE_POSTMULTIPLIED", CEF_ALPHA_TYPE_POSTMULTIPLIED)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_menu_anchor_position_t>(m, "cef_menu_anchor_position_t", "enum.IntEnum")
         .value("CEF_MENU_ANCHOR_TOPLEFT",      CEF_MENU_ANCHOR_TOPLEFT)
         .value("CEF_MENU_ANCHOR_TOPRIGHT",     CEF_MENU_ANCHOR_TOPRIGHT)
         .value("CEF_MENU_ANCHOR_BOTTOMCENTER", CEF_MENU_ANCHOR_BOTTOMCENTER)
         .value("CEF_MENU_ANCHOR_NUM_VALUES",   CEF_MENU_ANCHOR_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_menu_color_type_t>(m, "cef_menu_color_type_t", "enum.IntEnum")
         .value("CEF_MENU_COLOR_TEXT",                     CEF_MENU_COLOR_TEXT)
@@ -622,15 +575,13 @@ BindCefTypes(py::module_& m)
         .value("CEF_MENU_COLOR_BACKGROUND",               CEF_MENU_COLOR_BACKGROUND)
         .value("CEF_MENU_COLOR_BACKGROUND_HOVERED",       CEF_MENU_COLOR_BACKGROUND_HOVERED)
         .value("CEF_MENU_COLOR_NUM_VALUES",               CEF_MENU_COLOR_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_color_type_t>(m, "cef_color_type_t", "enum.IntEnum")
         .value("CEF_COLOR_TYPE_RGBA_8888",  CEF_COLOR_TYPE_RGBA_8888)
         .value("CEF_COLOR_TYPE_BGRA_8888",  CEF_COLOR_TYPE_BGRA_8888)
         .value("CEF_COLOR_TYPE_NUM_VALUES", CEF_COLOR_TYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_cursor_type_t>(m, "cef_cursor_type_t", "enum.IntEnum")
         .value("CT_POINTER",                   CT_POINTER)
@@ -684,16 +635,14 @@ BindCefTypes(py::module_& m)
         .value("CT_DND_COPY",                  CT_DND_COPY)
         .value("CT_DND_LINK",                  CT_DND_LINK)
         .value("CT_NUM_VALUES",                CT_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_jsdialog_type_t>(m, "cef_jsdialog_type_t", "enum.IntEnum")
         .value("JSDIALOGTYPE_ALERT",      JSDIALOGTYPE_ALERT)
         .value("JSDIALOGTYPE_CONFIRM",    JSDIALOGTYPE_CONFIRM)
         .value("JSDIALOGTYPE_PROMPT",     JSDIALOGTYPE_PROMPT)
         .value("JSDIALOGTYPE_NUM_VALUES", JSDIALOGTYPE_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_file_dialog_mode_t>(m, "cef_file_dialog_mode_t", "enum.IntEnum")
         .value("FILE_DIALOG_OPEN",          FILE_DIALOG_OPEN)
@@ -701,8 +650,7 @@ BindCefTypes(py::module_& m)
         .value("FILE_DIALOG_OPEN_FOLDER",   FILE_DIALOG_OPEN_FOLDER)
         .value("FILE_DIALOG_SAVE",          FILE_DIALOG_SAVE)
         .value("FILE_DIALOG_NUM_VALUES",    FILE_DIALOG_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_ssl_version_t>(m, "cef_ssl_version_t", "enum.IntEnum")
         .value("SSL_CONNECTION_VERSION_UNKNOWN",    SSL_CONNECTION_VERSION_UNKNOWN)
@@ -714,15 +662,13 @@ BindCefTypes(py::module_& m)
         .value("SSL_CONNECTION_VERSION_TLS1_3",     SSL_CONNECTION_VERSION_TLS1_3)
         .value("SSL_CONNECTION_VERSION_QUIC",       SSL_CONNECTION_VERSION_QUIC)
         .value("SSL_CONNECTION_VERSION_NUM_VALUES", SSL_CONNECTION_VERSION_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_ssl_content_status_t>(m, "cef_ssl_content_status_t", "enum.IntFlag")
         .value("SSL_CONTENT_NORMAL_CONTENT",             SSL_CONTENT_NORMAL_CONTENT)
         .value("SSL_CONTENT_DISPLAYED_INSECURE_CONTENT", SSL_CONTENT_DISPLAYED_INSECURE_CONTENT)
         .value("SSL_CONTENT_RAN_INSECURE_CONTENT",       SSL_CONTENT_RAN_INSECURE_CONTENT)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_chrome_page_action_icon_type_t>(m, "cef_chrome_page_action_icon_type_t", "enum.IntEnum")
         .value("CEF_CPAIT_BOOKMARK_STAR",                CEF_CPAIT_BOOKMARK_STAR)
@@ -773,8 +719,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_CPAIT_AUTOFILL_PAYMENT",             CEF_CPAIT_AUTOFILL_PAYMENT)
         .value("CEF_CPAIT_MULTISTEP_FILTER",             CEF_CPAIT_MULTISTEP_FILTER)
         .value("CEF_CPAIT_NUM_VALUES",                   CEF_CPAIT_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_chrome_toolbar_button_type_t>(m, "cef_chrome_toolbar_button_type_t", "enum.IntEnum")
         .value("CEF_CTBT_CAST_DEPRECATED",             CEF_CTBT_CAST_DEPRECATED)
@@ -786,8 +731,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_CTBT_BATTERY_SAVER",               CEF_CTBT_BATTERY_SAVER)
         .value("CEF_CTBT_AVATAR",                      CEF_CTBT_AVATAR)
         .value("CEF_CTBT_NUM_VALUES",                  CEF_CTBT_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_media_access_permission_types_t>(m, "cef_media_access_permission_types_t", "enum.IntFlag")
         .value("CEF_MEDIA_PERMISSION_NONE",                  CEF_MEDIA_PERMISSION_NONE)
@@ -795,8 +739,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE",  CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE)
         .value("CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE", CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE)
         .value("CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE", CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_permission_request_types_t>(m, "cef_permission_request_types_t", "enum.IntFlag")
         .value("CEF_PERMISSION_TYPE_NONE",                            CEF_PERMISSION_TYPE_NONE)
@@ -829,8 +772,7 @@ BindCefTypes(py::module_& m)
         .value("CEF_PERMISSION_TYPE_LOCAL_NETWORK",                   CEF_PERMISSION_TYPE_LOCAL_NETWORK)
         .value("CEF_PERMISSION_TYPE_LOOPBACK_NETWORK",                CEF_PERMISSION_TYPE_LOOPBACK_NETWORK)
         .value("CEF_PERMISSION_TYPE_SENSORS",                         CEF_PERMISSION_TYPE_SENSORS)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_permission_request_result_t>(m, "cef_permission_request_result_t", "enum.IntEnum")
         .value("CEF_PERMISSION_RESULT_ACCEPT",     CEF_PERMISSION_RESULT_ACCEPT)
@@ -838,15 +780,13 @@ BindCefTypes(py::module_& m)
         .value("CEF_PERMISSION_RESULT_DISMISS",    CEF_PERMISSION_RESULT_DISMISS)
         .value("CEF_PERMISSION_RESULT_IGNORE",     CEF_PERMISSION_RESULT_IGNORE)
         .value("CEF_PERMISSION_RESULT_NUM_VALUES", CEF_PERMISSION_RESULT_NUM_VALUES)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::native_enum<cef_zoom_command_t>(m, "cef_zoom_command_t", "enum.IntEnum")
         .value("CEF_ZOOM_COMMAND_OUT",   CEF_ZOOM_COMMAND_OUT)
         .value("CEF_ZOOM_COMMAND_RESET", CEF_ZOOM_COMMAND_RESET)
         .value("CEF_ZOOM_COMMAND_IN",    CEF_ZOOM_COMMAND_IN)
-        .export_values()
-        .finalize();
+        .export_values().finalize();
 
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
