@@ -1,0 +1,33 @@
+name: Bug report
+description: Something doesn't work.
+labels: [bug, needs-triage]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you expected and what happened instead. Paste errors as text.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Minimal script
+      render: python
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: ceffect version
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: OS
+      options: [Windows, Linux]
+      multiple: true
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Python version
+    validations:
+      required: true
