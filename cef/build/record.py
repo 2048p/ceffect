@@ -22,7 +22,7 @@ class Record:
         The folder its paths are relative to, ``site-packages``.
     """
 
-    __slots__ = ('path', 'base')
+    __slots__ = ('base', 'path')
 
     def __init__(self, path: Path, base: Path) -> None:
         self.path = path

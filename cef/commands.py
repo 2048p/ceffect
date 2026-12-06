@@ -12,10 +12,10 @@ from . import __title__, __version__
 from .build import Installation
 
 __all__ = (
+    'Cli',
     'Command',
     'Install',
     'Uninstall',
-    'Cli',
 )
 
 

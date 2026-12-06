@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import overload
+
 from ..cef_resource_handler import CefResourceHandler
 from ..cef_stream import CefStreamReader
 

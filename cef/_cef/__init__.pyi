@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 import sys
+
 from .cef_app import *
 from .cef_auth_callback import *
 from .cef_base import *

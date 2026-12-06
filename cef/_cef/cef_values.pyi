@@ -2,7 +2,9 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from typing_extensions import Buffer
+
 from .internal.cef_types import cef_value_type_t
 
 class CefValue:

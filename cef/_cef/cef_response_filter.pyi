@@ -3,6 +3,7 @@
 
 import ctypes
 from typing import TypeAlias
+
 from .internal.cef_types import cef_response_filter_status_t
 
 class CefResponseFilter:

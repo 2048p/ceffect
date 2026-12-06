@@ -3,7 +3,9 @@
 
 import sys
 from typing import TypeAlias
+
 from typing_extensions import Buffer
+
 from .cef_client import CefClient
 from .cef_devtools_message_observer import CefDevToolsMessageObserver
 from .cef_drag_data import CefDragData

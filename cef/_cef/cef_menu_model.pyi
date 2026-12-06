@@ -3,6 +3,7 @@
 
 import ctypes
 from typing import TypeAlias
+
 from .cef_menu_model_delegate import CefMenuModelDelegate
 from .internal.cef_types import cef_menu_color_type_t, cef_menu_item_type_t
 

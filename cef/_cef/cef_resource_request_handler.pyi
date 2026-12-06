@@ -3,6 +3,7 @@
 
 import ctypes
 from typing import TypeAlias
+
 from .cef_browser import CefBrowser
 from .cef_callback import CefCallback
 from .cef_frame import CefFrame

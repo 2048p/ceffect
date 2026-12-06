@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 import ctypes
+
 from .cef_callback import CefCallback
 from .cef_request import CefRequest
 from .cef_response import CefResponse

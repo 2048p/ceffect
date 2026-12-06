@@ -76,9 +76,8 @@ class Client(
         self.UpdateTitle(browser)
 
     def UpdateTitle(self, browser: cef.CefBrowser) -> None:
-        if browser_view := cef.CefBrowserView.GetForBrowser(browser):
-            if window := browser_view.GetWindow():
-                window.SetTitle(f'{self.title} - {self.blocked} blocked')
+        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
+            window.SetTitle(f'{self.title} - {self.blocked} blocked')
 
     # CefLifeSpanHandler methods:
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:

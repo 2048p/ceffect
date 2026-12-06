@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from .cef_browser import CefBrowser
 from .cef_dom import CefDOMNode
 from .cef_frame import CefFrame

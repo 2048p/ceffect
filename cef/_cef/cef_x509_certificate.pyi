@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from .cef_values import CefBinaryValue
 from .internal.cef_time_wrappers import CefBaseTime
 

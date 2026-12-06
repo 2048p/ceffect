@@ -32,12 +32,11 @@ class ClientSchemeHandler(cef.CefResourceHandler):
 
                 handled = True
                 self.mime_type = 'text/html'
-        elif 'logo.png' in url:
-            # Load the response image.
-            if data := resource_util.GetResourceString('logo.png'):
-                self.data = data
-                handled = True
-                self.mime_type = 'image/png'
+        # Load the response image.
+        elif 'logo.png' in url and (data := resource_util.GetResourceString('logo.png')):
+            self.data = data
+            handled = True
+            self.mime_type = 'image/png'
 
         if handled:
             # Indicate that the headers are available.

@@ -11,9 +11,9 @@ from .build import Build
 from .folders import Folder
 
 __all__ = (
-    'Download',
     'ArchiveDownload',
     'BuildDownload',
+    'Download',
 )
 
 
@@ -28,7 +28,7 @@ class Download:
         The file's SHA1.
     """
 
-    __slots__ = ('url', 'sha1')
+    __slots__ = ('sha1', 'url')
 
     def __init__(self, url: str, sha1: str) -> None:
         self.url = url

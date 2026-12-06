@@ -19,9 +19,9 @@ from .record import Record
 
 __all__ = (
     'Installation',
-    'WindowsInstallation',
     'LinuxInstallation',
     'PlatformInstallation',
+    'WindowsInstallation',
 )
 
 

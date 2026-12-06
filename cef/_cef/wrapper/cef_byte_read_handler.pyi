@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing_extensions import Buffer
+
 from ..cef_stream import CefReadHandler
 
 class CefByteReadHandler(CefReadHandler):
