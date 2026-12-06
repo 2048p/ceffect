@@ -13,8 +13,6 @@
 #include "include/cef_base.h"
 #include "python/type_casters.h"
 
-namespace py = pybind11;
-
 namespace pybind11::detail
 {
     template <class T>
@@ -42,15 +40,15 @@ namespace pybind11::detail
 template <class T>
 struct CefPyCType
 {
-    static py::handle
+    static pybind11::handle
     Type()
     {
-        PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
+        PYBIND11_CONSTINIT static pybind11::gil_safe_call_once_and_store<pybind11::object> storage;
 
         return storage
-            .call_once_and_store_result([]() -> py::object
+            .call_once_and_store_result([]() -> pybind11::object
             {
-                return py::module_::import("ctypes").attr(py::detail::ctypes_name<T>().text);
+                return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
             })
             .get_stored();
     }
@@ -68,6 +66,7 @@ struct CefPyCType
     T* pointer = nullptr;
 };
 
+// A CefString& out-parameter, Python sets |value| and CEF gets it back.
 struct CefPyString
 {
     CefPyString() = default;
@@ -84,12 +83,13 @@ struct CefPyString
     CefString string;
 };
 
+// A CefRefPtr<T>& out-parameter, Python sets |value| and CEF gets it back.
 class CefPyRefPtr
 {
 public:
     CefPyRefPtr() = default;
 
-    explicit CefPyRefPtr(py::object value) : value_(std::move(value))
+    explicit CefPyRefPtr(pybind11::object value) : value_(std::move(value))
     {
     }
 

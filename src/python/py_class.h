@@ -11,13 +11,11 @@
 #include "include/cef_base.h"
 #include "python/type_casters.h"
 
-namespace py = pybind11;
-
 // A CEF struct, with its C members as the C++ types CEF wraps them in.
 template <class T, class... Options>
-class CefPyClass : public py::class_<T, Options...>
+class CefPyClass : public pybind11::class_<T, Options...>
 {
-    using Base = py::class_<T, Options...>;
+    using Base = pybind11::class_<T, Options...>;
 
 public:
     using Base::Base;
@@ -67,8 +65,8 @@ public:
 
         this->def_property(
             name,
-            py::cpp_function([field](T& self) -> Wrapper& { return static_cast<Wrapper&>(self.*field); },
-                             py::return_value_policy::reference_internal),
+            pybind11::cpp_function([field](T& self) -> Wrapper& { return static_cast<Wrapper&>(self.*field); },
+                                   pybind11::return_value_policy::reference_internal),
             [field](T& self, const Wrapper& value) { self.*field = value; }
         );
         return *this;

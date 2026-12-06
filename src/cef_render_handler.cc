@@ -72,6 +72,15 @@ public:
     }
 };
 
+// The buffer holds width * height BGRA pixels.
+static void
+OnPaint(CefRenderHandler& self, CefRefPtr<CefBrowser> browser, CefRenderHandler::PaintElementType type,
+        const CefRenderHandler::RectList& dirtyRects, CefPyBuffer<const void> buffer, int width, int height)
+{
+    buffer.CheckSize(static_cast<size_t>(width) * height * 4);
+    self.OnPaint(browser, type, dirtyRects, buffer, width, height);
+}
+
 void
 BindCefRenderHandler(py::module_& m)
 {
@@ -85,14 +94,7 @@ BindCefRenderHandler(py::module_& m)
         .def("GetScreenInfo",         &CefRenderHandler::GetScreenInfo)
         .def("OnPopupShow",           &CefRenderHandler::OnPopupShow)
         .def("OnPopupSize",           &CefRenderHandler::OnPopupSize)
-        .def("OnPaint",               [](CefRenderHandler& self, CefRefPtr<CefBrowser> browser,
-                                         CefRenderHandler::PaintElementType type,
-                                         const CefRenderHandler::RectList& dirtyRects, CefPyBuffer<const void> buffer,
-                                         int width, int height)
-        {
-            buffer.CheckSize(static_cast<size_t>(width) * height * 4);
-            self.OnPaint(browser, type, dirtyRects, buffer, width, height);
-        })
+        .def("OnPaint",               &OnPaint)
         .def("StartDragging",         &CefRenderHandler::StartDragging)
         .def("UpdateDragCursor",      &CefRenderHandler::UpdateDragCursor)
         .def("OnScrollOffsetChanged", &CefRenderHandler::OnScrollOffsetChanged);

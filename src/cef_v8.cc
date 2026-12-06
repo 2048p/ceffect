@@ -99,6 +99,29 @@ private:
     std::unordered_multimap<void*, py::object> views_;
 };
 
+// V8 uses the buffer until the callback's ReleaseBuffer(), without one it never says when it's done and the buffer
+// stays for good. Only Python implements the callback.
+static CefRefPtr<CefV8Value>
+CreateArrayBuffer(std::optional<py::buffer> buffer, size_t length,
+                  CefRefPtr<CefV8ArrayBufferReleaseCallback> release_callback)
+{
+    if (!buffer)
+        return CefV8Value::CreateArrayBuffer(nullptr, length, release_callback);
+
+    py::memoryview    view(*buffer);
+    CefPyBuffer<void> data = view.cast<CefPyBuffer<void>>();
+    data.CheckSize(length);
+
+    CefRefPtr<CefV8Value> value = CefV8Value::CreateArrayBuffer(data, length, release_callback);
+
+    if (value && release_callback)
+        static_cast<CefV8ArrayBufferReleaseCallbackPyToCpp*>(release_callback.get())->Hold(data, view);
+    else if (value)
+        view.release();
+
+    return value;
+}
+
 void
 BindCefV8(py::module_& m)
 {
@@ -152,21 +175,9 @@ BindCefV8(py::module_& m)
         .def("ReleaseBuffer", CefPyWrap(&CefV8ArrayBufferReleaseCallback::ReleaseBuffer));
 
     py::class_<CefV8BackingStore, CefRefPtr<CefV8BackingStore>>(m, "CefV8BackingStore", py::buffer_protocol())
-        .def_buffer([](CefV8BackingStore& self)
-        {
-            if (!self.Data())
-                throw py::buffer_error("invalid backing store");
-
-            return py::buffer_info(self.Data(), 1, "B", static_cast<py::ssize_t>(self.ByteLength()), false);
-        })
+        .def_buffer(CefPyBufferOf(&CefV8BackingStore::Data, &CefV8BackingStore::ByteLength, false, "invalid backing store"))
         .def_static("Create", &CefV8BackingStore::Create)
-        .def("Data",          [](py::object self) -> py::object
-        {
-            if (!self.cast<CefV8BackingStore&>().Data())
-                return py::none();
-
-            return py::memoryview(self);
-        })
+        .def("Data",          CefPyMemoryOf(&CefV8BackingStore::Data))
         .def("ByteLength",    &CefV8BackingStore::ByteLength)
         .def("IsValid",       &CefV8BackingStore::IsValid);
 
@@ -193,27 +204,7 @@ BindCefV8(py::module_& m)
         .def_static("CreateString",                      &CefV8Value::CreateString)
         .def_static("CreateObject",                      &CefV8Value::CreateObject)
         .def_static("CreateArray",                       &CefV8Value::CreateArray)
-        .def_static("CreateArrayBuffer",                 [](std::optional<py::buffer> buffer, size_t length,
-                                                            CefRefPtr<CefV8ArrayBufferReleaseCallback> release_callback)
-        {
-            if (!buffer)
-                return CefV8Value::CreateArrayBuffer(nullptr, length, release_callback);
-
-            py::memoryview    view(*buffer);
-            CefPyBuffer<void> data = view.cast<CefPyBuffer<void>>();
-            data.CheckSize(length);
-
-            CefRefPtr<CefV8Value> value = CefV8Value::CreateArrayBuffer(data, length, release_callback);
-
-            // V8 uses the buffer until the callback's ReleaseBuffer(), without one it never says when it's done and
-            // the buffer stays for good. Only Python implements the callback.
-            if (value && release_callback)
-                static_cast<CefV8ArrayBufferReleaseCallbackPyToCpp*>(release_callback.get())->Hold(data, view);
-            else if (value)
-                view.release();
-
-            return value;
-        })
+        .def_static("CreateArrayBuffer",                 &CreateArrayBuffer)
         .def_static("CreateArrayBufferWithCopy",         [](CefPyBuffer<const void> buffer, size_t length)
         {
             buffer.CheckSize(length);
@@ -270,13 +261,7 @@ BindCefV8(py::module_& m)
         .def("GetArrayBufferReleaseCallback",            &CefV8Value::GetArrayBufferReleaseCallback)
         .def("NeuterArrayBuffer",                        &CefV8Value::NeuterArrayBuffer)
         .def("GetArrayBufferByteLength",                 &CefV8Value::GetArrayBufferByteLength)
-        .def("GetArrayBufferData",                       [](py::object self) -> py::object
-        {
-            if (!self.cast<CefV8Value&>().GetArrayBufferData())
-                return py::none();
-
-            return py::memoryview(self);
-        })
+        .def("GetArrayBufferData",                       CefPyMemoryOf(&CefV8Value::GetArrayBufferData))
         .def("GetFunctionName",                          &CefV8Value::GetFunctionName)
         .def("GetFunctionHandler",                       &CefV8Value::GetFunctionHandler)
         .def("ExecuteFunction",                          &CefV8Value::ExecuteFunction,
