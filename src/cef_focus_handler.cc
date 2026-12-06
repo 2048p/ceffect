@@ -30,7 +30,10 @@ public:
 void
 BindCefFocusHandler(py::module_& m)
 {
-    py::class_<CefFocusHandler, CefFocusHandlerPyToCpp, CefRefPtr<CefFocusHandler>> handler(m, "CefFocusHandler");
+    py::class_<
+        CefFocusHandler,
+        CefFocusHandlerPyToCpp,
+        CefRefPtr<CefFocusHandler>> handler(m, "CefFocusHandler");
 
     handler
         .def(py::init<>())
