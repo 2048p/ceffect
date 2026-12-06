@@ -3,6 +3,7 @@
 
 from .cef_browser import CefBrowser
 from .cef_frame import CefFrame
+from .internal.cef_string_wrappers import CefString
 from .internal.cef_types import CefCursorInfo, cef_cursor_type_t, cef_log_severity_t
 from .internal.cef_types_wrappers import CefRect, CefSize
 
@@ -39,6 +40,16 @@ class CefDisplayHandler:
         Chrome style the fullscreen transition will be triggered automatically.
         The CefWindowDelegate::OnWindowFullscreenTransition method will be called
         during the fullscreen transition for notification purposes.
+        """
+
+    def OnTooltip(self, browser: CefBrowser, text: CefString, /) -> bool:
+        """
+        Called when the browser is about to display a tooltip. |text| contains the
+        text that will be displayed in the tooltip. To handle the display of the
+        tooltip yourself return true. Otherwise, you can optionally modify |text|
+        and then return false to allow the browser to display the tooltip.
+        When window rendering is disabled the application is responsible for
+        drawing tooltips and the return value is ignored.
         """
 
     def OnStatusMessage(self, browser: CefBrowser, value: str, /) -> None:

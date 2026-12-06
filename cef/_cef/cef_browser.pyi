@@ -9,6 +9,7 @@ from .cef_devtools_message_observer import CefDevToolsMessageObserver
 from .cef_drag_data import CefDragData
 from .cef_frame import CefFrame
 from .cef_image import CefImage
+from .cef_navigation_entry import CefNavigationEntry
 from .cef_registration import CefRegistration
 from .cef_request_context import CefRequestContext
 from .cef_values import CefDictionaryValue
@@ -18,9 +19,12 @@ from .internal.cef_types import (
     CefMouseEvent,
     CefPdfPrintSettings,
     cef_drag_operations_mask_t,
+    cef_file_dialog_mode_t,
     cef_mouse_button_type_t,
     cef_paint_element_type_t,
     cef_state_t,
+    cef_window_open_disposition_t,
+    cef_zoom_command_t,
 )
 from .internal.cef_types_runtime import cef_runtime_style_t
 from .internal.cef_types_wrappers import CefPoint
@@ -29,6 +33,36 @@ if sys.platform == 'win32':
     from .internal.cef_win import CefWindowInfo
 elif sys.platform == 'linux':
     from .internal.cef_linux import CefWindowInfo
+
+class CefRunFileDialogCallback:
+    """
+    Callback interface for CefBrowserHost::RunFileDialog. The methods of this
+    class will be called on the browser process UI thread.
+    """
+
+    def __init__(self, /) -> None: ...
+    def OnFileDialogDismissed(self, file_paths: list[str], /) -> None:
+        """
+        Called asynchronously after the file dialog is dismissed.
+        |file_paths| will be a single value or a list of values depending on the
+        dialog mode. If the selection was cancelled |file_paths| will be empty.
+        """
+
+class CefNavigationEntryVisitor:
+    """
+    Callback interface for CefBrowserHost::GetNavigationEntries. The methods of
+    this class will be called on the browser process UI thread.
+    """
+
+    def __init__(self, /) -> None: ...
+    def Visit(self, entry: CefNavigationEntry, current: bool, index: int, total: int, /) -> bool:
+        """
+        Method that will be executed. Do not keep a reference to |entry| outside
+        of this callback. Return true to continue visiting entries or false to
+        stop. |current| is true if this entry is the currently loaded navigation
+        entry. |index| is the 0-based index of this entry and |total| is the total
+        number of entries.
+        """
 
 class CefPdfPrintCallback:
     """
@@ -191,6 +225,7 @@ class CefBrowserHost:
     """
 
     DragOperationsMask: TypeAlias = cef_drag_operations_mask_t
+    FileDialogMode: TypeAlias = cef_file_dialog_mode_t
     PaintElementType: TypeAlias = cef_paint_element_type_t
     MouseButtonType: TypeAlias = cef_mouse_button_type_t
 
@@ -343,6 +378,19 @@ class CefBrowserHost:
         Returns the request context for this browser.
         """
 
+    def CanZoom(self, command: cef_zoom_command_t, /) -> bool:
+        """
+        Returns true if this browser can execute the specified zoom command. This
+        method can only be called on the UI thread.
+        """
+
+    def Zoom(self, command: cef_zoom_command_t, /) -> None:
+        """
+        Execute a zoom command in this browser. If called on the UI thread the
+        change will be applied immediately. Otherwise, the change will be applied
+        asynchronously on the UI thread.
+        """
+
     def GetDefaultZoomLevel(self, /) -> float:
         """
         Get the default zoom level. This value will be 0.0 by default but can be
@@ -361,6 +409,32 @@ class CefBrowserHost:
         zoom level to the default. If called on the UI thread the change will be
         applied immediately. Otherwise, the change will be applied asynchronously
         on the UI thread.
+        """
+
+    def RunFileDialog(
+        self,
+        mode: cef_file_dialog_mode_t,
+        title: str,
+        default_file_path: str,
+        accept_filters: list[str],
+        callback: CefRunFileDialogCallback,
+        /,
+    ) -> None:
+        """
+        Call to run a file chooser dialog. Only a single file chooser dialog may
+        be pending at any given time. |mode| represents the type of dialog to
+        display. |title| to the title to be used for the dialog and may be empty
+        to show the default title ("Open" or "Save" depending on the mode).
+        |default_file_path| is the path with optional directory and/or file name
+        component that will be initially selected in the dialog. |accept_filters|
+        are used to restrict the selectable file types and may any combination of
+        (a) valid lower-cased MIME types (e.g. "text/*" or "image/*"), (b)
+        individual file extensions (e.g.
+        ".txt" or ".png"), or (c) combined description and file extension
+        delimited using "|" and ";" (e.g. "Image Types|.png;.gif;.jpg").
+        |callback| will be executed after the dialog is dismissed or immediately
+        if another dialog is already pending. The dialog will be initiated
+        asynchronously on the UI thread.
         """
 
     def StartDownload(self, url: str, /) -> None:
@@ -401,6 +475,17 @@ class CefBrowserHost:
         execute |callback| on completion. The caller is responsible for deleting
         |path| when done. For PDF printing to work on Linux you must implement the
         CefPrintHandler::GetPdfPaperSize method.
+        """
+
+    def Find(self, searchText: str, forward: bool, matchCase: bool, findNext: bool, /) -> None:
+        """
+        Search for |searchText|. |forward| indicates whether to search forward or
+        backward within the page. |matchCase| indicates whether the search should
+        be case-sensitive. |findNext| indicates whether this is the first request
+        or a follow-up. The search will be restarted if |searchText| or
+        |matchCase| change. The search will be stopped if |searchText| is empty.
+        The CefFindHandler instance, if any, returned via
+        CefClient::GetFindHandler will be called to report find results.
         """
 
     def StopFinding(self, clearSelection: bool, /) -> None:
@@ -491,6 +576,13 @@ class CefBrowserHost:
         events). The observer will remain registered until the returned
         Registration object is destroyed. See the SendDevToolsMessage
         documentation for additional usage information.
+        """
+
+    def GetNavigationEntries(self, visitor: CefNavigationEntryVisitor, current_only: bool, /) -> None:
+        """
+        Retrieve a snapshot of current navigation entries as values sent to the
+        specified visitor. If |current_only| is true only the current navigation
+        entry will be sent, otherwise all navigation entries will be sent.
         """
 
     def ReplaceMisspelling(self, word: str, /) -> None:
@@ -692,6 +784,12 @@ class CefBrowserHost:
         This method is only used when window rendering is disabled.
         """
 
+    def GetVisibleNavigationEntry(self, /) -> CefNavigationEntry | None:
+        """
+        Returns the current visible navigation entry for this browser. This method
+        can only be called on the UI thread.
+        """
+
     def SetAccessibilityState(self, accessibility_state: cef_state_t, /) -> None:
         """
         Set accessibility state for all frames. |accessibility_state| may be
@@ -759,6 +857,15 @@ class CefBrowserHost:
         cef_id_for_command_id_name() function for version-safe mapping of command
         IDC names from cef_command_ids.h to version-specific numerical
         |command_id| values. This method can only be called on the UI thread. Only
+        used with Chrome style.
+        """
+
+    def ExecuteChromeCommand(self, command_id: int, disposition: cef_window_open_disposition_t, /) -> None:
+        """
+        Execute a Chrome command. Use the cef_id_for_command_id_name()
+        function for version-safe mapping of command IDC names from
+        cef_command_ids.h to version-specific numerical |command_id| values.
+        |disposition| provides information about the intended command target. Only
         used with Chrome style.
         """
 

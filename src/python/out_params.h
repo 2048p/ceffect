@@ -93,28 +93,28 @@ public:
     {
     }
 
-    py::object
+    pybind11::object
     Get() const
     {
-        return value_ ? value_ : py::none();
+        return value_ ? value_ : pybind11::none();
     }
 
     void
-    Set(py::handle value)
+    Set(pybind11::handle value)
     {
-        value_ = py::reinterpret_borrow<py::object>(value);
+        value_ = pybind11::reinterpret_borrow<pybind11::object>(value);
     }
 
     template <class T>
     CefRefPtr<T>
     As() const
     {
-        py::object value = Get();
+        pybind11::object value = Get();
         return value.is_none() ? nullptr : value.cast<CefRefPtr<T>>();
     }
 
 private:
-    py::object value_;
+    pybind11::object value_;
 };
 
 template <class T>
@@ -132,21 +132,21 @@ public:
     {
     }
 
-    py::object
+    pybind11::object
     ToPython() const
     {
         if constexpr (std::is_arithmetic_v<T>)
             return CefPyCType<T>::Type()(target_);
         else if constexpr (std::is_same_v<T, CefString>)
-            return py::cast(CefPyString(target_));
+            return pybind11::cast(CefPyString(target_));
         else if constexpr (kIsCefRefPtr<T>)
-            return py::cast(CefPyRefPtr(py::cast(target_)));
+            return pybind11::cast(CefPyRefPtr(pybind11::cast(target_)));
         else
-            return py::cast(target_, py::return_value_policy::copy);
+            return pybind11::cast(target_, pybind11::return_value_policy::copy);
     }
 
     void
-    Finish(py::handle object) const
+    Finish(pybind11::handle object) const
     {
         if constexpr (std::is_arithmetic_v<T>)
             target_ = object.attr("value").cast<T>();

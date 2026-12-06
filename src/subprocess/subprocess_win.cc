@@ -153,9 +153,13 @@ StartPython(const Python& python, bool run_main)
                     BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 #endif
 
-    for (const std::wstring& argument : GetPythonArguments(python))
-        PyWideStringList_Append(&config.argv, argument.c_str());
+    std::vector<std::wstring> arguments = GetPythonArguments(python);
+    std::vector<wchar_t*>     argv;
 
+    for (std::wstring& argument : arguments)
+        argv.push_back(argument.data());
+
+    PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
     PyConfig_SetString(&config, &config.executable, python.executable.c_str());
 
     if (run_main && python.main.starts_with(L"-m "))
@@ -268,7 +272,11 @@ CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int 
         return PrintException();
 
     ScopedPyObject sandbox = CreateSandboxInfo(sandbox_info);
-    ScopedPyObject info    = sandbox ? CreateVersionInfo(version_info) : nullptr;
+
+    if (!sandbox)
+        return PrintException();
+
+    ScopedPyObject info = CreateVersionInfo(version_info);
 
     if (!info)
         return PrintException();

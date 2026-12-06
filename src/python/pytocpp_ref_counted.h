@@ -11,15 +11,14 @@
 #include "python/call.h"
 #include "python/type_casters.h"
 
-namespace py = pybind11;
-
+// Calls Python's override of |name|, nothing when Python doesn't override it.
 template <class Return = void, class Self, class... Args>
 CefPyResult<Return>
 CefPyCallOverride(const Self* self, const char* name, Args&&... args)
 {
-    py::gil_scoped_acquire gil;
+    pybind11::gil_scoped_acquire gil;
 
-    if (py::function override = py::get_override(self, name))
+    if (pybind11::function override = pybind11::get_override(self, name))
         return CefPyCall<Return>(override, name, std::forward<Args>(args)...);
 
     if constexpr (!std::is_void_v<Return>)
@@ -79,12 +78,12 @@ private:
     void
     KeepAlive() const
     {
-        py::gil_scoped_acquire gil;
+        pybind11::gil_scoped_acquire gil;
 
         bool held = count_.load(std::memory_order_acquire) > 1;
 
         if (held && !self_)
-            self_ = py::cast(static_cast<const T*>(this)).release().ptr();
+            self_ = pybind11::cast(static_cast<const T*>(this)).release().ptr();
         else if (!held && self_)
             Py_DECREF(std::exchange(self_, nullptr));
     }

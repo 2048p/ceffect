@@ -1,7 +1,20 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+import ctypes
+import sys
+from typing import TypeAlias
 from .cef_browser import CefBrowser
+from .cef_client import CefClient
+from .cef_frame import CefFrame
+from .cef_values import CefDictionaryValue
+from .internal.cef_ptr import CefRefPtr
+from .internal.cef_types import CefBrowserSettings, CefPopupFeatures, cef_window_open_disposition_t
+
+if sys.platform == 'win32':
+    from .internal.cef_win import CefWindowInfo
+elif sys.platform == 'linux':
+    from .internal.cef_linux import CefWindowInfo
 
 class CefLifeSpanHandler:
     """
@@ -10,7 +23,70 @@ class CefLifeSpanHandler:
     indicated.
     """
 
+    WindowOpenDisposition: TypeAlias = cef_window_open_disposition_t
+
     def __init__(self, /) -> None: ...
+    def OnBeforePopup(
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        popup_id: int,
+        target_url: str,
+        target_frame_name: str,
+        target_disposition: cef_window_open_disposition_t,
+        user_gesture: bool,
+        popupFeatures: CefPopupFeatures,
+        windowInfo: CefWindowInfo,
+        client: CefRefPtr[CefClient],
+        settings: CefBrowserSettings,
+        extra_info: CefRefPtr[CefDictionaryValue],
+        no_javascript_access: ctypes.c_bool,
+        /,
+    ) -> bool:
+        """
+        Called on the UI thread before a new popup browser is created. The
+        |browser| and |frame| values represent the source of the popup request
+        (opener browser and frame). The |popup_id| value uniquely identifies the
+        popup in the context of the opener browser. The |target_url| and
+        |target_frame_name| values indicate where the popup browser should
+        navigate and may be empty if not specified with the request. The
+        |target_disposition| value indicates where the user intended to open the
+        popup (e.g. current tab, new tab, etc). The |user_gesture| value will be
+        true if the popup was opened via explicit user gesture (e.g. clicking a
+        link) or false if the popup opened automatically (e.g. via the
+        DomContentLoaded event). The |popupFeatures| structure contains additional
+        information about the requested popup window. To allow creation of the
+        popup browser optionally modify |windowInfo|, |client|, |settings| and
+        |no_javascript_access| and return false. To cancel creation of the popup
+        browser return true. The |client| and |settings| values will default to
+        the source browser's values. If the |no_javascript_access| value is set to
+        false the new browser will not be scriptable and may not be hosted in the
+        same renderer process as the source browser. Any modifications to
+        |windowInfo| will be ignored if the parent browser is wrapped in a
+        CefBrowserView. The |extra_info| parameter provides an opportunity to
+        specify extra information specific to the created popup browser that will
+        be passed to CefRenderProcessHandler::OnBrowserCreated() in the render
+        process.
+
+        If popup browser creation succeeds then OnAfterCreated will be called for
+        the new popup browser. If popup browser creation fails, and if the opener
+        browser has not yet been destroyed, then OnBeforePopupAborted will be
+        called for the opener browser. See OnBeforePopupAborted documentation for
+        additional details.
+
+        A default popup window is created if this method returns false without
+        setting a parent window handle via CefWindowInfo (for native-hosted
+        popups), or without implementing
+        CefBrowserViewDelegate::OnPopupBrowserViewCreated (for Views-hosted
+        popups). The default popup window type depends on the parent browser
+        configuration:
+        - Views-hosted parent: Creates a Views-hosted popup window.
+        - Native-hosted Alloy style parent: Creates a native popup window.
+        - Native-hosted Chrome style parent: Creates a Chrome UI popup window by
+          default; set CefSettings.use_views_default_popup to true to instead
+          create a Views-hosted popup window.
+        """
+
     def OnBeforePopupAborted(self, browser: CefBrowser, popup_id: int, /) -> None:
         """
         Called on the UI thread if a new popup browser is aborted. This only

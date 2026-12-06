@@ -15,8 +15,6 @@
 #include "python/buffers.h"
 #include "python/out_params.h"
 
-namespace py = pybind11;
-
 template <class T>
 constexpr bool kIsCefPyWritable = std::is_arithmetic_v<T> && !std::is_const_v<T>;
 
@@ -55,7 +53,7 @@ public:
     void
     Finish()
     {
-        target_.Set(py::cast(value_));
+        target_.Set(pybind11::cast(value_));
     }
 
 private:
@@ -68,7 +66,7 @@ template <class T>
 class CefPyContainerArgument
 {
 public:
-    using Python = std::conditional_t<kIsCefPyDict<T>, py::dict, py::list>;
+    using Python = std::conditional_t<kIsCefPyDict<T>, pybind11::dict, pybind11::list>;
 
     explicit CefPyContainerArgument(Python container)
         : container_(std::move(container)), value_(container_.template cast<T>())
@@ -162,6 +160,7 @@ struct CefPyArgument<T&>
     }
 };
 
+// Keeps the GIL during the call, CefPyWrap<pybind11::gil_scoped_release> releases it.
 struct CefPyNoGuard
 {
 };
@@ -174,6 +173,7 @@ CefPyFinish(T& argument)
         argument.Finish();
 }
 
+// Translates the arguments, calls CEF and writes what it gave back to Python's objects.
 template <class Guard, class Return, class... Args, class Function>
 Return
 CefPyInvoke(Function&& function, typename CefPyArgument<Args>::Type&... args)
