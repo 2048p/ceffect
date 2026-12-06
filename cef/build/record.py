@@ -12,7 +12,9 @@ __all__ = ('Record',)
 
 
 class Record:
-    """Represents an installed distribution's RECORD, the files pip and uv remove when it's uninstalled.
+    """Represents an installed distribution's RECORD.
+
+    It lists the files pip and uv remove when it's uninstalled.
 
     Attributes
     -----------
@@ -30,32 +32,39 @@ class Record:
 
     @classmethod
     def of(cls, name: str) -> Record | None:
-        """Returns the RECORD of the distribution named ``name``, ``None`` when it isn't installed."""
+        """Returns the RECORD of the distribution ``name``.
+
+        ``None`` when it isn't installed.
+        """
         try:
             installed = distribution(name)
         except PackageNotFoundError:
             return None
 
-        if installed.files is None:
-            return None
+        base = Path(str(installed.locate_file('')))
 
-        for file in installed.files:
+        for file in installed.files or []:
             if file.name == 'RECORD':
-                return cls(Path(str(installed.locate_file(file))), Path(str(installed.locate_file(''))))
+                return cls(base / file, base)
 
         return None
 
     def list_paths(self, paths: Iterable[Path]) -> None:
         """Lists ``paths``, without a hash since they weren't in the wheel."""
         names = self.names_of(paths)
-        self.write_rows(self.rows_without(names) + [[name, '', ''] for name in sorted(names)])
+        self.write_rows(
+            self.rows_without(names) + [[name, '', ''] for name in sorted(names)],
+        )
 
     def unlist_paths(self, paths: Iterable[Path]) -> None:
         """Takes ``paths`` out of the list."""
         self.write_rows(self.rows_without(self.names_of(paths)))
 
     def names_of(self, paths: Iterable[Path]) -> set[str]:
-        """Returns ``paths`` the way RECORD names them, relative to :attr:`base` and with forward slashes."""
+        """Returns ``paths`` the way RECORD names them.
+
+        Relative to :attr:`base` and with forward slashes.
+        """
         return {path.relative_to(self.base).as_posix() for path in paths}
 
     def rows_without(self, names: set[str]) -> list[list[str]]:

@@ -48,14 +48,26 @@ class Installation:
 
     @classmethod
     def current(cls) -> Installation:
-        """Returns the build ceffect was made with, in the ``cef`` package's folder."""
-        build = Build(_cef_binary.NAME, _cef_binary.URL, _cef_binary.SHA1, tuple(_cef_binary.FILES))
-        return cls(build, PackageFolder())
+        """Returns the build ceffect was made with, in the package's folder."""
+        return cls(
+            Build(
+                _cef_binary.NAME,
+                _cef_binary.URL,
+                _cef_binary.SHA1,
+                tuple(_cef_binary.FILES),
+            ),
+            PackageFolder(),
+        )
 
     @property
     def installed(self) -> bool:
         """:class:`bool`: Whether the build is in the folder."""
         return self.folder.path_of(self.libcef).is_file()
+
+    @property
+    def files(self) -> list[Path]:
+        """List[:class:`pathlib.Path`]: The build's files in the folder."""
+        return self.folder.files_named(self.build.files)
 
     def check(self) -> None:
         """Checks the build is installed.
@@ -66,10 +78,15 @@ class Installation:
             The build isn't installed.
         """
         if not self.installed:
-            raise ImportError(f"{self.build.name} isn't installed, run: python -m cef install")
+            raise ImportError(
+                f"{self.build.name} isn't installed, run: python -m cef install",
+            )
 
     def install(self) -> None:
-        """Downloads the build into the folder, nothing goes in place until its SHA1 matched."""
+        """Downloads the build into the folder.
+
+        Nothing goes in place until its SHA1 matched.
+        """
         # Made in the folder itself, so moving the files in is a rename.
         with tempfile.TemporaryDirectory(dir=self.folder.path) as temporary:
             downloaded = Folder(Path(temporary))
@@ -80,7 +97,10 @@ class Installation:
         self.record_files()
 
     def prepare(self, folder: Folder) -> None:
-        """Called with the downloaded build before it goes in place, does nothing by default."""
+        """Called with the downloaded build before it goes in place.
+
+        Does nothing by default.
+        """
 
     def uninstall(self) -> None:
         """Deletes the build from the folder."""
@@ -90,18 +110,17 @@ class Installation:
             self.folder.delete(name)
 
     def record_files(self) -> None:
-        """Lists the build's files in ceffect's RECORD, so uninstalling ceffect deletes them too."""
-        record = Record.of(__title__)
+        """Lists the build's files in ceffect's RECORD.
 
-        if record is not None:
-            record.list_paths(self.folder.files_named(self.build.files))
+        So uninstalling ceffect deletes them too.
+        """
+        if record := Record.of(__title__):
+            record.list_paths(self.files)
 
     def unrecord_files(self) -> None:
         """Takes the build's files out of ceffect's RECORD."""
-        record = Record.of(__title__)
-
-        if record is not None:
-            record.unlist_paths(self.folder.files_named(self.build.files))
+        if record := Record.of(__title__):
+            record.unlist_paths(self.files)
 
 
 class WindowsInstallation(Installation):
@@ -120,9 +139,19 @@ class LinuxInstallation(Installation):
     libcef = 'libcef.so'
 
     def prepare(self, folder: Folder) -> None:
-        """Strips libcef.so's 1.1 GB of debug info, the bundled build strips it too."""
+        """Strips libcef.so's 1.1 GB of debug info.
+
+        The bundled build strips it too.
+        """
         if strip := shutil.which('strip'):
-            subprocess.run([strip, '--strip-unneeded', folder.path_of(self.libcef)], check=True)
+            subprocess.run(
+                [strip, '--strip-unneeded', folder.path_of(self.libcef)],
+                check=True,
+            )
 
 
-PlatformInstallation: type[Installation] = WindowsInstallation if sys.platform == 'win32' else LinuxInstallation
+# The installation of this platform's build.
+if sys.platform == 'win32':
+    PlatformInstallation: type[Installation] = WindowsInstallation
+else:
+    PlatformInstallation = LinuxInstallation
