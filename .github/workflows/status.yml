@@ -1,0 +1,62 @@
+name: Status
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: status
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the status page
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # CEF's headers at the commit in CEF_VERSION, ...+g<commit>+chromium-...
+      - name: Get CEF's headers
+        run: |
+          commit="$(grep -o '+g[0-9a-f]*' cmake/cef.cmake | head -1 | cut -c3-)"
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/chromiumembedded/cef cef-source
+          git -C cef-source sparse-checkout set include
+          git -C cef-source checkout --quiet "$commit"
+
+      - name: Get the stubs from 7 days ago
+        run: |
+          mkdir previous
+          git archive "$(git rev-list -1 --before='7 days ago' HEAD)" cef/_cef | tar -x -C previous --strip-components=2 || true
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Write the page
+        run: uv run .github/status/status.py cef-source/include cef/_cef previous site
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
