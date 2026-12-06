@@ -137,3 +137,53 @@ class CefResourceRequestHandler:
         frame is invalid.
         """
 
+    def OnProtocolExecution(
+        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, allow_os_execution: ctypes.c_bool, /
+    ) -> None:
+        """
+        Called on the IO thread to handle requests for URLs with an unknown
+        protocol component. The |browser| and |frame| values represent the source
+        of the request, and may be NULL for requests originating from service
+        workers or CefURLRequest. |request| cannot be modified in this callback.
+        Set |allow_os_execution| to true to attempt execution via the registered
+        OS protocol handler, if any. SECURITY WARNING: YOU SHOULD USE THIS METHOD
+        TO ENFORCE RESTRICTIONS BASED ON SCHEME, HOST OR OTHER URL ANALYSIS BEFORE
+        ALLOWING OS EXECUTION.
+        """
+
+class CefCookieAccessFilter:
+    """
+    Implement this interface to filter cookies that may be sent or received from
+    resource requests. The methods of this class will be called on the IO thread
+    unless otherwise indicated.
+    """
+
+    def __init__(self, /) -> None: ...
+    def CanSendCookie(
+        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, cookie: CefCookie, /
+    ) -> bool:
+        """
+        Called on the IO thread before a resource request is sent. The |browser|
+        and |frame| values represent the source of the request, and may be NULL
+        for requests originating from service workers or CefURLRequest. |request|
+        cannot be modified in this callback. Return true if the specified cookie
+        can be sent with the request or false otherwise.
+        """
+
+    def CanSaveCookie(
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        response: CefResponse,
+        cookie: CefCookie,
+        /,
+    ) -> bool:
+        """
+        Called on the IO thread after a resource response is received. The
+        |browser| and |frame| values represent the source of the request, and may
+        be NULL for requests originating from service workers or CefURLRequest.
+        |request| cannot be modified in this callback. Return true if the
+        specified cookie returned with the response can be saved or false
+        otherwise.
+        """
