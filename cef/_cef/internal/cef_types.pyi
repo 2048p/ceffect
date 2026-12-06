@@ -4545,6 +4545,242 @@ CEF_CPAIT_AUTOFILL_PAYMENT: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT
 CEF_CPAIT_MULTISTEP_FILTER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MULTISTEP_FILTER
 CEF_CPAIT_NUM_VALUES: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_NUM_VALUES
 
+class cef_chrome_toolbar_button_type_t(enum.IntEnum):
+    """
+    Chrome toolbar button types. Should be kept in sync with CEF's internal
+    ToolbarButtonType type.
+    """
+
+    CEF_CTBT_CAST_DEPRECATED = 0
+
+    CEF_CTBT_DOWNLOAD_DEPRECATED = 1
+
+    CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED = 2
+
+    CEF_CTBT_SIDE_PANEL_DEPRECATED = 3
+
+    CEF_CTBT_MEDIA = 4
+
+    CEF_CTBT_TAB_SEARCH = 5
+
+    CEF_CTBT_BATTERY_SAVER = 6
+
+    CEF_CTBT_AVATAR = 7
+
+    CEF_CTBT_NUM_VALUES = 8
+
+CEF_CTBT_CAST_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_CAST_DEPRECATED
+CEF_CTBT_DOWNLOAD_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_DOWNLOAD_DEPRECATED
+CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED
+CEF_CTBT_SIDE_PANEL_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_SIDE_PANEL_DEPRECATED
+CEF_CTBT_MEDIA: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_MEDIA
+CEF_CTBT_TAB_SEARCH: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_TAB_SEARCH
+CEF_CTBT_BATTERY_SAVER: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_BATTERY_SAVER
+CEF_CTBT_AVATAR: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_AVATAR
+CEF_CTBT_NUM_VALUES: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_NUM_VALUES
+
+class cef_media_access_permission_types_t(enum.IntFlag):
+    """
+    Media access permissions used by OnRequestMediaAccessPermission.
+    """
+
+    CEF_MEDIA_PERMISSION_NONE = 0
+    """
+    No permission.
+    """
+
+    CEF_MEDIA_PERMISSION_DEVICE_AUDIO_CAPTURE = 1
+    """
+    Device audio capture permission.
+    """
+
+    CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE = 2
+    """
+    Device video capture permission.
+    """
+
+    CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE = 4
+    """
+    Desktop audio capture permission.
+    """
+
+    CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE = 8
+    """
+    Desktop video capture permission.
+    """
+
+CEF_MEDIA_PERMISSION_NONE: Final = cef_media_access_permission_types_t.CEF_MEDIA_PERMISSION_NONE
+CEF_MEDIA_PERMISSION_DEVICE_AUDIO_CAPTURE: Final = (
+    cef_media_access_permission_types_t.CEF_MEDIA_PERMISSION_DEVICE_AUDIO_CAPTURE
+)
+CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE: Final = (
+    cef_media_access_permission_types_t.CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE
+)
+CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE: Final = (
+    cef_media_access_permission_types_t.CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE
+)
+CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE: Final = (
+    cef_media_access_permission_types_t.CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE
+)
+
+class cef_permission_request_types_t(enum.IntFlag):
+    """
+    Permission types used with OnShowPermissionPrompt. Some types are
+    platform-specific or only supported with Chrome style. Should be kept
+    in sync with Chromium's permissions::RequestType type.
+    """
+
+    CEF_PERMISSION_TYPE_NONE = 0
+
+    CEF_PERMISSION_TYPE_AR_SESSION = 1
+
+    CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM = 2
+
+    CEF_PERMISSION_TYPE_CAMERA_STREAM = 4
+
+    CEF_PERMISSION_TYPE_CAPTURED_SURFACE_CONTROL = 8
+
+    CEF_PERMISSION_TYPE_CLIPBOARD = 16
+
+    CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS = 32
+
+    CEF_PERMISSION_TYPE_DISK_QUOTA = 64
+
+    CEF_PERMISSION_TYPE_LOCAL_FONTS = 128
+
+    CEF_PERMISSION_TYPE_GEOLOCATION = 0x100
+
+    CEF_PERMISSION_TYPE_HAND_TRACKING = 0x200
+
+    CEF_PERMISSION_TYPE_IDENTITY_PROVIDER = 0x400
+
+    CEF_PERMISSION_TYPE_IDLE_DETECTION = 0x800
+
+    CEF_PERMISSION_TYPE_MIC_STREAM = 0x1000
+
+    CEF_PERMISSION_TYPE_MIDI_SYSEX = 0x2000
+
+    CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS = 0x4000
+
+    CEF_PERMISSION_TYPE_NOTIFICATIONS = 0x8000
+
+    CEF_PERMISSION_TYPE_KEYBOARD_LOCK = 0x10000
+
+    CEF_PERMISSION_TYPE_POINTER_LOCK = 0x20000
+
+    CEF_PERMISSION_TYPE_PROTECTED_MEDIA_IDENTIFIER = 0x40000
+
+    CEF_PERMISSION_TYPE_REGISTER_PROTOCOL_HANDLER = 0x80000
+
+    CEF_PERMISSION_TYPE_STORAGE_ACCESS = 0x100000
+
+    CEF_PERMISSION_TYPE_VR_SESSION = 0x200000
+
+    CEF_PERMISSION_TYPE_WEB_APP_INSTALLATION = 0x400000
+
+    CEF_PERMISSION_TYPE_WINDOW_MANAGEMENT = 0x800000
+
+    CEF_PERMISSION_TYPE_FILE_SYSTEM_ACCESS = 0x1000000
+
+    CEF_PERMISSION_TYPE_LOCAL_NETWORK_ACCESS_DEPRECATED = 0x2000000
+
+    CEF_PERMISSION_TYPE_LOCAL_NETWORK = 0x4000000
+
+    CEF_PERMISSION_TYPE_LOOPBACK_NETWORK = 0x8000000
+
+    CEF_PERMISSION_TYPE_SENSORS = 0x10000000
+
+CEF_PERMISSION_TYPE_NONE: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_NONE
+CEF_PERMISSION_TYPE_AR_SESSION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_AR_SESSION
+CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM
+CEF_PERMISSION_TYPE_CAMERA_STREAM: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAMERA_STREAM
+CEF_PERMISSION_TYPE_CAPTURED_SURFACE_CONTROL: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAPTURED_SURFACE_CONTROL
+)
+CEF_PERMISSION_TYPE_CLIPBOARD: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_CLIPBOARD
+CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS
+)
+CEF_PERMISSION_TYPE_DISK_QUOTA: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_DISK_QUOTA
+CEF_PERMISSION_TYPE_LOCAL_FONTS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_LOCAL_FONTS
+CEF_PERMISSION_TYPE_GEOLOCATION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_GEOLOCATION
+CEF_PERMISSION_TYPE_HAND_TRACKING: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_HAND_TRACKING
+CEF_PERMISSION_TYPE_IDENTITY_PROVIDER: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_IDENTITY_PROVIDER
+CEF_PERMISSION_TYPE_IDLE_DETECTION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_IDLE_DETECTION
+CEF_PERMISSION_TYPE_MIC_STREAM: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_MIC_STREAM
+CEF_PERMISSION_TYPE_MIDI_SYSEX: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_MIDI_SYSEX
+CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS
+CEF_PERMISSION_TYPE_NOTIFICATIONS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_NOTIFICATIONS
+CEF_PERMISSION_TYPE_KEYBOARD_LOCK: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_KEYBOARD_LOCK
+CEF_PERMISSION_TYPE_POINTER_LOCK: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_POINTER_LOCK
+CEF_PERMISSION_TYPE_PROTECTED_MEDIA_IDENTIFIER: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_PROTECTED_MEDIA_IDENTIFIER
+)
+CEF_PERMISSION_TYPE_REGISTER_PROTOCOL_HANDLER: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_REGISTER_PROTOCOL_HANDLER
+)
+CEF_PERMISSION_TYPE_STORAGE_ACCESS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_STORAGE_ACCESS
+CEF_PERMISSION_TYPE_VR_SESSION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_VR_SESSION
+CEF_PERMISSION_TYPE_WEB_APP_INSTALLATION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_WEB_APP_INSTALLATION
+CEF_PERMISSION_TYPE_WINDOW_MANAGEMENT: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_WINDOW_MANAGEMENT
+CEF_PERMISSION_TYPE_FILE_SYSTEM_ACCESS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_FILE_SYSTEM_ACCESS
+CEF_PERMISSION_TYPE_LOCAL_NETWORK_ACCESS_DEPRECATED: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_LOCAL_NETWORK_ACCESS_DEPRECATED
+)
+CEF_PERMISSION_TYPE_LOCAL_NETWORK: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_LOCAL_NETWORK
+CEF_PERMISSION_TYPE_LOOPBACK_NETWORK: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_LOOPBACK_NETWORK
+CEF_PERMISSION_TYPE_SENSORS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_SENSORS
+
+class cef_permission_request_result_t(enum.IntEnum):
+    """
+    Permission request results.
+    """
+
+    CEF_PERMISSION_RESULT_ACCEPT = 0
+    """
+    Accept the permission request as an explicit user action.
+    """
+
+    CEF_PERMISSION_RESULT_DENY = 1
+    """
+    Deny the permission request as an explicit user action.
+    """
+
+    CEF_PERMISSION_RESULT_DISMISS = 2
+    """
+    Dismiss the permission request as an explicit user action.
+    """
+
+    CEF_PERMISSION_RESULT_IGNORE = 3
+    """
+    Ignore the permission request. If the prompt remains unhandled (e.g.
+    OnShowPermissionPrompt returns false and there is no default permissions
+    UI) then any related promises may remain unresolved.
+    """
+
+    CEF_PERMISSION_RESULT_NUM_VALUES = 4
+
+CEF_PERMISSION_RESULT_ACCEPT: Final = cef_permission_request_result_t.CEF_PERMISSION_RESULT_ACCEPT
+CEF_PERMISSION_RESULT_DENY: Final = cef_permission_request_result_t.CEF_PERMISSION_RESULT_DENY
+CEF_PERMISSION_RESULT_DISMISS: Final = cef_permission_request_result_t.CEF_PERMISSION_RESULT_DISMISS
+CEF_PERMISSION_RESULT_IGNORE: Final = cef_permission_request_result_t.CEF_PERMISSION_RESULT_IGNORE
+CEF_PERMISSION_RESULT_NUM_VALUES: Final = cef_permission_request_result_t.CEF_PERMISSION_RESULT_NUM_VALUES
+
+class cef_zoom_command_t(enum.IntEnum):
+    """
+    Specifies the zoom commands supported by CefBrowserHost::Zoom.
+    """
+
+    CEF_ZOOM_COMMAND_OUT = 0
+
+    CEF_ZOOM_COMMAND_RESET = 1
+
+    CEF_ZOOM_COMMAND_IN = 2
+
+CEF_ZOOM_COMMAND_OUT: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_OUT
+CEF_ZOOM_COMMAND_RESET: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_RESET
+CEF_ZOOM_COMMAND_IN: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_IN
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default
@@ -5433,3 +5669,24 @@ class CefCursorInfo:
 
     @property
     def buffer(self, /) -> memoryview | None: ...
+
+class CefPopupFeatures:
+    """
+    Popup window features.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    x: int
+    xSet: int
+    y: int
+    ySet: int
+    width: int
+    widthSet: int
+    height: int
+    heightSet: int
+
+    isPopup: int
+    """
+    True (1) if browser interface elements should be hidden.
+    """

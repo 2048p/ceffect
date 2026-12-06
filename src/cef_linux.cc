@@ -8,25 +8,30 @@
 
 #include "include/internal/cef_linux.h"
 
+// CEF keeps argv for the life of the process, the copy is never freed.
+static CefMainArgs
+CreateMainArgs(int argc, const std::vector<std::string>& argv)
+{
+    if (argc < 0 || static_cast<size_t>(argc) > argv.size())
+        throw py::value_error("argc is out of argv's range");
+
+    char** copy = new char*[argv.size() + 1]();
+
+    for (size_t i = 0; i < argv.size(); ++i)
+        copy[i] = strdup(argv[i].c_str());
+
+    return CefMainArgs(argc, copy);
+}
+
 void
 BindCefLinux(py::module_& m)
 {
-    // CEF keeps argv for the life of the process, the copy is never freed.
     CefPyClass<CefMainArgs>(m, "CefMainArgs")
         .def(py::init<>())
-        .def(py::init([](int argc, const std::vector<std::string>& argv) {
-            if (argc < 0 || static_cast<size_t>(argc) > argv.size())
-                throw py::value_error("argc is out of argv's range");
-
-            char** copy = new char*[argv.size() + 1]();
-
-            for (size_t i = 0; i < argv.size(); ++i)
-                copy[i] = strdup(argv[i].c_str());
-
-            return CefMainArgs(argc, copy);
-        }))
+        .def(py::init(&CreateMainArgs))
         .def_property_readonly("argc", [](const CefMainArgs& self) { return self.argc; })
-        .def_property_readonly("argv", [](const CefMainArgs& self) {
+        .def_property_readonly("argv", [](const CefMainArgs& self)
+        {
             return std::vector<std::string>(self.argv, self.argv + self.argc);
         });
 
