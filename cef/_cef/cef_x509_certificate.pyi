@@ -84,3 +84,32 @@ class CefX509Certificate:
         CefBaseTime.GetTimeT() will return 0 if no date was specified.
         """
 
+    def GetDEREncoded(self, /) -> CefBinaryValue | None:
+        """
+        Returns the DER encoded data for the X.509 certificate.
+        """
+
+    def GetPEMEncoded(self, /) -> CefBinaryValue | None:
+        """
+        Returns the PEM encoded data for the X.509 certificate.
+        """
+
+    def GetIssuerChainSize(self, /) -> int:
+        """
+        Returns the number of certificates in the issuer chain.
+        If 0, the certificate is self-signed.
+        """
+
+    def GetDEREncodedIssuerChain(self, chain: list[CefBinaryValue], /) -> None:
+        """
+        Returns the DER encoded data for the certificate issuer chain.
+        If we failed to encode a certificate in the chain it is still
+        present in the array but is an empty string.
+        """
+
+    def GetPEMEncodedIssuerChain(self, chain: list[CefBinaryValue], /) -> None:
+        """
+        Returns the PEM encoded data for the certificate issuer chain.
+        If we failed to encode a certificate in the chain it is still
+        present in the array but is an empty string.
+        """
