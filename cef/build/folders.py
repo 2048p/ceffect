@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import shutil
-import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -12,7 +11,6 @@ from . import _cef_binary
 
 __all__ = (
     'Folder',
-    'TemporaryFolder',
     'PackageFolder',
 )
 
@@ -58,19 +56,8 @@ class Folder:
             path = self.path_of(name)
 
             if path.is_dir():
-                files.extend(self.files_inside(path))
+                files.extend(inside for inside in path.rglob('*') if inside.is_file())
             elif path.is_file():
-                files.append(path)
-
-        return files
-
-    @staticmethod
-    def files_inside(folder: Path) -> list[Path]:
-        """Returns every file inside ``folder``, and inside its folders."""
-        files: list[Path] = []
-
-        for path in folder.rglob('*'):
-            if path.is_file():
                 files.append(path)
 
         return files
@@ -94,30 +81,6 @@ class Folder:
             shutil.rmtree(path)
         elif path.exists():
             path.unlink()
-
-
-class TemporaryFolder(Folder):
-    """Represents a folder deleted when its ``with`` block ends.
-
-    It's made inside another folder, so its files move there with a rename.
-
-    Parameters
-    -----------
-    parent: :class:`Folder`
-        The folder it's made in.
-    """
-
-    __slots__ = ('directory',)
-
-    def __init__(self, parent: Folder) -> None:
-        self.directory = tempfile.TemporaryDirectory(dir=parent.path)
-        super().__init__(Path(self.directory.name))
-
-    def __enter__(self) -> TemporaryFolder:
-        return self
-
-    def __exit__(self, *exception: object) -> None:
-        self.directory.cleanup()
 
 
 class PackageFolder(Folder):

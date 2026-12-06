@@ -6,13 +6,15 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+import tempfile
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 from .. import __title__
 from . import _cef_binary
 from .build import Build
 from .downloads import BuildDownload
-from .folders import Folder, PackageFolder, TemporaryFolder
+from .folders import Folder, PackageFolder
 from .record import Record
 
 __all__ = (
@@ -69,7 +71,9 @@ class Installation(ABC):
 
     def install(self) -> None:
         """Downloads the build into the folder, nothing goes in place until its SHA1 matched."""
-        with TemporaryFolder(self.folder) as downloaded:
+        # Made in the folder itself, so moving the files in is a rename.
+        with tempfile.TemporaryDirectory(dir=self.folder.path) as temporary:
+            downloaded = Folder(Path(temporary))
             BuildDownload(self.build).extract_into(downloaded)
             self.prepare(downloaded)
             self.folder.move_in(downloaded)
@@ -126,9 +130,4 @@ class LinuxInstallation(Installation):
             subprocess.run([strip, '--strip-unneeded', folder.path_of(self.libcef)], check=True)
 
 
-PlatformInstallation: type[Installation]
-
-if sys.platform == 'win32':
-    PlatformInstallation = WindowsInstallation
-else:
-    PlatformInstallation = LinuxInstallation
+PlatformInstallation: type[Installation] = WindowsInstallation if sys.platform == 'win32' else LinuxInstallation
