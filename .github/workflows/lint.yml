@@ -19,10 +19,12 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      # The ruff version pinned in pyproject.toml, so Dependabot's bumps are checked too.
       - name: Ruff
         run: |
-          uvx ruff@0.12 format --check
-          uvx ruff@0.12 check
+          ruff="$(grep -o 'ruff==[0-9.]*' pyproject.toml)"
+          uvx "$ruff" format --check
+          uvx "$ruff" check
 
       - name: Pyright
         run: |
