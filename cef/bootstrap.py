@@ -7,7 +7,6 @@ import ctypes
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 from .build import PackageFolder
 
@@ -31,11 +30,6 @@ class Bootstrap:
     def __init__(self, module: str) -> None:
         self.module = module
 
-    @property
-    def executable(self) -> Path:
-        """:class:`Path`: bootstrap.exe, next to CEF."""
-        return PackageFolder().path_of('bootstrap.exe')
-
     @staticmethod
     def python_dll() -> str:
         """Returns the path of this Python's DLL, ceffect.dll runs it."""
@@ -45,17 +39,9 @@ class Bootstrap:
 
     def environment(self) -> dict[str, str]:
         """Returns this process's environment, with the Python and module ceffect.dll runs."""
-        python = f'{self.python_dll()}|{sys.executable}|{os.getcwd()}|{self.module}'
-        return os.environ | {'CEFFECT_BOOTSTRAP': python}
+        return os.environ | {'CEFFECT_BOOTSTRAP': f'{self.python_dll()}|{sys.executable}|{os.getcwd()}|{self.module}'}
 
     def run(self) -> int:
-        """Runs the app through bootstrap.exe, with this process's arguments and standard streams.
-
-        Returns
-        --------
-        :class:`int`
-            The app's exit code.
-        """
-        command = [self.executable, '--module=ceffect', *sys.argv[1:]]
-        process = subprocess.run(command, env=self.environment(), stdin=sys.stdin, stdout=sys.stdout, stderr=sys.stderr)
-        return process.returncode
+        """Runs the app through bootstrap.exe, with this process's arguments and standard streams, returns its exit code."""
+        command = [PackageFolder().path_of('bootstrap.exe'), '--module=ceffect', *sys.argv[1:]]
+        return subprocess.run(command, env=self.environment()).returncode

@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from typing import ClassVar
 
 from . import __title__, __version__
 from .build import Installation
@@ -20,14 +19,9 @@ __all__ = (
 
 
 class Command(ABC):
-    """Represents a ``python -m cef`` command, called by its class's name and described by its docstring."""
+    """Represents a ``python -m cef`` command, called by its class's name in lowercase and described by its docstring."""
 
     __slots__ = ()
-
-    @classmethod
-    def name(cls) -> str:
-        """Returns what the command is called with, its class's name in lowercase."""
-        return cls.__name__.lower()
 
     @abstractmethod
     def run(self, installation: Installation) -> None:
@@ -64,8 +58,6 @@ class Uninstall(Command):
 class Cli(argparse.ArgumentParser):
     """Tools for helping with ceffect."""
 
-    commands: ClassVar[tuple[type[Command], ...]] = (Install, Uninstall)
-
     def __init__(self, installation: Installation) -> None:
         super().__init__(prog=f'python -m {__package__}', description=self.__doc__)
 
@@ -77,11 +69,11 @@ class Cli(argparse.ArgumentParser):
         self.add_commands()
 
     def add_commands(self) -> None:
-        """Adds :attr:`commands`, each called by its name."""
+        """Adds each command, called by its class's name in lowercase."""
         names = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 
-        for command in self.commands:
-            names.add_parser(command.name(), help=command.__doc__).set_defaults(command=command())
+        for command in (Install, Uninstall):
+            names.add_parser(command.__name__.lower(), help=command.__doc__).set_defaults(command=command())
 
     def run(self, arguments: Sequence[str] | None = None) -> None:
         """Runs the command ``arguments`` name, :data:`sys.argv`'s when ``None``."""
