@@ -10,25 +10,46 @@ class CefDevToolsMessageObserverPyToCpp : public CefPyToCppRefCounted<CefDevTool
 {
 public:
     bool
-    OnDevToolsMessage(CefRefPtr<CefBrowser> browser, const void* message, size_t message_size) override
+    OnDevToolsMessage(CefRefPtr<CefBrowser> browser,
+                      const void*           message,
+                      size_t                message_size) override
     {
-        return Override<bool>("OnDevToolsMessage", browser, CefPyMemory{message, message_size, true}, message_size)
+        return Override<bool>(
+            "OnDevToolsMessage",
+            browser,
+            CefPyMemory{message, message_size, true},
+            message_size)
             .value_or(false);
     }
 
     void
-    OnDevToolsMethodResult(CefRefPtr<CefBrowser> browser, int message_id, bool success, const void* result,
-                           size_t result_size) override
+    OnDevToolsMethodResult(CefRefPtr<CefBrowser> browser,
+                           int                   message_id,
+                           bool                  success,
+                           const void*           result,
+                           size_t                result_size) override
     {
-        Override("OnDevToolsMethodResult", browser, message_id, success, CefPyMemory{result, result_size, true},
-                 result_size);
+        Override(
+            "OnDevToolsMethodResult",
+            browser,
+            message_id,
+            success,
+            CefPyMemory{result, result_size, true},
+            result_size);
     }
 
     void
-    OnDevToolsEvent(CefRefPtr<CefBrowser> browser, const CefString& method, const void* params,
-                    size_t params_size) override
+    OnDevToolsEvent(CefRefPtr<CefBrowser> browser,
+                    const CefString&      method,
+                    const void*           params,
+                    size_t                params_size) override
     {
-        Override("OnDevToolsEvent", browser, method, CefPyMemory{params, params_size, true}, params_size);
+        Override(
+            "OnDevToolsEvent",
+            browser,
+            method,
+            CefPyMemory{params, params_size, true},
+            params_size);
     }
 
     void
@@ -49,7 +70,10 @@ BindCefDevToolsMessageObserver(py::module_& m)
 {
     using Observer = CefDevToolsMessageObserver;
 
-    py::class_<Observer, CefDevToolsMessageObserverPyToCpp, CefRefPtr<Observer>>(m, "CefDevToolsMessageObserver")
+    py::class_<
+        Observer,
+        CefDevToolsMessageObserverPyToCpp,
+        CefRefPtr<Observer>>(m, "CefDevToolsMessageObserver")
         .def(py::init<>())
         .def("OnDevToolsMessage",       CefPyWrap(&Observer::OnDevToolsMessage))
         .def("OnDevToolsMethodResult",  CefPyWrap(&Observer::OnDevToolsMethodResult))

@@ -33,7 +33,9 @@ BindCefValues(py::module_& m)
         .def("SetDictionary", &CefValue::SetDictionary)
         .def("SetList",       &CefValue::SetList);
 
-    py::class_<CefBinaryValue, CefRefPtr<CefBinaryValue>>(m, "CefBinaryValue", py::buffer_protocol())
+    py::class_<
+        CefBinaryValue,
+        CefRefPtr<CefBinaryValue>>(m, "CefBinaryValue", py::buffer_protocol())
         .def_buffer([](CefBinaryValue& self)
         {
             return py::buffer_info(const_cast<void*>(self.GetRawData()), 1, "B", static_cast<py::ssize_t>(self.GetSize()), true);
@@ -48,7 +50,9 @@ BindCefValues(py::module_& m)
         .def("GetSize",       &CefBinaryValue::GetSize)
         .def("GetData",       CefPyWrap(&CefBinaryValue::GetData));
 
-    py::class_<CefDictionaryValue, CefRefPtr<CefDictionaryValue>> dictionary(m, "CefDictionaryValue");
+    py::class_<
+        CefDictionaryValue,
+        CefRefPtr<CefDictionaryValue>> dictionary(m, "CefDictionaryValue");
 
     dictionary
         .def_static("Create", &CefDictionaryValue::Create)
