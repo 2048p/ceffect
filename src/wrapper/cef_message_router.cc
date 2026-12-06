@@ -5,37 +5,66 @@
 
 #include "include/wrapper/cef_message_router.h"
 
-using BrowserSide = CefMessageRouterBrowserSide;
-using Callback    = BrowserSide::Callback;
-using Handler     = BrowserSide::Handler;
+using BrowserSide  = CefMessageRouterBrowserSide;
+using RendererSide = CefMessageRouterRendererSide;
+using Callback     = BrowserSide::Callback;
+using Handler      = BrowserSide::Handler;
 
 class HandlerPyToCpp : public Handler
 {
 public:
     bool
-    OnQuery(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int64_t query_id, const CefString& request,
-            bool persistent, CefRefPtr<Callback> callback) override
+    OnQuery(CefRefPtr<CefBrowser> browser,
+            CefRefPtr<CefFrame>   frame,
+            int64_t               query_id,
+            const CefString&      request,
+            bool                  persistent,
+            CefRefPtr<Callback>   callback) override
     {
-        return CefPyCallOverride<bool>(static_cast<const Handler*>(this), "OnQuery", browser, frame, query_id, request,
-                                  persistent, callback)
+        return CefPyCallOverride<bool>(
+            static_cast<const Handler*>(this),
+            "OnQuery",
+            browser,
+            frame,
+            query_id,
+            request,
+            persistent,
+            callback)
             .value_or(false);
     }
 
+    // Python gets the buffer as a CefBinaryBuffer, it only reads it.
     bool
-    OnQuery(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int64_t query_id,
-            CefRefPtr<const CefBinaryBuffer> request, bool persistent, CefRefPtr<Callback> callback) override
+    OnQuery(CefRefPtr<CefBrowser>            browser,
+            CefRefPtr<CefFrame>              frame,
+            int64_t                          query_id,
+            CefRefPtr<const CefBinaryBuffer> request,
+            bool                             persistent,
+            CefRefPtr<Callback>              callback) override
     {
-        CefRefPtr<CefBinaryBuffer> buffer = const_cast<CefBinaryBuffer*>(request.get());
-
-        return CefPyCallOverride<bool>(static_cast<const Handler*>(this), "OnQuery", browser, frame, query_id, buffer,
-                                  persistent, callback)
+        return CefPyCallOverride<bool>(
+            static_cast<const Handler*>(this),
+            "OnQuery",
+            browser,
+            frame,
+            query_id,
+            CefRefPtr<CefBinaryBuffer>(const_cast<CefBinaryBuffer*>(request.get())),
+            persistent,
+            callback)
             .value_or(false);
     }
 
     void
-    OnQueryCanceled(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int64_t query_id) override
+    OnQueryCanceled(CefRefPtr<CefBrowser> browser,
+                    CefRefPtr<CefFrame>   frame,
+                    int64_t               query_id) override
     {
-        CefPyCallOverride(static_cast<const Handler*>(this), "OnQueryCanceled", browser, frame, query_id);
+        CefPyCallOverride(
+            static_cast<const Handler*>(this),
+            "OnQueryCanceled",
+            browser,
+            frame,
+            query_id);
     }
 };
 
@@ -51,7 +80,12 @@ BindCefMessageRouter(py::module_& m)
     py::class_<CefBinaryBuffer, CefRefPtr<CefBinaryBuffer>>(m, "CefBinaryBuffer", py::buffer_protocol())
         .def_buffer([](CefBinaryBuffer& self)
         {
-            return py::buffer_info(self.GetData(), 1, "B", static_cast<py::ssize_t>(self.GetSize()), true);
+            return py::buffer_info(
+                self.GetData(),
+                1,
+                "B",
+                static_cast<py::ssize_t>(self.GetSize()),
+                true);
         })
         .def("GetData", [](py::object self) { return py::memoryview(self); })
         .def("GetSize", &CefBinaryBuffer::GetSize);
@@ -67,14 +101,33 @@ BindCefMessageRouter(py::module_& m)
 
     handler
         .def(py::init<>())
-        .def("OnQuery",         py::overload_cast<CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, int64_t, const CefString&,
-                                                  bool, CefRefPtr<Callback>>(&Handler::OnQuery))
-        .def("OnQuery",         [](Handler& self, CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
-                                   int64_t query_id, CefRefPtr<CefBinaryBuffer> request, bool persistent,
-                                   CefRefPtr<Callback> callback)
-        {
-            return self.OnQuery(browser, frame, query_id, request, persistent, callback);
-        })
+        .def(
+            "OnQuery",
+            py::overload_cast<
+                CefRefPtr<CefBrowser>,
+                CefRefPtr<CefFrame>,
+                int64_t,
+                const CefString&,
+                bool,
+                CefRefPtr<Callback>>(&Handler::OnQuery))
+        .def(
+            "OnQuery",
+            [](Handler&                   self,
+               CefRefPtr<CefBrowser>      browser,
+               CefRefPtr<CefFrame>        frame,
+               int64_t                    query_id,
+               CefRefPtr<CefBinaryBuffer> request,
+               bool                       persistent,
+               CefRefPtr<Callback>        callback)
+            {
+                return self.OnQuery(
+                    browser,
+                    frame,
+                    query_id,
+                    request,
+                    persistent,
+                    callback);
+            })
         .def("OnQueryCanceled", &Handler::OnQueryCanceled);
 
     handler.attr("Callback") = browser.attr("Callback");
@@ -91,10 +144,10 @@ BindCefMessageRouter(py::module_& m)
         .def("OnBeforeBrowse",            &BrowserSide::OnBeforeBrowse)
         .def("OnProcessMessageReceived",  &BrowserSide::OnProcessMessageReceived);
 
-    py::class_<CefMessageRouterRendererSide, CefRefPtr<CefMessageRouterRendererSide>>(m, "CefMessageRouterRendererSide")
-        .def_static("Create",            &CefMessageRouterRendererSide::Create)
-        .def("GetPendingCount",          &CefMessageRouterRendererSide::GetPendingCount)
-        .def("OnContextCreated",         &CefMessageRouterRendererSide::OnContextCreated)
-        .def("OnContextReleased",        &CefMessageRouterRendererSide::OnContextReleased)
-        .def("OnProcessMessageReceived", &CefMessageRouterRendererSide::OnProcessMessageReceived);
+    py::class_<RendererSide, CefRefPtr<RendererSide>>(m, "CefMessageRouterRendererSide")
+        .def_static("Create",            &RendererSide::Create)
+        .def("GetPendingCount",          &RendererSide::GetPendingCount)
+        .def("OnContextCreated",         &RendererSide::OnContextCreated)
+        .def("OnContextReleased",        &RendererSide::OnContextReleased)
+        .def("OnProcessMessageReceived", &RendererSide::OnProcessMessageReceived);
 }
