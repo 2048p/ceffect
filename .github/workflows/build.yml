@@ -30,3 +30,12 @@ jobs:
 
       - name: Build the wheel
         run: uv build --wheel -C cmake.define.CEF_BUNDLE=OFF
+
+      # pytest runs on the installed wheel, not on cef/ here, which has no _cef.
+      - name: Test the bindings
+        shell: bash
+        run: |
+          uv venv
+          uv pip install dist/*.whl pytest
+          uv run --no-project python -m cef install
+          uv run --no-project pytest tests -v
