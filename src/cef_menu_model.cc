@@ -60,28 +60,12 @@ BindCefMenuModel(py::module_& m)
         .def("SetAcceleratorAt",       &CefMenuModel::SetAcceleratorAt)
         .def("RemoveAccelerator",      &CefMenuModel::RemoveAccelerator)
         .def("RemoveAcceleratorAt",    &CefMenuModel::RemoveAcceleratorAt)
-        .def("GetAccelerator",         [](CefMenuModel& self, int command_id, CType<int> key_code,
-                                          CType<bool> shift_pressed, CType<bool> ctrl_pressed, CType<bool> alt_pressed)
-        {
-            return self.GetAccelerator(command_id, key_code, shift_pressed, ctrl_pressed, alt_pressed);
-        })
-        .def("GetAcceleratorAt",       [](CefMenuModel& self, size_t index, CType<int> key_code,
-                                          CType<bool> shift_pressed, CType<bool> ctrl_pressed, CType<bool> alt_pressed)
-        {
-            return self.GetAcceleratorAt(index, key_code, shift_pressed, ctrl_pressed, alt_pressed);
-        })
+        .def("GetAccelerator",         CefPyWrap(&CefMenuModel::GetAccelerator))
+        .def("GetAcceleratorAt",       CefPyWrap(&CefMenuModel::GetAcceleratorAt))
         .def("SetColor",               &CefMenuModel::SetColor)
         .def("SetColorAt",             &CefMenuModel::SetColorAt)
-        .def("GetColor",               [](CefMenuModel& self, int command_id, cef_menu_color_type_t color_type,
-                                          CType<cef_color_t> color)
-        {
-            return self.GetColor(command_id, color_type, color);
-        })
-        .def("GetColorAt",             [](CefMenuModel& self, int index, cef_menu_color_type_t color_type,
-                                          CType<cef_color_t> color)
-        {
-            return self.GetColorAt(index, color_type, color);
-        })
+        .def("GetColor",               CefPyWrap(&CefMenuModel::GetColor))
+        .def("GetColorAt",             CefPyWrap(&CefMenuModel::GetColorAt))
         .def("SetFontList",            &CefMenuModel::SetFontList)
         .def("SetFontListAt",          &CefMenuModel::SetFontListAt);
 

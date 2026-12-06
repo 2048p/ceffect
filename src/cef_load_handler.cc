@@ -5,7 +5,7 @@
 
 #include "include/cef_load_handler.h"
 
-class PyCefLoadHandler : public PyRefCounted<CefLoadHandler>
+class CefLoadHandlerPyToCpp : public CefPyToCppRefCounted<CefLoadHandler>
 {
 public:
     void
@@ -37,7 +37,7 @@ public:
 void
 BindCefLoadHandler(py::module_& m)
 {
-    py::class_<CefLoadHandler, PyCefLoadHandler, CefRefPtr<CefLoadHandler>> handler(m, "CefLoadHandler");
+    py::class_<CefLoadHandler, CefLoadHandlerPyToCpp, CefRefPtr<CefLoadHandler>> handler(m, "CefLoadHandler");
 
     handler
         .def(py::init<>())
