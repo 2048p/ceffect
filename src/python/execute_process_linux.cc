@@ -27,12 +27,8 @@ FlushPythonStreams()
         if (!stream || stream == Py_None)
             continue;
 
-        PyObject* result = PyObject_CallMethod(stream, "flush", nullptr);
-
-        if (result)
-            Py_DECREF(result);
-        else
-            PyErr_Clear();
+        Py_XDECREF(PyObject_CallMethod(stream, "flush", nullptr));
+        PyErr_Clear();
     }
 }
 
