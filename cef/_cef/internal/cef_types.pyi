@@ -4289,6 +4289,262 @@ CT_DND_COPY: Final = cef_cursor_type_t.CT_DND_COPY
 CT_DND_LINK: Final = cef_cursor_type_t.CT_DND_LINK
 CT_NUM_VALUES: Final = cef_cursor_type_t.CT_NUM_VALUES
 
+class cef_jsdialog_type_t(enum.IntEnum):
+    """
+    Supported JavaScript dialog types.
+    """
+
+    JSDIALOGTYPE_ALERT = 0
+
+    JSDIALOGTYPE_CONFIRM = 1
+
+    JSDIALOGTYPE_PROMPT = 2
+
+    JSDIALOGTYPE_NUM_VALUES = 3
+
+JSDIALOGTYPE_ALERT: Final = cef_jsdialog_type_t.JSDIALOGTYPE_ALERT
+JSDIALOGTYPE_CONFIRM: Final = cef_jsdialog_type_t.JSDIALOGTYPE_CONFIRM
+JSDIALOGTYPE_PROMPT: Final = cef_jsdialog_type_t.JSDIALOGTYPE_PROMPT
+JSDIALOGTYPE_NUM_VALUES: Final = cef_jsdialog_type_t.JSDIALOGTYPE_NUM_VALUES
+
+class cef_file_dialog_mode_t(enum.IntEnum):
+    """
+    Supported file dialog modes.
+    """
+
+    FILE_DIALOG_OPEN = 0
+    """
+    Requires that the file exists before allowing the user to pick it.
+    """
+
+    FILE_DIALOG_OPEN_MULTIPLE = 1
+    """
+    Like Open, but allows picking multiple files to open.
+    """
+
+    FILE_DIALOG_OPEN_FOLDER = 2
+    """
+    Like Open, but selects a folder to open.
+    """
+
+    FILE_DIALOG_SAVE = 3
+    """
+    Allows picking a nonexistent file, and prompts to overwrite if the file
+    already exists.
+    """
+
+    FILE_DIALOG_NUM_VALUES = 4
+
+FILE_DIALOG_OPEN: Final = cef_file_dialog_mode_t.FILE_DIALOG_OPEN
+FILE_DIALOG_OPEN_MULTIPLE: Final = cef_file_dialog_mode_t.FILE_DIALOG_OPEN_MULTIPLE
+FILE_DIALOG_OPEN_FOLDER: Final = cef_file_dialog_mode_t.FILE_DIALOG_OPEN_FOLDER
+FILE_DIALOG_SAVE: Final = cef_file_dialog_mode_t.FILE_DIALOG_SAVE
+FILE_DIALOG_NUM_VALUES: Final = cef_file_dialog_mode_t.FILE_DIALOG_NUM_VALUES
+
+class cef_ssl_version_t(enum.IntEnum):
+    """
+    Supported SSL version values. See net/ssl/ssl_connection_status_flags.h
+    for more information.
+    """
+
+    SSL_CONNECTION_VERSION_UNKNOWN = 0
+    """
+    Unknown SSL version.
+    """
+
+    SSL_CONNECTION_VERSION_SSL2 = 1
+
+    SSL_CONNECTION_VERSION_SSL3 = 2
+
+    SSL_CONNECTION_VERSION_TLS1 = 3
+
+    SSL_CONNECTION_VERSION_TLS1_1 = 4
+
+    SSL_CONNECTION_VERSION_TLS1_2 = 5
+
+    SSL_CONNECTION_VERSION_TLS1_3 = 6
+
+    SSL_CONNECTION_VERSION_QUIC = 7
+
+    SSL_CONNECTION_VERSION_NUM_VALUES = 8
+
+SSL_CONNECTION_VERSION_UNKNOWN: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_UNKNOWN
+SSL_CONNECTION_VERSION_SSL2: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_SSL2
+SSL_CONNECTION_VERSION_SSL3: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_SSL3
+SSL_CONNECTION_VERSION_TLS1: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_TLS1
+SSL_CONNECTION_VERSION_TLS1_1: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_TLS1_1
+SSL_CONNECTION_VERSION_TLS1_2: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_TLS1_2
+SSL_CONNECTION_VERSION_TLS1_3: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_TLS1_3
+SSL_CONNECTION_VERSION_QUIC: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_QUIC
+SSL_CONNECTION_VERSION_NUM_VALUES: Final = cef_ssl_version_t.SSL_CONNECTION_VERSION_NUM_VALUES
+
+class cef_ssl_content_status_t(enum.IntFlag):
+    """
+    Supported SSL content status flags. See content/public/common/ssl_status.h
+    for more information.
+    """
+
+    SSL_CONTENT_NORMAL_CONTENT = 0
+
+    SSL_CONTENT_DISPLAYED_INSECURE_CONTENT = 1
+
+    SSL_CONTENT_RAN_INSECURE_CONTENT = 2
+
+SSL_CONTENT_NORMAL_CONTENT: Final = cef_ssl_content_status_t.SSL_CONTENT_NORMAL_CONTENT
+SSL_CONTENT_DISPLAYED_INSECURE_CONTENT: Final = cef_ssl_content_status_t.SSL_CONTENT_DISPLAYED_INSECURE_CONTENT
+SSL_CONTENT_RAN_INSECURE_CONTENT: Final = cef_ssl_content_status_t.SSL_CONTENT_RAN_INSECURE_CONTENT
+
+class cef_chrome_page_action_icon_type_t(enum.IntEnum):
+    """
+    Chrome page action icon types. Should be kept in sync with Chromium's
+    PageActionIconType type.
+    """
+
+    CEF_CPAIT_BOOKMARK_STAR = 0
+
+    CEF_CPAIT_CLICK_TO_CALL = 1
+
+    CEF_CPAIT_COOKIE_CONTROLS = 2
+
+    CEF_CPAIT_FILE_SYSTEM_ACCESS = 3
+
+    CEF_CPAIT_FIND = 4
+
+    CEF_CPAIT_MEMORY_SAVER = 5
+
+    CEF_CPAIT_INTENT_PICKER = 6
+
+    CEF_CPAIT_LOCAL_CARD_MIGRATION = 7
+
+    CEF_CPAIT_MANAGE_PASSWORDS = 8
+
+    CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION = 9
+
+    CEF_CPAIT_PRICE_TRACKING = 10
+
+    CEF_CPAIT_PWA_INSTALL = 11
+
+    CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED = 12
+
+    CEF_CPAIT_READER_MODE_DEPRECATED = 13
+
+    CEF_CPAIT_SAVE_AUTOFILL_ADDRESS = 14
+
+    CEF_CPAIT_SAVE_CARD = 15
+
+    CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED = 16
+
+    CEF_CPAIT_SHARING_HUB = 17
+
+    CEF_CPAIT_SIDE_SEARCH_DEPRECATED = 18
+
+    CEF_CPAIT_SMS_REMOTE_FETCHER = 19
+
+    CEF_CPAIT_TRANSLATE = 20
+
+    CEF_CPAIT_VIRTUAL_CARD_ENROLL = 21
+
+    CEF_CPAIT_VIRTUAL_CARD_INFORMATION = 22
+
+    CEF_CPAIT_ZOOM = 23
+
+    CEF_CPAIT_SAVE_IBAN = 24
+
+    CEF_CPAIT_MANDATORY_REAUTH = 25
+
+    CEF_CPAIT_PRICE_INSIGHTS = 26
+
+    CEF_CPAIT_READ_ANYTHING_DEPRECATED = 27
+
+    CEF_CPAIT_PRODUCT_SPECIFICATIONS = 28
+
+    CEF_CPAIT_LENS_OVERLAY = 29
+
+    CEF_CPAIT_DISCOUNTS = 30
+
+    CEF_CPAIT_OPTIMIZATION_GUIDE = 31
+
+    CEF_CPAIT_COLLABORATION_MESSAGING = 32
+
+    CEF_CPAIT_CHANGE_PASSWORD = 33
+
+    CEF_CPAIT_LENS_OVERLAY_HOMEWORK = 34
+
+    CEF_CPAIT_AI_MODE = 35
+
+    CEF_CPAIT_READING_MODE = 36
+
+    CEF_CPAIT_CONTEXTUAL_SIDE_PANEL = 37
+
+    CEF_CPAIT_JS_OPTIMIZATIONS = 38
+
+    CEF_CPAIT_RECORD_REPLAY = 39
+
+    CEF_CPAIT_INDIGO = 40
+
+    CEF_CPAIT_FEDERATION = 41
+
+    CEF_CPAIT_GLIC = 42
+
+    CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE = 43
+
+    CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN = 44
+
+    CEF_CPAIT_AUTOFILL_PAYMENT = 45
+
+    CEF_CPAIT_MULTISTEP_FILTER = 46
+
+    CEF_CPAIT_NUM_VALUES = 47
+
+CEF_CPAIT_BOOKMARK_STAR: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_BOOKMARK_STAR
+CEF_CPAIT_CLICK_TO_CALL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_CLICK_TO_CALL
+CEF_CPAIT_COOKIE_CONTROLS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_COOKIE_CONTROLS
+CEF_CPAIT_FILE_SYSTEM_ACCESS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_FILE_SYSTEM_ACCESS
+CEF_CPAIT_FIND: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_FIND
+CEF_CPAIT_MEMORY_SAVER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MEMORY_SAVER
+CEF_CPAIT_INTENT_PICKER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_INTENT_PICKER
+CEF_CPAIT_LOCAL_CARD_MIGRATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_LOCAL_CARD_MIGRATION
+CEF_CPAIT_MANAGE_PASSWORDS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MANAGE_PASSWORDS
+CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION
+CEF_CPAIT_PRICE_TRACKING: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRICE_TRACKING
+CEF_CPAIT_PWA_INSTALL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PWA_INSTALL
+CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED
+CEF_CPAIT_READER_MODE_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_READER_MODE_DEPRECATED
+CEF_CPAIT_SAVE_AUTOFILL_ADDRESS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_AUTOFILL_ADDRESS
+CEF_CPAIT_SAVE_CARD: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_CARD
+CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED
+CEF_CPAIT_SHARING_HUB: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SHARING_HUB
+CEF_CPAIT_SIDE_SEARCH_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SIDE_SEARCH_DEPRECATED
+CEF_CPAIT_SMS_REMOTE_FETCHER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SMS_REMOTE_FETCHER
+CEF_CPAIT_TRANSLATE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_TRANSLATE
+CEF_CPAIT_VIRTUAL_CARD_ENROLL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_VIRTUAL_CARD_ENROLL
+CEF_CPAIT_VIRTUAL_CARD_INFORMATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_VIRTUAL_CARD_INFORMATION
+CEF_CPAIT_ZOOM: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_ZOOM
+CEF_CPAIT_SAVE_IBAN: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_IBAN
+CEF_CPAIT_MANDATORY_REAUTH: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MANDATORY_REAUTH
+CEF_CPAIT_PRICE_INSIGHTS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRICE_INSIGHTS
+CEF_CPAIT_READ_ANYTHING_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_READ_ANYTHING_DEPRECATED
+CEF_CPAIT_PRODUCT_SPECIFICATIONS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRODUCT_SPECIFICATIONS
+CEF_CPAIT_LENS_OVERLAY: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_LENS_OVERLAY
+CEF_CPAIT_DISCOUNTS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_DISCOUNTS
+CEF_CPAIT_OPTIMIZATION_GUIDE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_OPTIMIZATION_GUIDE
+CEF_CPAIT_COLLABORATION_MESSAGING: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_COLLABORATION_MESSAGING
+CEF_CPAIT_CHANGE_PASSWORD: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_CHANGE_PASSWORD
+CEF_CPAIT_LENS_OVERLAY_HOMEWORK: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_LENS_OVERLAY_HOMEWORK
+CEF_CPAIT_AI_MODE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_AI_MODE
+CEF_CPAIT_READING_MODE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_READING_MODE
+CEF_CPAIT_CONTEXTUAL_SIDE_PANEL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_CONTEXTUAL_SIDE_PANEL
+CEF_CPAIT_JS_OPTIMIZATIONS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_JS_OPTIMIZATIONS
+CEF_CPAIT_RECORD_REPLAY: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_RECORD_REPLAY
+CEF_CPAIT_INDIGO: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_INDIGO
+CEF_CPAIT_FEDERATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_FEDERATION
+CEF_CPAIT_GLIC: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_GLIC
+CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE
+CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN
+CEF_CPAIT_AUTOFILL_PAYMENT: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_AUTOFILL_PAYMENT
+CEF_CPAIT_MULTISTEP_FILTER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MULTISTEP_FILTER
+CEF_CPAIT_NUM_VALUES: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_NUM_VALUES
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default

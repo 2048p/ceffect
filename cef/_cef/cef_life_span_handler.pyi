@@ -104,6 +104,36 @@ class CefLifeSpanHandler:
         false in this method.
         """
 
+    def OnBeforeDevToolsPopup(
+        self,
+        browser: CefBrowser,
+        windowInfo: CefWindowInfo,
+        client: CefRefPtr[CefClient],
+        settings: CefBrowserSettings,
+        extra_info: CefRefPtr[CefDictionaryValue],
+        use_default_window: ctypes.c_bool,
+        /,
+    ) -> None:
+        """
+        Called on the UI thread before a new DevTools popup browser is created.
+        The |browser| value represents the source of the popup request. Optionally
+        modify |windowInfo|, |client|, |settings| and |extra_info| values. The
+        |client|, |settings| and |extra_info| values will default to the source
+        browser's values. Any modifications to |windowInfo| will be ignored if the
+        parent browser is Views-hosted (wrapped in a CefBrowserView).
+
+        The |extra_info| parameter provides an opportunity to specify extra
+        information specific to the created popup browser that will be passed to
+        CefRenderProcessHandler::OnBrowserCreated() in the render process. The
+        existing |extra_info| object, if any, will be read-only but may be
+        replaced with a new object.
+
+        Views-hosted source browsers will create Views-hosted DevTools popups
+        unless |use_default_window| is set to to true. DevTools popups can be
+        blocked by returning true from CefCommandHandler::OnChromeCommand for
+        IDC_DEV_TOOLS. Only used with Chrome style.
+        """
+
     def OnAfterCreated(self, browser: CefBrowser, /) -> None:
         """
         Called after a new browser is created. It is now safe to begin performing
