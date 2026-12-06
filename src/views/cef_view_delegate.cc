@@ -6,7 +6,10 @@
 void
 BindCefViewDelegate(py::module_& m)
 {
-    py::class_<CefViewDelegate, CefViewDelegatePyToCpp<CefViewDelegate>, CefRefPtr<CefViewDelegate>>(m, "CefViewDelegate")
+    py::class_<
+        CefViewDelegate,
+        CefViewDelegatePyToCpp<CefViewDelegate>,
+        CefRefPtr<CefViewDelegate>>(m, "CefViewDelegate")
         .def(py::init<>())
         .def("GetPreferredSize",    &CefViewDelegate::GetPreferredSize)
         .def("GetMinimumSize",      &CefViewDelegate::GetMinimumSize)
