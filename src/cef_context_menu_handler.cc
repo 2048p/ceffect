@@ -5,7 +5,7 @@
 
 #include "include/cef_context_menu_handler.h"
 
-class PyCefContextMenuHandler : public PyRefCounted<CefContextMenuHandler>
+class CefContextMenuHandlerPyToCpp : public CefPyToCppRefCounted<CefContextMenuHandler>
 {
 public:
     void
@@ -19,16 +19,14 @@ public:
     RunContextMenu(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefContextMenuParams> params,
                    CefRefPtr<CefMenuModel> model, CefRefPtr<CefRunContextMenuCallback> callback) override
     {
-        return Override<bool>("RunContextMenu", browser, frame, params, model, callback)
-            .value_or(CefContextMenuHandler::RunContextMenu(browser, frame, params, model, callback));
+        return Override<bool>("RunContextMenu", browser, frame, params, model, callback).value_or(false);
     }
 
     bool
     OnContextMenuCommand(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefContextMenuParams> params,
                          int command_id, EventFlags event_flags) override
     {
-        return Override<bool>("OnContextMenuCommand", browser, frame, params, command_id, event_flags)
-            .value_or(CefContextMenuHandler::OnContextMenuCommand(browser, frame, params, command_id, event_flags));
+        return Override<bool>("OnContextMenuCommand", browser, frame, params, command_id, event_flags).value_or(false);
     }
 
     void
@@ -41,16 +39,14 @@ public:
     RunQuickMenu(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, const CefPoint& location, const CefSize& size,
                  QuickMenuEditStateFlags edit_state_flags, CefRefPtr<CefRunQuickMenuCallback> callback) override
     {
-        return Override<bool>("RunQuickMenu", browser, frame, location, size, edit_state_flags, callback)
-            .value_or(CefContextMenuHandler::RunQuickMenu(browser, frame, location, size, edit_state_flags, callback));
+        return Override<bool>("RunQuickMenu", browser, frame, location, size, edit_state_flags, callback).value_or(false);
     }
 
     bool
     OnQuickMenuCommand(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int command_id,
                        EventFlags event_flags) override
     {
-        return Override<bool>("OnQuickMenuCommand", browser, frame, command_id, event_flags)
-            .value_or(CefContextMenuHandler::OnQuickMenuCommand(browser, frame, command_id, event_flags));
+        return Override<bool>("OnQuickMenuCommand", browser, frame, command_id, event_flags).value_or(false);
     }
 
     void
@@ -71,7 +67,7 @@ BindCefContextMenuHandler(py::module_& m)
         .def("Continue", &CefRunQuickMenuCallback::Continue)
         .def("Cancel",   &CefRunQuickMenuCallback::Cancel);
 
-    py::class_<CefContextMenuHandler, PyCefContextMenuHandler, CefRefPtr<CefContextMenuHandler>> handler(
+    py::class_<CefContextMenuHandler, CefContextMenuHandlerPyToCpp, CefRefPtr<CefContextMenuHandler>> handler(
         m, "CefContextMenuHandler");
 
     handler
@@ -105,7 +101,7 @@ BindCefContextMenuHandler(py::module_& m)
         .def("GetMediaStateFlags",       &CefContextMenuParams::GetMediaStateFlags)
         .def("GetSelectionText",         &CefContextMenuParams::GetSelectionText)
         .def("GetMisspelledWord",        &CefContextMenuParams::GetMisspelledWord)
-        .def("GetDictionarySuggestions", ByReference(&CefContextMenuParams::GetDictionarySuggestions))
+        .def("GetDictionarySuggestions", CefPyWrap(&CefContextMenuParams::GetDictionarySuggestions))
         .def("IsEditable",               &CefContextMenuParams::IsEditable)
         .def("IsSpellCheckEnabled",      &CefContextMenuParams::IsSpellCheckEnabled)
         .def("GetEditStateFlags",        &CefContextMenuParams::GetEditStateFlags)
