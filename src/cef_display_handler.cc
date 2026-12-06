@@ -11,13 +11,17 @@ struct CefPyCursorInfo
     py::object
     ToPython() const
     {
-        return py::cast(info);
+        CefPyLendFieldMemory(info.buffer, static_cast<size_t>(info.size.width) * info.size.height * 4, true);
+        return py::cast(CefCursorInfo(info));
     }
 
     void
     Finish(py::handle object) const
     {
         object.cast<CefCursorInfo&>().buffer = nullptr;
+
+        if (CefPyReturnFieldMemory(info.buffer))
+            CefPyThrowMemoryOutlived();
     }
 
     const CefCursorInfo& info;

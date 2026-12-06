@@ -827,4 +827,65 @@ BindCefTypes(py::module_& m)
         .def_readwrite           ("same_site",   &CefCookie::same_site)
         .def_readwrite           ("priority",    &CefCookie::priority);
 
+    CefPyClass<CefPdfPrintSettings>(m, "CefPdfPrintSettings")
+        .def(py::init<>())
+        .def_readwrite("landscape",                 &CefPdfPrintSettings::landscape)
+        .def_readwrite("print_background",          &CefPdfPrintSettings::print_background)
+        .def_readwrite("scale",                     &CefPdfPrintSettings::scale)
+        .def_readwrite("paper_width",               &CefPdfPrintSettings::paper_width)
+        .def_readwrite("paper_height",              &CefPdfPrintSettings::paper_height)
+        .def_readwrite("prefer_css_page_size",      &CefPdfPrintSettings::prefer_css_page_size)
+        .def_readwrite("margin_type",               &CefPdfPrintSettings::margin_type)
+        .def_readwrite("margin_top",                &CefPdfPrintSettings::margin_top)
+        .def_readwrite("margin_right",              &CefPdfPrintSettings::margin_right)
+        .def_readwrite("margin_bottom",             &CefPdfPrintSettings::margin_bottom)
+        .def_readwrite("margin_left",               &CefPdfPrintSettings::margin_left)
+        .def_string   ("page_ranges",               &CefPdfPrintSettings::page_ranges)
+        .def_readwrite("display_header_footer",     &CefPdfPrintSettings::display_header_footer)
+        .def_string   ("header_template",           &CefPdfPrintSettings::header_template)
+        .def_string   ("footer_template",           &CefPdfPrintSettings::footer_template)
+        .def_readwrite("generate_tagged_pdf",       &CefPdfPrintSettings::generate_tagged_pdf)
+        .def_readwrite("generate_document_outline", &CefPdfPrintSettings::generate_document_outline);
+
+    CefPyClass<CefScreenInfo>(m, "CefScreenInfo")
+        .def(py::init<>())
+        .def(py::init<float, int, int, bool, const CefRect&, const CefRect&>())
+        .def_readwrite       ("device_scale_factor", &CefScreenInfo::device_scale_factor)
+        .def_readwrite       ("depth",               &CefScreenInfo::depth)
+        .def_readwrite       ("depth_per_component", &CefScreenInfo::depth_per_component)
+        .def_readwrite       ("is_monochrome",       &CefScreenInfo::is_monochrome)
+        .def_wrapped<CefRect>("rect",                &CefScreenInfo::rect)
+        .def_wrapped<CefRect>("available_rect",      &CefScreenInfo::available_rect)
+        .def("Set",                                  &CefScreenInfo::Set);
+
+    CefPyClass<CefMouseEvent>(m, "CefMouseEvent")
+        .def(py::init<>())
+        .def_readwrite("x",         &CefMouseEvent::x)
+        .def_readwrite("y",         &CefMouseEvent::y)
+        .def_readwrite("modifiers", &CefMouseEvent::modifiers);
+
+    CefPyClass<CefKeyEvent>(m, "CefKeyEvent")
+        .def(py::init<>())
+        .def_readwrite("type",                    &CefKeyEvent::type)
+        .def_readwrite("modifiers",               &CefKeyEvent::modifiers)
+        .def_readwrite("windows_key_code",        &CefKeyEvent::windows_key_code)
+        .def_readwrite("native_key_code",         &CefKeyEvent::native_key_code)
+        .def_readwrite("is_system_key",           &CefKeyEvent::is_system_key)
+        .def_property ("character",
+                       [](const CefKeyEvent& self) { return static_cast<uint16_t>(self.character); },
+                       [](CefKeyEvent& self, uint16_t value) { self.character = value; })
+        .def_property ("unmodified_character",
+                       [](const CefKeyEvent& self) { return static_cast<uint16_t>(self.unmodified_character); },
+                       [](CefKeyEvent& self, uint16_t value) { self.unmodified_character = value; })
+        .def_readwrite("focus_on_editable_field", &CefKeyEvent::focus_on_editable_field);
+
+    CefPyClass<CefCursorInfo>(m, "CefCursorInfo")
+        .def(py::init<>())
+        .def_wrapped<CefPoint>("hotspot",            &CefCursorInfo::hotspot)
+        .def_readwrite        ("image_scale_factor", &CefCursorInfo::image_scale_factor)
+        .def_wrapped<CefSize> ("size",               &CefCursorInfo::size)
+        .def_property_readonly("buffer",             [](const CefCursorInfo& self)
+        {
+            return CefPyGetFieldMemory(self.buffer);
+        });
 }
