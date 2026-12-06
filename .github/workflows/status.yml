@@ -36,11 +36,12 @@ jobs:
       - name: Get the stubs from 7 days ago
         run: |
           mkdir previous
-          commit="$(git rev-list -1 --before='7 days ago' HEAD)"
-          if [ -n "$commit" ]; then git archive "$commit" cef/_cef | tar -x -C previous --strip-components=2 || true; fi
+          git archive "$(git rev-list -1 --before='7 days ago' HEAD)" cef/_cef | tar -x -C previous --strip-components=2 || true
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Write the page
-        run: python3 .github/status/status.py cef-source/include cef/_cef previous site
+        run: uv run .github/status/status.py cef-source/include cef/_cef previous site
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
