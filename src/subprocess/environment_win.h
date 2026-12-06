@@ -5,6 +5,7 @@
 
 #include <windows.h>
 
+#include <ranges>
 #include <string>
 #include <vector>
 
@@ -34,15 +35,10 @@ inline std::vector<std::wstring>
 Split(const std::wstring& value, wchar_t separator)
 {
     std::vector<std::wstring> parts;
-    size_t                    start = 0;
 
-    for (size_t end = value.find(separator); end != std::wstring::npos; end = value.find(separator, start))
-    {
-        parts.push_back(value.substr(start, end - start));
-        start = end + 1;
-    }
+    for (auto part : std::views::split(value, separator))
+        parts.emplace_back(part.begin(), part.end());
 
-    parts.push_back(value.substr(start));
     return parts;
 }
 
