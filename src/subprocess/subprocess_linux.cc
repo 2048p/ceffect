@@ -55,13 +55,9 @@ RunMainScript(const std::string& python, int argc, char* argv[])
 NO_STACK_PROTECTOR int
 main(int argc, char* argv[])
 {
-    const char* python = std::getenv(kSubprocessVariable);
+    if (const char* python = std::getenv(kSubprocessVariable))
+        return RunMainScript(python, argc, argv);
 
-    if (!python)
-    {
-        cef_main_args_t main_args{argc, argv};
-        return RunCefSubprocess(&main_args, nullptr);
-    }
-
-    return RunMainScript(python, argc, argv);
+    cef_main_args_t main_args{argc, argv};
+    return RunCefSubprocess(&main_args, nullptr);
 }

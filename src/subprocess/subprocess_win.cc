@@ -162,16 +162,6 @@ StartPython(const Python& python, bool run_main)
     return InsertDirectory(python.directory);
 }
 
-// The browser process runs in python.exe, here its main script runs again like C++ runs the same executable.
-static int
-RunMainScript(const Python& python)
-{
-    if (!StartPython(python, true))
-        return 1;
-
-    return Py_RunMain();
-}
-
 // Like python -m, sys.argv[0] is the module's file.
 static ScopedPyObject
 ImportMain(const std::wstring& name)
@@ -278,10 +268,7 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
 
     int exit_code = CallRunWinMain(python, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
 
-    if (Py_FinalizeEx() < 0)
-        return 120;
-
-    return exit_code;
+    return Py_FinalizeEx() < 0 ? 120 : exit_code;
 }
 
 // Entry point called by bootstrap.exe, CEF's executable for this DLL.
@@ -298,8 +285,10 @@ RunWinMain(HINSTANCE hInstance, LPTSTR lpCmdLine, int nCmdShow, void* sandbox_in
 
     Python script = GetPython(kSubprocessVariable);
 
+    // The browser process runs in python.exe, its main script runs
+    // again here, like C++ runs the same executable.
     if (!script.main.empty())
-        return RunMainScript(script);
+        return StartPython(script, true) ? Py_RunMain() : 1;
 
     cef_main_args_t main_args{hInstance};
     return RunCefSubprocess(&main_args, sandbox_info);
