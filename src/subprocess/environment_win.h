@@ -9,12 +9,14 @@
 #include <string>
 #include <vector>
 
-// What the browser process tells its subprocesses, CEF only gives them its command line. Bootstrap sets the first.
+// What the browser process tells its subprocesses, CEF only gives them its
+// command line. Bootstrap sets the first.
 constexpr wchar_t kBootstrapVariable[]  = L"CEFFECT_BOOTSTRAP";
 constexpr wchar_t kSubprocessVariable[] = L"CEFFECT_SUBPROCESS";
 constexpr wchar_t kStderrVariable[]     = L"CEFFECT_STDERR";
 
-// The browser process's Python: its DLL, executable, sys.path[0] and what it runs, a script or "-m <module>".
+// The browser process's Python: its DLL, executable, sys.path[0] and what it
+// runs, a script or "-m <module>".
 struct Python
 {
     std::wstring dll;
@@ -27,7 +29,10 @@ inline std::wstring
 GetEnvironment(const wchar_t* name)
 {
     std::wstring value(32768, L'\0');
-    value.resize(GetEnvironmentVariableW(name, value.data(), static_cast<DWORD>(value.size())));
+    value.resize(GetEnvironmentVariableW(
+        name,
+        value.data(),
+        static_cast<DWORD>(value.size())));
     return value;
 }
 
@@ -46,7 +51,10 @@ Split(const std::wstring& value, wchar_t separator)
 inline std::wstring
 ToString(const Python& python)
 {
-    return python.dll + L"|" + python.executable + L"|" + python.directory + L"|" + python.main;
+    return python.dll + L"|" +
+           python.executable + L"|" +
+           python.directory + L"|" +
+           python.main;
 }
 
 inline Python
@@ -60,12 +68,15 @@ GetPython(const wchar_t* variable)
     return {fields[0], fields[1], fields[2], fields[3]};
 }
 
-// Sandboxed processes only keep a few environment variables (Path, TEMP...), the browser process shares its
-// CEFFECT_ ones in a file named after it. Deleted when it exits, crashed or not.
+// Sandboxed processes only keep a few environment variables (Path, TEMP...),
+// the browser process shares its CEFFECT_ ones in a file named after it.
+// Deleted when it exits, crashed or not.
 inline std::wstring
 GetSharedEnvironmentPath(DWORD process)
 {
     std::wstring directory(MAX_PATH + 1, L'\0');
-    directory.resize(GetTempPathW(static_cast<DWORD>(directory.size()), directory.data()));
+    directory.resize(GetTempPathW(
+        static_cast<DWORD>(directory.size()),
+        directory.data()));
     return directory + L"ceffect-" + std::to_wstring(process);
 }

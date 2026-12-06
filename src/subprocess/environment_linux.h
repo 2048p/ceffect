@@ -3,7 +3,8 @@
 
 #pragma once
 
-// What the browser process tells cef_subprocess, CEF only gives it its command line. The Python's executable and
-// what it runs, a script or "-m <module>", separated by |.
+// What the browser process tells cef_subprocess, CEF only gives it its
+// command line. The Python's executable and what it runs, a script or
+// "-m <module>", separated by |.
 constexpr char kLibcefVariable[]     = "CEFFECT_LIBCEF";
 constexpr char kSubprocessVariable[] = "CEFFECT_SUBPROCESS";
