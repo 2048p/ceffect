@@ -5,6 +5,8 @@
 
 #include <pybind11/gil_safe_call_once.h>
 
+#include <map>
+
 struct CefPyLentMemory
 {
     PyObject_HEAD
@@ -119,3 +121,26 @@ CefPyReturnMemory(py::handle view)
     lent->data = nullptr;
     return lent->views > 0;
 }
+
+// Only touched with the GIL held.
+static std::map<const void*, py::object>&
+GetFieldMemory()
+{
+    static auto* lent = new std::map<const void*, py::object>();
+    return *lent;
+}
+
+void
+CefPyLendFieldMemory(const void* data, size_t size, bool readonly)
+{
+    if (data)
+        GetFieldMemory()[data] = CefPyLendMemory(data, size, readonly);
+}
+
+py::object
+CefPyGetFieldMemory(const void* data)
+{
+    auto lent = GetFieldMemory().find(data);
+    return lent == GetFieldMemory().end() ? py::none() : lent->second;
+}
+

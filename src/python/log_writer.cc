@@ -3,8 +3,7 @@
 
 #include "python/log_writer.h"
 
-#include "include/internal/cef_logging_internal.h"
-#include "include/internal/cef_types.h"
+#include "include/base/cef_logging.h"
 
 size_t
 CefPyLogWriter::write(const std::string& text)
@@ -20,7 +19,7 @@ CefPyLogWriter::flush()
         buffer_.pop_back();
 
     if (!buffer_.empty())
-        cef_log("python", 0, LOGSEVERITY_ERROR, buffer_.c_str());
+        cef_log("python", 0, cef::logging::LOG_ERROR, buffer_.c_str());
 
     buffer_.clear();
 }

@@ -5,38 +5,80 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <winternl.h>
 
-#include <pybind11/embed.h>
+#include <Python.h>
 
-#include <cstdint>
 #include <string>
 #include <vector>
 
 #include "include/cef_sandbox_win.h"
+#include "shared_environment_win.h"
 
-namespace py = pybind11;
-
-// The browser process's Python: its DLL, executable and what it runs, a script or "-m <module>".
+// The browser process's Python: its DLL, executable, sys.path[0] and what it runs, a script or "-m <module>".
 struct Python
 {
     std::wstring dll;
     std::wstring executable;
+    std::wstring directory;
     std::wstring main;
 };
 
-static Python
-GetPython(const wchar_t* variable)
+static std::wstring
+GetEnvironment(const wchar_t* variable)
 {
     std::wstring value(32768, L'\0');
     value.resize(GetEnvironmentVariableW(variable, value.data(), static_cast<DWORD>(value.size())));
+    return value;
+}
 
-    size_t first  = value.find(L'|');
-    size_t second = value.find(L'|', first + 1);
+static Python
+GetPython(const std::wstring& value)
+{
+    std::vector<std::wstring> fields;
+    size_t                    start = 0;
 
-    if (second == std::wstring::npos)
+    for (size_t end = value.find(L'|'); fields.size() < 3 && end != std::wstring::npos; end = value.find(L'|', start))
+    {
+        fields.push_back(value.substr(start, end - start));
+        start = end + 1;
+    }
+
+    if (fields.size() < 3)
         return {};
 
-    return {value.substr(0, first), value.substr(first + 1, second - first - 1), value.substr(second + 1)};
+    return {fields[0], fields[1], fields[2], value.substr(start)};
+}
+
+// Sandboxed processes get them from the browser process, it launches them.
+static void
+LoadSharedEnvironment()
+{
+    PROCESS_BASIC_INFORMATION information{};
+    NtQueryInformationProcess(GetCurrentProcess(), ProcessBasicInformation, &information, sizeof(information), nullptr);
+
+    DWORD  browser = static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(information.Reserved3));
+    HANDLE file    = CreateFileW(GetSharedEnvironmentPath(browser).c_str(), GENERIC_READ,
+                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+
+    if (file == INVALID_HANDLE_VALUE)
+        return;
+
+    std::wstring environment(65536, L'\0');
+    DWORD        read = 0;
+
+    ReadFile(file, environment.data(), static_cast<DWORD>(environment.size() * sizeof(wchar_t)), &read, nullptr);
+    CloseHandle(file);
+    environment.resize(read / sizeof(wchar_t));
+
+    for (size_t start = 0, end; (end = environment.find(L'\0', start)) != std::wstring::npos; start = end + 1)
+    {
+        std::wstring variable  = environment.substr(start, end - start);
+        size_t       separator = variable.find(L'=');
+
+        if (separator != std::wstring::npos)
+            SetEnvironmentVariableW(variable.substr(0, separator).c_str(), variable.c_str() + separator + 1);
+    }
 }
 
 // bootstrap.exe's, this DLL has no __wargv of its own.
@@ -72,6 +114,17 @@ GetLibcefFunction(void* libcef, const char* name)
     return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(libcef), name));
 }
 
+// The browser process's sys.path[0], Python would find it from bootstrap.exe's directory otherwise.
+static bool
+InsertDirectory(const std::wstring& directory)
+{
+    PyObject* path     = PyUnicode_FromWideChar(directory.c_str(), -1);
+    bool      inserted = path && PyList_Insert(PySys_GetObject("path"), 0, path) == 0;
+
+    Py_XDECREF(path);
+    return inserted;
+}
+
 // Python with this process's arguments, "main" first. Loaded by its full path so the delay load finds it.
 static bool
 StartPython(const Python& python, bool run_main)
@@ -82,6 +135,7 @@ StartPython(const Python& python, bool run_main)
     PyConfig config;
     PyConfig_InitPythonConfig(&config);
     config.parse_argv = 0;
+    config.safe_path  = 1;
 
     // Without stdio faulthandler can't start, and neither can Python.
     if (!GetStdHandle(STD_ERROR_HANDLE))
@@ -110,7 +164,7 @@ StartPython(const Python& python, bool run_main)
     if (PyStatus_Exception(status))
         Py_ExitStatusException(status);
 
-    return true;
+    return InsertDirectory(python.directory);
 }
 
 // The browser process runs in python.exe, here its main script runs again like C++ runs the same executable.
@@ -123,21 +177,46 @@ RunMainScript(const Python& python)
     return Py_RunMain();
 }
 
-static py::object
+// Like python -m, sys.argv[0] is the module's file.
+static bool
+SetMainFile(PyObject* module)
+{
+    PyObject* file = PyObject_GetAttrString(module, "__file__");
+    return file && PyList_SetItem(PySys_GetObject("argv"), 0, file) == 0;
+}
+
+static PyObject*
 CreateVersionInfo(const cef_version_info_t* version_info)
 {
-    py::object info = py::module_::import("cef").attr("cef_version_info_t")();
+    PyObject* cef    = PyImport_ImportModule("cef");
+    PyObject* info   = cef ? PyObject_CallMethod(cef, "cef_version_info_t", nullptr) : nullptr;
+    PyObject* values = Py_BuildValue("{s:n,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:s}",
+                                     "size",                 static_cast<Py_ssize_t>(version_info->size),
+                                     "cef_version_major",    version_info->cef_version_major,
+                                     "cef_version_minor",    version_info->cef_version_minor,
+                                     "cef_version_patch",    version_info->cef_version_patch,
+                                     "cef_commit_number",    version_info->cef_commit_number,
+                                     "chrome_version_major", version_info->chrome_version_major,
+                                     "chrome_version_minor", version_info->chrome_version_minor,
+                                     "chrome_version_build", version_info->chrome_version_build,
+                                     "chrome_version_patch", version_info->chrome_version_patch,
+                                     "sandbox_compat_hash",  version_info->sandbox_compat_hash);
 
-    info.attr("size")                 = version_info->size;
-    info.attr("cef_version_major")    = version_info->cef_version_major;
-    info.attr("cef_version_minor")    = version_info->cef_version_minor;
-    info.attr("cef_version_patch")    = version_info->cef_version_patch;
-    info.attr("cef_commit_number")    = version_info->cef_commit_number;
-    info.attr("chrome_version_major") = version_info->chrome_version_major;
-    info.attr("chrome_version_minor") = version_info->chrome_version_minor;
-    info.attr("chrome_version_build") = version_info->chrome_version_build;
-    info.attr("chrome_version_patch") = version_info->chrome_version_patch;
-    info.attr("sandbox_compat_hash")  = version_info->sandbox_compat_hash;
+    Py_ssize_t position = 0;
+    PyObject*  name     = nullptr;
+    PyObject*  value    = nullptr;
+
+    while (info && values && PyDict_Next(values, &position, &name, &value))
+    {
+        if (PyObject_SetAttr(info, name, value) < 0)
+            Py_CLEAR(info);
+    }
+
+    if (!values)
+        Py_CLEAR(info);
+
+    Py_XDECREF(values);
+    Py_XDECREF(cef);
     return info;
 }
 
@@ -149,26 +228,29 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
     if (!StartPython(python, false))
         return 1;
 
-    int exit_code = 1;
+    PyObject* none    = Py_GetConstantBorrowed(Py_CONSTANT_NONE);
+    PyObject* name    = PyUnicode_FromWideChar(python.main.c_str(), -1);
+    PyObject* module  = name ? PyImport_Import(name) : nullptr;
+    PyObject* sandbox = sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_NewRef(none);
+    PyObject* info    = module && sandbox && SetMainFile(module) ? CreateVersionInfo(version_info) : nullptr;
+    PyObject* result  = info ? PyObject_CallMethod(module, "RunWinMain", "NuiOO", PyLong_FromVoidPtr(hInstance),
+                                                   lpCmdLine, nCmdShow, sandbox, info)
+                             : nullptr;
 
-    try
-    {
-        // Found from the current directory, like python -m finds it.
-        py::module_::import("sys").attr("path").attr("insert")(0, py::module_::import("os").attr("getcwd")());
+    int exit_code = result ? PyLong_AsLong(result) : 1;
 
-        py::object sandbox = sandbox_info ? py::object(py::capsule(sandbox_info)) : py::none();
-        std::string name   = py::str(py::cast(python.main));
-        py::object  module = py::module_::import(name.c_str());
-        py::object result  = module.attr("RunWinMain")(reinterpret_cast<std::uintptr_t>(hInstance), lpCmdLine, nCmdShow,
-                                                       sandbox, CreateVersionInfo(version_info));
-        exit_code = result.cast<int>();
-    }
-    catch (py::error_already_set& error)
+    // SystemExit exits here.
+    if (PyErr_Occurred())
     {
-        // SystemExit exits here.
-        error.restore();
+        exit_code = 1;
         PyErr_Print();
     }
+
+    Py_XDECREF(result);
+    Py_XDECREF(info);
+    Py_XDECREF(sandbox);
+    Py_XDECREF(module);
+    Py_XDECREF(name);
 
     if (Py_FinalizeEx() < 0)
         return 120;
@@ -180,12 +262,15 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
 int
 RunWinMain(HINSTANCE hInstance, LPTSTR lpCmdLine, int nCmdShow, void* sandbox_info, cef_version_info_t* version_info)
 {
-    Python module = GetPython(L"CEFFECT_BOOTSTRAP");
+    if (GetEnvironment(L"CEFFECT_BOOTSTRAP").empty() && GetEnvironment(L"CEFFECT_SUBPROCESS").empty())
+        LoadSharedEnvironment();
+
+    Python module = GetPython(GetEnvironment(L"CEFFECT_BOOTSTRAP"));
 
     if (!module.main.empty())
         return RunModuleWinMain(module, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
 
-    Python script = GetPython(L"CEFFECT_SUBPROCESS");
+    Python script = GetPython(GetEnvironment(L"CEFFECT_SUBPROCESS"));
 
     if (!script.main.empty())
         return RunMainScript(script);
