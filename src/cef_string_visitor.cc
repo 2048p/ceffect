@@ -18,7 +18,10 @@ public:
 void
 BindCefStringVisitor(py::module_& m)
 {
-    py::class_<CefStringVisitor, CefStringVisitorPyToCpp, CefRefPtr<CefStringVisitor>>(m, "CefStringVisitor")
+    py::class_<
+        CefStringVisitor,
+        CefStringVisitorPyToCpp,
+        CefRefPtr<CefStringVisitor>>(m, "CefStringVisitor")
         .def(py::init<>())
         .def("Visit", &CefStringVisitor::Visit);
 }

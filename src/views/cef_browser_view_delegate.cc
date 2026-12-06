@@ -10,74 +10,110 @@ class CefBrowserViewDelegatePyToCpp : public CefViewDelegatePyToCpp<CefBrowserVi
 {
 public:
     void
-    OnBrowserCreated(CefRefPtr<CefBrowserView> browser_view, CefRefPtr<CefBrowser> browser) override
+    OnBrowserCreated(CefRefPtr<CefBrowserView> browser_view,
+                     CefRefPtr<CefBrowser>     browser) override
     {
         Override("OnBrowserCreated", browser_view, browser);
     }
 
     void
-    OnBrowserDestroyed(CefRefPtr<CefBrowserView> browser_view, CefRefPtr<CefBrowser> browser) override
+    OnBrowserDestroyed(CefRefPtr<CefBrowserView> browser_view,
+                       CefRefPtr<CefBrowser>     browser) override
     {
         Override("OnBrowserDestroyed", browser_view, browser);
     }
 
     CefRefPtr<CefBrowserViewDelegate>
-    GetDelegateForPopupBrowserView(CefRefPtr<CefBrowserView> browser_view, const CefBrowserSettings& settings,
-                                   CefRefPtr<CefClient> client, bool is_devtools) override
+    GetDelegateForPopupBrowserView(CefRefPtr<CefBrowserView> browser_view,
+                                   const CefBrowserSettings& settings,
+                                   CefRefPtr<CefClient>      client,
+                                   bool                      is_devtools) override
     {
         return Override<CefRefPtr<CefBrowserViewDelegate>>(
-                   "GetDelegateForPopupBrowserView", browser_view, settings, client, is_devtools)
+            "GetDelegateForPopupBrowserView",
+            browser_view,
+            settings,
+            client,
+            is_devtools)
             .value_or(this);
     }
 
     bool
-    OnPopupBrowserViewCreated(CefRefPtr<CefBrowserView> browser_view, CefRefPtr<CefBrowserView> popup_browser_view,
-                              bool is_devtools) override
+    OnPopupBrowserViewCreated(CefRefPtr<CefBrowserView> browser_view,
+                              CefRefPtr<CefBrowserView> popup_browser_view,
+                              bool                      is_devtools) override
     {
-        return Override<bool>("OnPopupBrowserViewCreated", browser_view, popup_browser_view, is_devtools).value_or(false);
+        return Override<bool>(
+            "OnPopupBrowserViewCreated",
+            browser_view,
+            popup_browser_view,
+            is_devtools)
+            .value_or(false);
     }
 
     ChromeToolbarType
     GetChromeToolbarType(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<ChromeToolbarType>("GetChromeToolbarType", browser_view).value_or(CEF_CTT_NONE);
+        return Override<ChromeToolbarType>(
+            "GetChromeToolbarType",
+            browser_view)
+            .value_or(CEF_CTT_NONE);
     }
 
     bool
     UseFramelessWindowForPictureInPicture(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>("UseFramelessWindowForPictureInPicture", browser_view).value_or(false);
+        return Override<bool>(
+            "UseFramelessWindowForPictureInPicture",
+            browser_view)
+            .value_or(false);
     }
 
     bool
     AllowMoveForPictureInPicture(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>("AllowMoveForPictureInPicture", browser_view).value_or(false);
+        return Override<bool>(
+            "AllowMoveForPictureInPicture",
+            browser_view)
+            .value_or(false);
     }
 
     bool
     AllowPictureInPictureWithoutUserActivation(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>("AllowPictureInPictureWithoutUserActivation", browser_view).value_or(false);
+        return Override<bool>(
+            "AllowPictureInPictureWithoutUserActivation",
+            browser_view)
+            .value_or(false);
     }
 
     bool
-    OnGestureCommand(CefRefPtr<CefBrowserView> browser_view, cef_gesture_command_t gesture_command) override
+    OnGestureCommand(CefRefPtr<CefBrowserView> browser_view,
+                     cef_gesture_command_t     gesture_command) override
     {
-        return Override<bool>("OnGestureCommand", browser_view, gesture_command).value_or(false);
+        return Override<bool>(
+            "OnGestureCommand",
+            browser_view,
+            gesture_command)
+            .value_or(false);
     }
 
     cef_runtime_style_t
     GetBrowserRuntimeStyle() override
     {
-        return Override<cef_runtime_style_t>("GetBrowserRuntimeStyle").value_or(CEF_RUNTIME_STYLE_DEFAULT);
+        return Override<cef_runtime_style_t>("GetBrowserRuntimeStyle")
+            .value_or(CEF_RUNTIME_STYLE_DEFAULT);
     }
 };
 
 void
 BindCefBrowserViewDelegate(py::module_& m)
 {
-    py::class_<CefBrowserViewDelegate, CefBrowserViewDelegatePyToCpp, CefViewDelegate, CefRefPtr<CefBrowserViewDelegate>>
+    py::class_<
+        CefBrowserViewDelegate,
+        CefBrowserViewDelegatePyToCpp,
+        CefViewDelegate,
+        CefRefPtr<CefBrowserViewDelegate>>
         delegate(m, "CefBrowserViewDelegate");
 
     delegate
