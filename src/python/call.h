@@ -32,11 +32,15 @@ CefPyToPython(T& argument)
         return argument.ToPython();
     else
         return pybind11::reinterpret_steal<pybind11::object>(
-            pybind11::detail::make_caster<T>::cast(argument, pybind11::return_value_policy::automatic_reference, nullptr));
+            pybind11::detail::make_caster<T>::cast(
+                argument,
+                pybind11::return_value_policy::automatic_reference,
+                nullptr));
 }
 
-// What a call into Python gets. Whatever CEF only lends for the call is given back when it returns: out-parameters
-// are written to CEF's and memory is released, so Python can keep anything it got.
+// What a call into Python gets. Whatever CEF only lends for the call is given
+// back when it returns: out-parameters are written to CEF's and memory is
+// released, so Python can keep anything it got.
 template <class... Args>
 class CefPyCallArguments
 {
@@ -54,7 +58,8 @@ public:
         }(std::index_sequence_for<Args...>());
     }
 
-    // Its exception is reported here, before anything is given back, its traceback still holds the arguments.
+    // Its exception is reported here, before anything is given back, its
+    // traceback still holds the arguments.
     pybind11::object
     Call(pybind11::handle function) const
     {

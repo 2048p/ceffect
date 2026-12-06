@@ -17,11 +17,13 @@
 inline void
 CefPyThrowMemoryOutlived()
 {
-    throw pybind11::buffer_error("a view of the memory CEF lent to the call outlived it, CEF frees that memory: keep a "
-                                 "copy instead, bytes(view)");
+    throw pybind11::buffer_error(
+        "a view of the memory CEF lent to the call outlived it, CEF frees "
+        "that memory: keep a copy instead, bytes(view)");
 }
 
-// Memory CEF lends a call into Python, a memoryview of it that is taken back when the call returns.
+// Memory CEF lends a call into Python, a memoryview of it that is taken back
+// when the call returns.
 struct CefPyMemory
 {
     pybind11::object
@@ -42,7 +44,8 @@ struct CefPyMemory
     bool        readonly = false;
 };
 
-// Memory Python hands to CEF, None is an empty buffer. Python can't free or move it while CEF has it.
+// Memory Python hands to CEF, None is an empty buffer. Python can't free or
+// move it while CEF has it.
 template <class T>
 struct CefPyBuffer
 {
@@ -55,7 +58,8 @@ struct CefPyBuffer
     CheckSize(size_t required) const
     {
         if (required > size)
-            throw pybind11::value_error("buffer must hold at least " + std::to_string(required) + " bytes");
+            throw pybind11::value_error(
+                "buffer must hold at least " + std::to_string(required) + " bytes");
     }
 
     T*              data = nullptr;
@@ -84,7 +88,8 @@ IsBufferSizeAt()
     }
 }
 
-// A buffer holds as many bytes as the size next to it says, the one after it or before it when it's last.
+// A buffer holds as many bytes as the size next to it says, the one after it
+// or before it when it's last.
 template <size_t I, class... Args>
 void
 CheckBufferSizeAt(const std::tuple<const Args&...>& args)
@@ -98,7 +103,8 @@ CheckBufferSizeAt(const std::tuple<const Args&...>& args)
     }
 }
 
-// Raises when a buffer Python passed is smaller than the size CEF is told next to it.
+// Raises when a buffer Python passed is smaller than the size CEF is told
+// next to it.
 template <class... Args>
 void
 CefPyCheckBufferSizes(const Args&... args)
@@ -109,7 +115,8 @@ CefPyCheckBufferSizes(const Args&... args)
     }(std::index_sequence_for<Args...>());
 }
 
-// The buffer protocol of a CEF object that hands out its memory through |data| and |size|.
+// The buffer protocol of a CEF object that hands out its memory through
+// |data| and |size|.
 template <class Class, class Data, class Size>
 auto
 CefPyBufferOf(Data (Class::*data)(), Size (Class::*size)(), bool readonly, const char* invalid)
@@ -119,11 +126,17 @@ CefPyBufferOf(Data (Class::*data)(), Size (Class::*size)(), bool readonly, const
         if (!(self.*data)())
             throw pybind11::buffer_error(invalid);
 
-        return pybind11::buffer_info((self.*data)(), 1, "B", static_cast<pybind11::ssize_t>((self.*size)()), readonly);
+        return pybind11::buffer_info(
+            (self.*data)(),
+            1,
+            "B",
+            static_cast<pybind11::ssize_t>((self.*size)()),
+            readonly);
     };
 }
 
-// That object's |data| method: a memoryview of the object, None when it has no memory.
+// That object's |data| method: a memoryview of the object, None when it has
+// no memory.
 template <class Class, class Data>
 auto
 CefPyMemoryOf(Data (Class::*data)())

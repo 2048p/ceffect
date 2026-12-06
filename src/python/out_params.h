@@ -138,7 +138,8 @@ namespace pybind11::detail
         {
             Py_buffer view;
 
-            if (!isinstance(source, CefPyCType<T>::Type()) || PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
+            if (!isinstance(source, CefPyCType<T>::Type()) ||
+                PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
             {
                 PyErr_Clear();
                 return false;
