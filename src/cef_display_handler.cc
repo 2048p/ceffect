@@ -5,6 +5,24 @@
 
 #include "include/cef_display_handler.h"
 
+// The cursor's pixels are only there during the call, Python's copy lets go of them when it returns.
+struct CefPyCursorInfo
+{
+    py::object
+    ToPython() const
+    {
+        return py::cast(info);
+    }
+
+    void
+    Finish(py::handle object) const
+    {
+        object.cast<CefCursorInfo&>().buffer = nullptr;
+    }
+
+    const CefCursorInfo& info;
+};
+
 class CefDisplayHandlerPyToCpp : public CefPyToCppRefCounted<CefDisplayHandler>
 {
 public:
@@ -72,14 +90,15 @@ public:
     bool
     GetRootWindowScreenRect(CefRefPtr<CefBrowser> browser, CefRect& rect) override
     {
-        return Override<bool>("GetRootWindowScreenRect", browser, &rect).value_or(false);
+        return Override<bool>("GetRootWindowScreenRect", browser, CefPyOut(rect)).value_or(false);
     }
 
     bool
     OnCursorChange(CefRefPtr<CefBrowser> browser, CefCursorHandle cursor, cef_cursor_type_t type,
                    const CefCursorInfo& custom_cursor_info) override
     {
-        return Override<bool>("OnCursorChange", browser, cursor, type, custom_cursor_info).value_or(false);
+        return Override<bool>("OnCursorChange", browser, cursor, type, CefPyCursorInfo{custom_cursor_info})
+            .value_or(false);
     }
 };
 

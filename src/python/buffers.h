@@ -13,15 +13,28 @@
 
 namespace py = pybind11;
 
-// Memory CEF hands to Python.
+// Memory CEF hands to Python. Passed to a call it's only there until the call returns, then it's released.
 struct CefPyMemory
 {
+    py::object
+    ToPython() const
+    {
+        return py::cast(*this);
+    }
+
+    void
+    Finish(py::handle view) const
+    {
+        if (!view.is_none())
+            view.attr("release")();
+    }
+
     const void* data;
     size_t      size;
     bool        readonly = false;
 };
 
-// Memory Python hands to CEF, None is an empty buffer.
+// Memory Python hands to CEF, None is an empty buffer. Python can't free or move it while CEF has it.
 template <class T>
 struct CefPyBuffer
 {
@@ -37,8 +50,9 @@ struct CefPyBuffer
             throw py::value_error("buffer must hold at least " + std::to_string(required) + " bytes");
     }
 
-    T*     data = nullptr;
-    size_t size = 0;
+    T*              data = nullptr;
+    size_t          size = 0;
+    py::buffer_info view;
 };
 
 template <class T>
@@ -126,13 +140,13 @@ namespace pybind11::detail
             if (!PyObject_CheckBuffer(source.ptr()))
                 return false;
 
-            buffer_info info = reinterpret_borrow<buffer>(source).request(!std::is_const_v<T>);
+            value.view = reinterpret_borrow<buffer>(source).request(!std::is_const_v<T>);
 
-            if (!PyBuffer_IsContiguous(info.view(), 'C'))
+            if (!PyBuffer_IsContiguous(value.view.view(), 'C'))
                 throw value_error("buffer must be contiguous");
 
-            value.data = info.ptr;
-            value.size = static_cast<size_t>(info.view()->len);
+            value.data = value.view.ptr;
+            value.size = static_cast<size_t>(value.view.view()->len);
             return true;
         }
     };

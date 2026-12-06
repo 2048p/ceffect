@@ -12,7 +12,7 @@ public:
     OnPreKeyEvent(CefRefPtr<CefBrowser> browser, const CefKeyEvent& event, CefEventHandle os_event,
                   bool* is_keyboard_shortcut) override
     {
-        return Override<bool>("OnPreKeyEvent", browser, event, os_event, CefPyCType(*is_keyboard_shortcut))
+        return Override<bool>("OnPreKeyEvent", browser, event, os_event, CefPyOut(*is_keyboard_shortcut))
             .value_or(false);
     }
 

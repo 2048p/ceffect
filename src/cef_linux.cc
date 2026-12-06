@@ -32,14 +32,14 @@ BindCefLinux(py::module_& m)
 
     CefPyClass<CefWindowInfo>(m, "CefWindowInfo")
         .def(py::init<>())
-        .def_string   ("window_name",                  &CefWindowInfo::window_name)
-        .def_wrapped<CefRect>("bounds",                &CefWindowInfo::bounds)
-        .def_readwrite("parent_window",                &CefWindowInfo::parent_window)
-        .def_readwrite("windowless_rendering_enabled", &CefWindowInfo::windowless_rendering_enabled)
-        .def_readwrite("shared_texture_enabled",       &CefWindowInfo::shared_texture_enabled)
-        .def_readwrite("external_begin_frame_enabled", &CefWindowInfo::external_begin_frame_enabled)
-        .def_readwrite("window",                       &CefWindowInfo::window)
-        .def_readwrite("runtime_style",                &CefWindowInfo::runtime_style)
+        .def_string          ("window_name",                  &CefWindowInfo::window_name)
+        .def_wrapped<CefRect>("bounds",                       &CefWindowInfo::bounds)
+        .def_readwrite       ("parent_window",                &CefWindowInfo::parent_window)
+        .def_readwrite       ("windowless_rendering_enabled", &CefWindowInfo::windowless_rendering_enabled)
+        .def_readwrite       ("shared_texture_enabled",       &CefWindowInfo::shared_texture_enabled)
+        .def_readwrite       ("external_begin_frame_enabled", &CefWindowInfo::external_begin_frame_enabled)
+        .def_readwrite       ("window",                       &CefWindowInfo::window)
+        .def_readwrite       ("runtime_style",                &CefWindowInfo::runtime_style)
         .def("SetAsChild",
             [](CefWindowInfo& self, std::optional<CefWindowHandle> parent, const CefRect& bounds) {
                 self.SetAsChild(parent.value_or(kNullWindowHandle), bounds);

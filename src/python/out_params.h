@@ -76,6 +76,11 @@ struct CefPyString
     {
     }
 
+    operator CefString&()
+    {
+        return string;
+    }
+
     CefString string;
 };
 
@@ -164,36 +169,21 @@ namespace pybind11::detail
     {
         PYBIND11_TYPE_CASTER(CefPyCType<T>, const_name("ctypes.") + ctypes_name<T>());
 
-        static handle
-        Type()
-        {
-            PYBIND11_CONSTINIT static gil_safe_call_once_and_store<object> storage;
-
-            return storage
-                .call_once_and_store_result([]() -> object { return module_::import("ctypes").attr(ctypes_name<T>().text); })
-                .get_stored();
-        }
-
         bool
         load(handle source, bool)
         {
             Py_buffer view;
 
-            if (!isinstance(source, Type()) || PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
+            if (!isinstance(source, CefPyCType<T>::Type()) || PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
             {
                 PyErr_Clear();
                 return false;
             }
 
+            // The ctypes object outlives the call, Python holds it as an argument.
             value.pointer = static_cast<T*>(view.buf);
             PyBuffer_Release(&view);
             return true;
-        }
-
-        static handle
-        cast(CefPyCType<T> source, return_value_policy, handle)
-        {
-            return Type().attr("from_address")(reinterpret_cast<std::uintptr_t>(source.pointer)).release();
         }
     };
 }

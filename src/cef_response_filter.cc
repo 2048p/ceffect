@@ -18,8 +18,8 @@ public:
     Filter(void* data_in, size_t data_in_size, size_t& data_in_read, void* data_out, size_t data_out_size,
            size_t& data_out_written) override
     {
-        return Override<FilterStatus>("Filter", CefPyMemory{data_in, data_in_size}, data_in_size, CefPyCType(data_in_read),
-                                      CefPyMemory{data_out, data_out_size}, data_out_size, CefPyCType(data_out_written))
+        return Override<FilterStatus>("Filter", CefPyMemory{data_in, data_in_size}, data_in_size, CefPyOut(data_in_read),
+                                      CefPyMemory{data_out, data_out_size}, data_out_size, CefPyOut(data_out_written))
             .value_or(RESPONSE_FILTER_ERROR);
     }
 };

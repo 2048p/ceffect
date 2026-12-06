@@ -39,14 +39,14 @@ BindCefValues(py::module_& m)
             return py::buffer_info(const_cast<void*>(self.GetRawData()), 1, "B", static_cast<py::ssize_t>(self.GetSize()), true);
         })
         .def_static("Create", CefPyWrap(&CefBinaryValue::Create))
-        .def("IsValid",    &CefBinaryValue::IsValid)
-        .def("IsOwned",    &CefBinaryValue::IsOwned)
-        .def("IsSame",     &CefBinaryValue::IsSame)
-        .def("IsEqual",    &CefBinaryValue::IsEqual)
-        .def("Copy",       &CefBinaryValue::Copy)
-        .def("GetRawData", [](py::object self) { return py::memoryview(self); })
-        .def("GetSize",    &CefBinaryValue::GetSize)
-        .def("GetData",    CefPyWrap(&CefBinaryValue::GetData));
+        .def("IsValid",       &CefBinaryValue::IsValid)
+        .def("IsOwned",       &CefBinaryValue::IsOwned)
+        .def("IsSame",        &CefBinaryValue::IsSame)
+        .def("IsEqual",       &CefBinaryValue::IsEqual)
+        .def("Copy",          &CefBinaryValue::Copy)
+        .def("GetRawData",    [](py::object self) { return py::memoryview(self); })
+        .def("GetSize",       &CefBinaryValue::GetSize)
+        .def("GetData",       CefPyWrap(&CefBinaryValue::GetData));
 
     py::class_<CefDictionaryValue, CefRefPtr<CefDictionaryValue>> dictionary(m, "CefDictionaryValue");
 
