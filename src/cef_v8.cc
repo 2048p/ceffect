@@ -11,10 +11,20 @@ class CefV8HandlerPyToCpp : public CefPyToCppRefCounted<CefV8Handler>
 {
 public:
     bool
-    Execute(const CefString& name, CefRefPtr<CefV8Value> object, const CefV8ValueList& arguments,
-            CefRefPtr<CefV8Value>& retval, CefString& exception) override
+    Execute(const CefString&       name,
+            CefRefPtr<CefV8Value>  object,
+            const CefV8ValueList&  arguments,
+            CefRefPtr<CefV8Value>& retval,
+            CefString&             exception) override
     {
-        return Override<bool>("Execute", name, object, arguments, CefPyOut(retval), CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Execute",
+            name,
+            object,
+            arguments,
+            CefPyOut(retval),
+            CefPyOut(exception))
+            .value_or(false);
     }
 };
 
@@ -22,17 +32,33 @@ class CefV8AccessorPyToCpp : public CefPyToCppRefCounted<CefV8Accessor>
 {
 public:
     bool
-    Get(const CefString& name, const CefRefPtr<CefV8Value> object, CefRefPtr<CefV8Value>& retval,
-        CefString& exception) override
+    Get(const CefString&            name,
+        const CefRefPtr<CefV8Value> object,
+        CefRefPtr<CefV8Value>&      retval,
+        CefString&                  exception) override
     {
-        return Override<bool>("Get", name, object, CefPyOut(retval), CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Get",
+            name,
+            object,
+            CefPyOut(retval),
+            CefPyOut(exception))
+            .value_or(false);
     }
 
     bool
-    Set(const CefString& name, const CefRefPtr<CefV8Value> object, const CefRefPtr<CefV8Value> value,
-        CefString& exception) override
+    Set(const CefString&            name,
+        const CefRefPtr<CefV8Value> object,
+        const CefRefPtr<CefV8Value> value,
+        CefString&                  exception) override
     {
-        return Override<bool>("Set", name, object, value, CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Set",
+            name,
+            object,
+            value,
+            CefPyOut(exception))
+            .value_or(false);
     }
 };
 
@@ -40,29 +66,63 @@ class CefV8InterceptorPyToCpp : public CefPyToCppRefCounted<CefV8Interceptor>
 {
 public:
     bool
-    Get(const CefString& name, const CefRefPtr<CefV8Value> object, CefRefPtr<CefV8Value>& retval,
-        CefString& exception) override
+    Get(const CefString&            name,
+        const CefRefPtr<CefV8Value> object,
+        CefRefPtr<CefV8Value>&      retval,
+        CefString&                  exception) override
     {
-        return Override<bool>("Get", name, object, CefPyOut(retval), CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Get",
+            name,
+            object,
+            CefPyOut(retval),
+            CefPyOut(exception))
+            .value_or(false);
     }
 
     bool
-    Get(int index, const CefRefPtr<CefV8Value> object, CefRefPtr<CefV8Value>& retval, CefString& exception) override
+    Get(int                         index,
+        const CefRefPtr<CefV8Value> object,
+        CefRefPtr<CefV8Value>&      retval,
+        CefString&                  exception) override
     {
-        return Override<bool>("Get", index, object, CefPyOut(retval), CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Get",
+            index,
+            object,
+            CefPyOut(retval),
+            CefPyOut(exception))
+            .value_or(false);
     }
 
     bool
-    Set(const CefString& name, const CefRefPtr<CefV8Value> object, const CefRefPtr<CefV8Value> value,
-        CefString& exception) override
+    Set(const CefString&            name,
+        const CefRefPtr<CefV8Value> object,
+        const CefRefPtr<CefV8Value> value,
+        CefString&                  exception) override
     {
-        return Override<bool>("Set", name, object, value, CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Set",
+            name,
+            object,
+            value,
+            CefPyOut(exception))
+            .value_or(false);
     }
 
     bool
-    Set(int index, const CefRefPtr<CefV8Value> object, const CefRefPtr<CefV8Value> value, CefString& exception) override
+    Set(int                         index,
+        const CefRefPtr<CefV8Value> object,
+        const CefRefPtr<CefV8Value> value,
+        CefString&                  exception) override
     {
-        return Override<bool>("Set", index, object, value, CefPyOut(exception)).value_or(false);
+        return Override<bool>(
+            "Set",
+            index,
+            object,
+            value,
+            CefPyOut(exception))
+            .value_or(false);
     }
 };
 
@@ -139,16 +199,25 @@ BindCefV8(py::module_& m)
         .def("IsSame",                   &CefV8Context::IsSame)
         .def("Eval",                     CefPyWrap<py::gil_scoped_release>(&CefV8Context::Eval));
 
-    py::class_<CefV8Handler, CefV8HandlerPyToCpp, CefRefPtr<CefV8Handler>>(m, "CefV8Handler")
+    py::class_<
+        CefV8Handler,
+        CefV8HandlerPyToCpp,
+        CefRefPtr<CefV8Handler>>(m, "CefV8Handler")
         .def(py::init<>())
         .def("Execute", CefPyWrap(&CefV8Handler::Execute));
 
-    py::class_<CefV8Accessor, CefV8AccessorPyToCpp, CefRefPtr<CefV8Accessor>>(m, "CefV8Accessor")
+    py::class_<
+        CefV8Accessor,
+        CefV8AccessorPyToCpp,
+        CefRefPtr<CefV8Accessor>>(m, "CefV8Accessor")
         .def(py::init<>())
         .def("Get", CefPyWrap(&CefV8Accessor::Get))
         .def("Set", CefPyWrap(&CefV8Accessor::Set));
 
-    py::class_<CefV8Interceptor, CefV8InterceptorPyToCpp, CefRefPtr<CefV8Interceptor>>(m, "CefV8Interceptor")
+    py::class_<
+        CefV8Interceptor,
+        CefV8InterceptorPyToCpp,
+        CefRefPtr<CefV8Interceptor>>(m, "CefV8Interceptor")
         .def(py::init<>())
         .def("Get", CefPyWrap(py::overload_cast<const CefString&, CefRefPtr<CefV8Value>, CefRefPtr<CefV8Value>&, CefString&>(
                         &CefV8Interceptor::Get)))
@@ -174,7 +243,9 @@ BindCefV8(py::module_& m)
         .def(py::init<>())
         .def("ReleaseBuffer", CefPyWrap(&CefV8ArrayBufferReleaseCallback::ReleaseBuffer));
 
-    py::class_<CefV8BackingStore, CefRefPtr<CefV8BackingStore>>(m, "CefV8BackingStore", py::buffer_protocol())
+    py::class_<
+        CefV8BackingStore,
+        CefRefPtr<CefV8BackingStore>>(m, "CefV8BackingStore", py::buffer_protocol())
         .def_buffer(CefPyBufferOf(&CefV8BackingStore::Data, &CefV8BackingStore::ByteLength, false, "invalid backing store"))
         .def_static("Create", &CefV8BackingStore::Create)
         .def("Data",          CefPyMemoryOf(&CefV8BackingStore::Data))
@@ -183,7 +254,9 @@ BindCefV8(py::module_& m)
 
     using PropertyAttribute = CefV8Value::PropertyAttribute;
 
-    py::class_<CefV8Value, CefRefPtr<CefV8Value>> value(m, "CefV8Value", py::buffer_protocol());
+    py::class_<
+        CefV8Value,
+        CefRefPtr<CefV8Value>> value(m, "CefV8Value", py::buffer_protocol());
 
     value
         .def_buffer([](CefV8Value& self)
