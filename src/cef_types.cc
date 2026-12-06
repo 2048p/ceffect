@@ -1,6 +1,12 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #include "cef_python.h"
 
+#include <pybind11/operators.h>
+
 #include "include/internal/cef_types_wrappers.h"
+#include "python/main_script.h"
 
 void
 BindCefTypes(py::module_& m)
@@ -43,7 +49,7 @@ BindCefTypes(py::module_& m)
 
     py::native_enum<cef_errorcode_t> errorcode(m, "cef_errorcode_t", "enum.IntEnum");
     errorcode.value("ERR_NONE", ERR_NONE);
-#define NET_ERROR(label, value) errorcode.value("ERR_" #label, ERR_##label);
+#define NET_ERROR(label, code) errorcode.value("ERR_" #label, ERR_##label);
 #include "include/base/internal/cef_net_error_list.h"
 #undef NET_ERROR
     errorcode.export_values().finalize();
@@ -120,6 +126,32 @@ BindCefTypes(py::module_& m)
     py::native_enum<cef_gesture_command_t>(m, "cef_gesture_command_t", "enum.IntEnum")
         .value("CEF_GESTURE_COMMAND_BACK",    CEF_GESTURE_COMMAND_BACK)
         .value("CEF_GESTURE_COMMAND_FORWARD", CEF_GESTURE_COMMAND_FORWARD)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_scheme_options_t>(m, "cef_scheme_options_t", "enum.IntFlag")
+        .value("CEF_SCHEME_OPTION_NONE",             CEF_SCHEME_OPTION_NONE)
+        .value("CEF_SCHEME_OPTION_STANDARD",         CEF_SCHEME_OPTION_STANDARD)
+        .value("CEF_SCHEME_OPTION_LOCAL",            CEF_SCHEME_OPTION_LOCAL)
+        .value("CEF_SCHEME_OPTION_DISPLAY_ISOLATED", CEF_SCHEME_OPTION_DISPLAY_ISOLATED)
+        .value("CEF_SCHEME_OPTION_SECURE",           CEF_SCHEME_OPTION_SECURE)
+        .value("CEF_SCHEME_OPTION_CORS_ENABLED",     CEF_SCHEME_OPTION_CORS_ENABLED)
+        .value("CEF_SCHEME_OPTION_CSP_BYPASSING",    CEF_SCHEME_OPTION_CSP_BYPASSING)
+        .value("CEF_SCHEME_OPTION_FETCH_ENABLED",    CEF_SCHEME_OPTION_FETCH_ENABLED)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_referrer_policy_t>(m, "cef_referrer_policy_t", "enum.IntEnum")
+        .value("REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE",    REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_FROM_SECURE_TO_INSECURE)
+        .value("REFERRER_POLICY_DEFAULT",                                                 REFERRER_POLICY_DEFAULT)
+        .value("REFERRER_POLICY_REDUCE_REFERRER_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN",  REFERRER_POLICY_REDUCE_REFERRER_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN)
+        .value("REFERRER_POLICY_ORIGIN_ONLY_ON_TRANSITION_CROSS_ORIGIN",                  REFERRER_POLICY_ORIGIN_ONLY_ON_TRANSITION_CROSS_ORIGIN)
+        .value("REFERRER_POLICY_NEVER_CLEAR_REFERRER",                                    REFERRER_POLICY_NEVER_CLEAR_REFERRER)
+        .value("REFERRER_POLICY_ORIGIN",                                                  REFERRER_POLICY_ORIGIN)
+        .value("REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_CROSS_ORIGIN",               REFERRER_POLICY_CLEAR_REFERRER_ON_TRANSITION_CROSS_ORIGIN)
+        .value("REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE",      REFERRER_POLICY_ORIGIN_CLEAR_ON_TRANSITION_FROM_SECURE_TO_INSECURE)
+        .value("REFERRER_POLICY_NO_REFERRER",                                             REFERRER_POLICY_NO_REFERRER)
+        .value("REFERRER_POLICY_NUM_VALUES",                                              REFERRER_POLICY_NUM_VALUES)
         .export_values()
         .finalize();
 

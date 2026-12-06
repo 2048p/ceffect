@@ -16,6 +16,14 @@
 namespace py = pybind11;
 
 // Memory CEF hands to Python. Passed to a call it's lent, and given back when the call returns.
+// Raised once lent memory is given back with a view of it still alive.
+inline void
+CefPyThrowMemoryOutlived()
+{
+    throw py::buffer_error("a view of the memory CEF lent to the call outlived it, CEF frees that memory: keep a copy "
+                           "instead, bytes(view)");
+}
+
 struct CefPyMemory
 {
     py::object
@@ -31,8 +39,7 @@ struct CefPyMemory
     Finish(py::handle view) const
     {
         if (!view.is_none() && CefPyReturnMemory(view))
-            throw py::buffer_error("a view of the memory CEF lent to the call outlived it, CEF frees that memory: "
-                                   "keep a copy instead, bytes(view)");
+            CefPyThrowMemoryOutlived();
     }
 
     const void* data;

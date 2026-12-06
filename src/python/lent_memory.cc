@@ -144,3 +144,15 @@ CefPyGetFieldMemory(const void* data)
     return lent == GetFieldMemory().end() ? py::none() : lent->second;
 }
 
+bool
+CefPyReturnFieldMemory(const void* data)
+{
+    auto lent = GetFieldMemory().find(data);
+
+    if (lent == GetFieldMemory().end())
+        return false;
+
+    py::object view = std::move(lent->second);
+    GetFieldMemory().erase(lent);
+    return CefPyReturnMemory(view);
+}
