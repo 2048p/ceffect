@@ -25,7 +25,14 @@ DuplicateBrowserHandle(DWORD browser, HANDLE handle)
     if (!process)
         return nullptr;
 
-    DuplicateHandle(process, handle, GetCurrentProcess(), &duplicate, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    DuplicateHandle(
+        process,
+        handle,
+        GetCurrentProcess(),
+        &duplicate,
+        0,
+        FALSE,
+        DUPLICATE_SAME_ACCESS);
     CloseHandle(process);
     return duplicate;
 }
@@ -38,7 +45,9 @@ CefPyGetBrowserStderr()
     if (fields.size() != 2)
         return py::none();
 
-    HANDLE handle = DuplicateBrowserHandle(std::stoul(fields[0]), reinterpret_cast<HANDLE>(std::stoull(fields[1])));
+    HANDLE handle = DuplicateBrowserHandle(
+        std::stoul(fields[0]),
+        reinterpret_cast<HANDLE>(std::stoull(fields[1])));
 
     if (!handle)
         return py::none();
@@ -51,6 +60,10 @@ CefPyGetBrowserStderr()
         return py::none();
     }
 
-    return py::module_::import("io").attr("open")(descriptor, "w", py::arg("encoding") = "utf-8",
-                                                  py::arg("errors") = "backslashreplace", py::arg("buffering") = 1);
+    return py::module_::import("io").attr("open")(
+        descriptor,
+        "w",
+        py::arg("encoding")  = "utf-8",
+        py::arg("errors")    = "backslashreplace",
+        py::arg("buffering") = 1);
 }

@@ -26,11 +26,19 @@ GetBuffer(PyObject* self, Py_buffer* view, int flags)
     if (!memory->data)
     {
         view->obj = nullptr;
-        PyErr_SetString(PyExc_ValueError, "CEF only lends this memory during the call it was passed to");
+        PyErr_SetString(
+            PyExc_ValueError,
+            "CEF only lends this memory during the call it was passed to");
         return -1;
     }
 
-    if (PyBuffer_FillInfo(view, self, memory->data, memory->size, memory->readonly, flags) != 0)
+    if (PyBuffer_FillInfo(
+            view,
+            self,
+            memory->data,
+            memory->size,
+            memory->readonly,
+            flags) != 0)
         return -1;
 
     ++memory->views;
@@ -52,7 +60,13 @@ GetLentMemoryType()
         {0,                   nullptr},
     };
 
-    static PyType_Spec spec = {"cef._cef._LentMemory", sizeof(CefPyLentMemory), 0, Py_TPFLAGS_DEFAULT, slots};
+    static PyType_Spec spec = {
+        "cef._cef._LentMemory",
+        sizeof(CefPyLentMemory),
+        0,
+        Py_TPFLAGS_DEFAULT,
+        slots,
+    };
 
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
 

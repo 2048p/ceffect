@@ -8,6 +8,7 @@
 #include <windows.h>
 
 #include <cstdint>
+#include <format>
 #include <string>
 
 #include "subprocess/environment_win.h"
@@ -20,7 +21,10 @@ static std::wstring
 GetModulePath(HMODULE module)
 {
     std::wstring path(32768, L'\0');
-    path.resize(GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size())));
+    path.resize(GetModuleFileNameW(
+        module,
+        path.data(),
+        static_cast<DWORD>(path.size())));
     return path;
 }
 
@@ -30,8 +34,10 @@ GetPythonDll()
 {
     HMODULE python = nullptr;
 
-    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                       reinterpret_cast<LPCWSTR>(&Py_IsInitialized), &python);
+    GetModuleHandleExW(
+        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        reinterpret_cast<LPCWSTR>(&Py_IsInitialized),
+        &python);
 
     return GetModulePath(python);
 }
@@ -43,11 +49,13 @@ CefPyGetSubprocessPath()
     std::filesystem::path package = module.parent_path();
     std::error_code       error;
 
-    // Run by bootstrap.exe already, CEF launches it again like it does a C++ app built with the sandbox.
+    // Run by bootstrap.exe already, CEF launches it again like it does a C++
+    // app built with the sandbox.
     if (std::filesystem::equivalent(GetModulePath(nullptr), package / "bootstrap.exe", error))
         return {};
 
-    // bootstrap.exe under ceffect.dll's name, launched by python.exe it gets no --module to find the DLL by.
+    // bootstrap.exe under ceffect.dll's name, launched by python.exe it gets
+    // no --module to find the DLL by.
     return (package / "ceffect.exe").native();
 }
 
@@ -60,20 +68,32 @@ ExportPython()
         return;
 
     // Python's sys.path[0], the executable runs in its own directory.
-    std::filesystem::path directory = script.starts_with(L"-m ") ? std::filesystem::current_path()
-                                                                 : std::filesystem::path(script).parent_path();
-    String                executable = py::module_::import("sys").attr("executable").cast<String>();
+    std::filesystem::path directory = script.starts_with(L"-m ")
+        ? std::filesystem::current_path()
+        : std::filesystem::path(script).parent_path();
 
-    SetEnvironmentVariableW(kSubprocessVariable, ToString({GetPythonDll(), executable, directory.native(), script}).c_str());
+    SetEnvironmentVariableW(
+        kSubprocessVariable,
+        ToString({
+            GetPythonDll(),
+            py::module_::import("sys").attr("executable").cast<String>(),
+            directory.native(),
+            script,
+        }).c_str());
 }
 
 // Kept open until this process exits, the file goes with it.
 static void
 ShareEnvironment()
 {
-    static HANDLE file = CreateFileW(GetSharedEnvironmentPath(GetCurrentProcessId()).c_str(), GENERIC_WRITE,
-                                     FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, CREATE_ALWAYS,
-                                     FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+    static HANDLE file = CreateFileW(
+        GetSharedEnvironmentPath(GetCurrentProcessId()).c_str(),
+        GENERIC_WRITE,
+        FILE_SHARE_READ | FILE_SHARE_DELETE,
+        nullptr,
+        CREATE_ALWAYS,
+        FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE,
+        nullptr);
 
     std::wstring environment;
 
@@ -88,18 +108,27 @@ ShareEnvironment()
     DWORD written = 0;
 
     SetFilePointer(file, 0, nullptr, FILE_BEGIN);
-    WriteFile(file, environment.data(), static_cast<DWORD>(environment.size() * sizeof(wchar_t)), &written, nullptr);
+    WriteFile(
+        file,
+        environment.data(),
+        static_cast<DWORD>(environment.size() * sizeof(wchar_t)),
+        &written,
+        nullptr);
     SetEndOfFile(file);
 }
 
 void
 CefPyExportMainScript()
 {
-    // Where the subprocesses' stderr goes, they only get it from this process.
-    std::wstring process = std::to_wstring(GetCurrentProcessId());
-    std::wstring error   = std::to_wstring(reinterpret_cast<std::uintptr_t>(GetStdHandle(STD_ERROR_HANDLE)));
-
-    SetEnvironmentVariableW(kStderrVariable, (process + L"|" + error).c_str());
+    // Where the subprocesses' stderr goes, they only get it from this
+    // process: its id and its stderr's handle, like "1234|560".
+    SetEnvironmentVariableW(
+        kStderrVariable,
+        std::format(
+            L"{}|{}",
+            GetCurrentProcessId(),
+            reinterpret_cast<std::uintptr_t>(GetStdHandle(STD_ERROR_HANDLE)))
+            .c_str());
 
     ExportPython();
     ShareEnvironment();
