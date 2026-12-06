@@ -18,22 +18,37 @@
 #include "environment_win.h"
 
 // A reference to a Python object, released when it goes out of scope.
-using ScopedPyObject = std::unique_ptr<PyObject, decltype([](PyObject* object) { Py_DECREF(object); })>;
+using ScopedPyObject = std::unique_ptr<
+    PyObject,
+    decltype([](PyObject* object) { Py_DECREF(object); })>;
 
 // The process that launched this one, the browser process.
 static DWORD
 GetParentProcessId()
 {
     PROCESS_BASIC_INFORMATION information{};
-    NtQueryInformationProcess(GetCurrentProcess(), ProcessBasicInformation, &information, sizeof(information), nullptr);
+
+    NtQueryInformationProcess(
+        GetCurrentProcess(),
+        ProcessBasicInformation,
+        &information,
+        sizeof(information),
+        nullptr);
+
     return static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(information.Reserved3));
 }
 
 static std::wstring
 ReadSharedEnvironment(DWORD browser)
 {
-    HANDLE file = CreateFileW(GetSharedEnvironmentPath(browser).c_str(), GENERIC_READ,
-                              FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    HANDLE file = CreateFileW(
+        GetSharedEnvironmentPath(browser).c_str(),
+        GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr,
+        OPEN_EXISTING,
+        0,
+        nullptr);
 
     if (file == INVALID_HANDLE_VALUE)
         return {};
@@ -41,13 +56,20 @@ ReadSharedEnvironment(DWORD browser)
     std::wstring environment(65536, L'\0');
     DWORD        read = 0;
 
-    ReadFile(file, environment.data(), static_cast<DWORD>(environment.size() * sizeof(wchar_t)), &read, nullptr);
+    ReadFile(
+        file,
+        environment.data(),
+        static_cast<DWORD>(environment.size() * sizeof(wchar_t)),
+        &read,
+        nullptr);
+
     CloseHandle(file);
     environment.resize(read / sizeof(wchar_t));
     return environment;
 }
 
-// Sandboxed processes get them from the browser process, it launches them. Each is name=value, ending in \0.
+// Sandboxed processes get them from the browser process, it launches them.
+// Each is name=value, ending in \0.
 static void
 LoadSharedEnvironment()
 {
@@ -56,7 +78,9 @@ LoadSharedEnvironment()
         size_t separator = variable.find(L'=');
 
         if (separator != std::wstring::npos)
-            SetEnvironmentVariableW(variable.substr(0, separator).c_str(), variable.c_str() + separator + 1);
+            SetEnvironmentVariableW(
+                variable.substr(0, separator).c_str(),
+                variable.c_str() + separator + 1);
     }
 }
 
@@ -82,7 +106,10 @@ LoadLibcef()
         if (value.starts_with(argument))
             path = value.substr(argument.size());
 
-    return path.empty() ? LoadLibraryW(L"libcef.dll") : LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+    if (path.empty())
+        return LoadLibraryW(L"libcef.dll");
+
+    return LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 }
 
 void*
@@ -99,7 +126,8 @@ GetPythonArguments(const Python& python)
     arguments[0] = python.main;
 
 #if PY_VERSION_HEX < 0x030B0000
-    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in sys.path[0].
+    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in
+    // sys.path[0].
     if (python.main.starts_with(L"-m "))
         arguments[0] = python.directory + L"\\" + python.main;
 #endif
@@ -107,7 +135,8 @@ GetPythonArguments(const Python& python)
     return arguments;
 }
 
-// The browser process's sys.path[0], Python would find it from the executable's directory otherwise.
+// The browser process's sys.path[0], Python would find it from the
+// executable's directory otherwise.
 static bool
 InsertDirectory(const std::wstring& directory)
 {
@@ -115,7 +144,8 @@ InsertDirectory(const std::wstring& directory)
     return path && PyList_Insert(PySys_GetObject("path"), 0, path.get()) == 0;
 }
 
-// Loaded by its full path so the delay load finds it, Py_RunMain runs "main" when |run_main| is set.
+// Loaded by its full path so the delay load finds it. Py_RunMain runs "main"
+// when |run_main| is set.
 static bool
 StartPython(const Python& python, bool run_main)
 {
@@ -133,10 +163,15 @@ StartPython(const Python& python, bool run_main)
 #if PY_VERSION_HEX >= 0x030B0000
     config.safe_path = 1;
 #else
-    // 3.10 seeds its hashes with CryptGenRandom, which fails in the sandboxed processes and Python can't start.
+    // 3.10 seeds its hashes with CryptGenRandom, which fails in the sandboxed
+    // processes and Python can't start.
     config.use_hash_seed = 1;
-    BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(&config.hash_seed), sizeof(config.hash_seed),
-                    BCRYPT_USE_SYSTEM_PREFERRED_RNG);
+
+    BCryptGenRandom(
+        nullptr,
+        reinterpret_cast<PUCHAR>(&config.hash_seed),
+        sizeof(config.hash_seed),
+        BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 #endif
 
     std::vector<std::wstring> arguments = GetPythonArguments(python);
@@ -193,30 +228,30 @@ SetAttribute(PyObject* object, const char* name, PyObject* value)
 }
 
 static ScopedPyObject
-CreateVersionInfo(const cef_version_info_t* version_info)
+CreateVersionInfo(const cef_version_info_t* info)
 {
     ScopedPyObject cef(PyImport_ImportModule("cef"));
 
     if (!cef)
         return nullptr;
 
-    ScopedPyObject info(PyObject_CallMethod(cef.get(), "cef_version_info_t", nullptr));
-    PyObject*      self = info.get();
+    ScopedPyObject result(PyObject_CallMethod(cef.get(), "cef_version_info_t", nullptr));
+    PyObject*      self = result.get();
 
     if (!self ||
-        !SetAttribute(self, "size",                 PyLong_FromSize_t(version_info->size)) ||
-        !SetAttribute(self, "cef_version_major",    PyLong_FromLong(version_info->cef_version_major)) ||
-        !SetAttribute(self, "cef_version_minor",    PyLong_FromLong(version_info->cef_version_minor)) ||
-        !SetAttribute(self, "cef_version_patch",    PyLong_FromLong(version_info->cef_version_patch)) ||
-        !SetAttribute(self, "cef_commit_number",    PyLong_FromLong(version_info->cef_commit_number)) ||
-        !SetAttribute(self, "chrome_version_major", PyLong_FromLong(version_info->chrome_version_major)) ||
-        !SetAttribute(self, "chrome_version_minor", PyLong_FromLong(version_info->chrome_version_minor)) ||
-        !SetAttribute(self, "chrome_version_build", PyLong_FromLong(version_info->chrome_version_build)) ||
-        !SetAttribute(self, "chrome_version_patch", PyLong_FromLong(version_info->chrome_version_patch)) ||
-        !SetAttribute(self, "sandbox_compat_hash",  PyUnicode_FromString(version_info->sandbox_compat_hash)))
+        !SetAttribute(self, "size",                 PyLong_FromSize_t(info->size)) ||
+        !SetAttribute(self, "cef_version_major",    PyLong_FromLong(info->cef_version_major)) ||
+        !SetAttribute(self, "cef_version_minor",    PyLong_FromLong(info->cef_version_minor)) ||
+        !SetAttribute(self, "cef_version_patch",    PyLong_FromLong(info->cef_version_patch)) ||
+        !SetAttribute(self, "cef_commit_number",    PyLong_FromLong(info->cef_commit_number)) ||
+        !SetAttribute(self, "chrome_version_major", PyLong_FromLong(info->chrome_version_major)) ||
+        !SetAttribute(self, "chrome_version_minor", PyLong_FromLong(info->chrome_version_minor)) ||
+        !SetAttribute(self, "chrome_version_build", PyLong_FromLong(info->chrome_version_build)) ||
+        !SetAttribute(self, "chrome_version_patch", PyLong_FromLong(info->chrome_version_patch)) ||
+        !SetAttribute(self, "sandbox_compat_hash",  PyUnicode_FromString(info->sandbox_compat_hash)))
         return nullptr;
 
-    return info;
+    return result;
 }
 
 // SystemExit exits here.
@@ -229,16 +264,23 @@ PrintException()
 
 // The module's RunWinMain, called like bootstrap.exe calls a C++ app's.
 static int
-CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int nCmdShow, void* sandbox_info,
-               cef_version_info_t* version_info)
+CallRunWinMain(
+    const Python&       python,
+    HINSTANCE           hInstance,
+    LPWSTR              lpCmdLine,
+    int                 nCmdShow,
+    void*               sandbox_info,
+    cef_version_info_t* version_info)
 {
     ScopedPyObject module = ImportMain(python.main);
 
     if (!module)
         return PrintException();
 
-    // A capsule of CEF's sandbox info, None without the sandbox. Not Py_None, data can't be delay loaded.
-    ScopedPyObject sandbox(sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_BuildValue(""));
+    // A capsule of CEF's sandbox info, None without the sandbox. Not Py_None,
+    // data can't be delay loaded.
+    ScopedPyObject sandbox(
+        sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_BuildValue(""));
 
     if (!sandbox)
         return PrintException();
@@ -248,9 +290,17 @@ CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int 
     if (!info)
         return PrintException();
 
-    ScopedPyObject result(PyObject_CallMethod(module.get(), "RunWinMain", "NuiOO", PyLong_FromVoidPtr(hInstance),
-                                              lpCmdLine, nCmdShow, sandbox.get(), info.get()));
-    long           exit_code = result ? PyLong_AsLong(result.get()) : 1;
+    ScopedPyObject result(PyObject_CallMethod(
+        module.get(),
+        "RunWinMain",
+        "NuiOO",
+        PyLong_FromVoidPtr(hInstance),
+        lpCmdLine,
+        nCmdShow,
+        sandbox.get(),
+        info.get()));
+
+    long exit_code = result ? PyLong_AsLong(result.get()) : 1;
 
     if (PyErr_Occurred())
         return PrintException();
@@ -258,22 +308,39 @@ CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int 
     return static_cast<int>(exit_code);
 }
 
-// The browser process runs here too, like bootstrap.exe calls a C++ app's DLL the module's RunWinMain runs.
+// The browser process runs here too, like bootstrap.exe calls a C++ app's DLL
+// the module's RunWinMain runs.
 static int
-RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int nCmdShow, void* sandbox_info,
-                 cef_version_info_t* version_info)
+RunModuleWinMain(
+    const Python&       python,
+    HINSTANCE           hInstance,
+    LPWSTR              lpCmdLine,
+    int                 nCmdShow,
+    void*               sandbox_info,
+    cef_version_info_t* version_info)
 {
     if (!StartPython(python, false))
         return 1;
 
-    int exit_code = CallRunWinMain(python, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
+    int exit_code = CallRunWinMain(
+        python,
+        hInstance,
+        lpCmdLine,
+        nCmdShow,
+        sandbox_info,
+        version_info);
 
     return Py_FinalizeEx() < 0 ? 120 : exit_code;
 }
 
 // Entry point called by bootstrap.exe, CEF's executable for this DLL.
 int
-RunWinMain(HINSTANCE hInstance, LPTSTR lpCmdLine, int nCmdShow, void* sandbox_info, cef_version_info_t* version_info)
+RunWinMain(
+    HINSTANCE           hInstance,
+    LPTSTR              lpCmdLine,
+    int                 nCmdShow,
+    void*               sandbox_info,
+    cef_version_info_t* version_info)
 {
     if (GetEnvironment(kBootstrapVariable).empty() && GetEnvironment(kSubprocessVariable).empty())
         LoadSharedEnvironment();
@@ -281,12 +348,18 @@ RunWinMain(HINSTANCE hInstance, LPTSTR lpCmdLine, int nCmdShow, void* sandbox_in
     Python module = GetPython(kBootstrapVariable);
 
     if (!module.main.empty())
-        return RunModuleWinMain(module, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
+        return RunModuleWinMain(
+            module,
+            hInstance,
+            lpCmdLine,
+            nCmdShow,
+            sandbox_info,
+            version_info);
 
     Python script = GetPython(kSubprocessVariable);
 
-    // The browser process runs in python.exe, its main script runs
-    // again here, like C++ runs the same executable.
+    // The browser process runs in python.exe, its main script runs again here,
+    // like C++ runs the same executable.
     if (!script.main.empty())
         return StartPython(script, true) ? Py_RunMain() : 1;
 
