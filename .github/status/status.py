@@ -49,8 +49,10 @@ class Header:
     @property
     def methods(self) -> list[str]:
         """List[:class:`str`]: The methods CEF marks with ``/*--cef()--*/``."""
-        pattern = r'/\*--cef\([^)]*\)--\*/[^;{(]*?(\w+)\s*\('
-        return re.findall(pattern, self.path.read_text('utf-8'))
+        return re.findall(
+            r'/\*--cef\([^)]*\)--\*/[^;{(]*?(\w+)\s*\(',
+            self.path.read_text('utf-8'),
+        )
 
     @property
     def bound(self) -> set[str]:

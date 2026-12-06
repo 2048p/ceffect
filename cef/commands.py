@@ -102,5 +102,4 @@ class Cli(argparse.ArgumentParser):
 
         :data:`sys.argv`'s when ``None``.
         """
-        command: Command = self.parse_args(arguments).command
-        command.run(self.installation)
+        self.parse_args(arguments).command.run(self.installation)
