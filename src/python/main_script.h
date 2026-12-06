@@ -5,11 +5,13 @@
 
 #include <filesystem>
 
-// cef_subprocess, next to this module. CEF would launch python.exe for its subprocesses.
+// What CEF launches for its subprocesses, next to this module, it would launch python.exe otherwise. On Windows
+// it's CEF's bootstrap.exe, it runs ceffect.dll.
 std::filesystem::path::string_type
 CefPyGetSubprocessPath();
 
-// Tells cef_subprocess which Python runs the main script there again, like C++ runs the same executable.
+// Tells the subprocesses which Python runs the main script there again, like C++ runs the same executable, and
+// where their stderr goes.
 void
 CefPyExportMainScript();
 

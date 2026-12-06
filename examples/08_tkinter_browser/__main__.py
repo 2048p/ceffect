@@ -1,4 +1,4 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 # A browser inside a tkinter app: tkinter draws the toolbar and status bar, CEF
@@ -12,7 +12,6 @@
 #
 #     python -m examples.08_tkinter_browser
 
-import ctypes
 import sys
 
 from examples.shared import app_factory
@@ -26,12 +25,13 @@ app_factory.CreateRendererProcessApp = CreateRendererProcessApp
 app_factory.CreateOtherProcessApp = CreateOtherProcessApp
 
 if sys.platform == 'win32':
-    from .main_tkinter_browser import wWinMain
+    from cef.bootstrap import Bootstrap
 
-    kernel32 = ctypes.WinDLL('kernel32')
-    kernel32.GetModuleHandleW.restype = ctypes.c_void_p
+    # Built with the sandbox, bootstrap.exe calls it in every process.
+    from .main_tkinter_browser import RunWinMain as RunWinMain
 
-    sys.exit(wWinMain(kernel32.GetModuleHandleW(None)))
+    if __name__ == '__main__':
+        sys.exit(Bootstrap(f'{__package__}.__main__').run())
 else:
     from .main_tkinter_browser import main
 

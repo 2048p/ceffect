@@ -153,9 +153,14 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
 
     try
     {
-        py::object module = py::module_::import(py::str(python.main));
-        py::object result = module.attr("RunWinMain")(reinterpret_cast<std::uintptr_t>(hInstance), lpCmdLine, nCmdShow,
-                                                      py::capsule(sandbox_info), CreateVersionInfo(version_info));
+        // Found from the current directory, like python -m finds it.
+        py::module_::import("sys").attr("path").attr("insert")(0, py::module_::import("os").attr("getcwd")());
+
+        py::object sandbox = sandbox_info ? py::object(py::capsule(sandbox_info)) : py::none();
+        std::string name   = py::str(py::cast(python.main));
+        py::object  module = py::module_::import(name.c_str());
+        py::object result  = module.attr("RunWinMain")(reinterpret_cast<std::uintptr_t>(hInstance), lpCmdLine, nCmdShow,
+                                                       sandbox, CreateVersionInfo(version_info));
         exit_code = result.cast<int>();
     }
     catch (py::error_already_set& error)

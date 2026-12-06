@@ -1,4 +1,4 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 # A desktop widget: a clock and a to-do list floating over the desktop, with
@@ -13,7 +13,6 @@
 #
 #     python -m examples.09_desktop_widget
 
-import ctypes
 import sys
 
 from examples.shared import app_factory
@@ -27,12 +26,13 @@ app_factory.CreateRendererProcessApp = CreateRendererProcessApp
 app_factory.CreateOtherProcessApp = CreateOtherProcessApp
 
 if sys.platform == 'win32':
-    from .main_desktop_widget import wWinMain
+    from cef.bootstrap import Bootstrap
 
-    kernel32 = ctypes.WinDLL('kernel32')
-    kernel32.GetModuleHandleW.restype = ctypes.c_void_p
+    # Built with the sandbox, bootstrap.exe calls it in every process.
+    from .main_desktop_widget import RunWinMain as RunWinMain
 
-    sys.exit(wWinMain(kernel32.GetModuleHandleW(None)))
+    if __name__ == '__main__':
+        sys.exit(Bootstrap(f'{__package__}.__main__').run())
 else:
     from .main_desktop_widget import main
 

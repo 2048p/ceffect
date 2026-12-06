@@ -19,5 +19,8 @@ set(CEF_RUNTIME_LIBRARY_FLAG "/MD" CACHE STRING "" FORCE)
 set(CEF_WRAPPER_DEFINITIONS NOMINMAX WIN32_LEAN_AND_MEAN)
 set(CEF_WRAPPER_OPTIONS     /Zc:enumTypes)
 
-# cef_subprocess embeds Python to run the main script.
+# ceffect.dll embeds Python to run the app in every process.
 set(CEF_PYTHON_COMPONENTS Interpreter Development.Module Development.Embed)
+
+# CEF's sandbox only runs with bootstrap.exe as the executable.
+set(CEF_SANDBOX_FILES bootstrap.exe)
