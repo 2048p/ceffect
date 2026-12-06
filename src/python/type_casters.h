@@ -73,10 +73,15 @@ namespace pybind11::detail
         PYBIND11_TYPE_CASTER(Callback, const_name("Callable[[") + concat(make_caster<Args>::name...) + const_name("], ")
                                            + make_caster<Return>::name + const_name("]"));
 
-        // Callbacks only go from Python to CEF, and CEF's take no None.
         bool
         load(handle source, bool)
         {
+            if (source.is_none())
+            {
+                value = Callback();
+                return true;
+            }
+
             if (!PyCallable_Check(source.ptr()))
                 return false;
 
@@ -98,6 +103,16 @@ namespace pybind11::detail
             }, std::move(function));
 
             return true;
+        }
+
+        static handle
+        cast(const Callback& source, return_value_policy, handle)
+        {
+            if (source.is_null())
+                return none().release();
+
+            return cpp_function([source](Args... args) -> Return { return source.Run(std::forward<Args>(args)...); })
+                .release();
         }
     };
 
