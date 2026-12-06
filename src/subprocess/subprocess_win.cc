@@ -17,17 +17,8 @@
 #include "include/cef_sandbox_win.h"
 #include "environment_win.h"
 
-struct PyObjectDeleter
-{
-    void
-    operator()(PyObject* object) const
-    {
-        Py_DECREF(object);
-    }
-};
-
 // A reference to a Python object, released when it goes out of scope.
-using ScopedPyObject = std::unique_ptr<PyObject, PyObjectDeleter>;
+using ScopedPyObject = std::unique_ptr<PyObject, decltype([](PyObject* object) { Py_DECREF(object); })>;
 
 // The process that launched this one, the browser process.
 static DWORD
@@ -88,10 +79,8 @@ LoadLibcef()
     std::wstring      path;
 
     for (const std::wstring& value : GetArguments())
-    {
         if (value.starts_with(argument))
             path = value.substr(argument.size());
-    }
 
     return path.empty() ? LoadLibraryW(L"libcef.dll") : LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 }
@@ -122,11 +111,8 @@ GetPythonArguments(const Python& python)
 static bool
 InsertDirectory(const std::wstring& directory)
 {
-    PyObject* path     = PyUnicode_FromWideChar(directory.c_str(), -1);
-    bool      inserted = path && PyList_Insert(PySys_GetObject("path"), 0, path) == 0;
-
-    Py_XDECREF(path);
-    return inserted;
+    ScopedPyObject path(PyUnicode_FromWideChar(directory.c_str(), -1));
+    return path && PyList_Insert(PySys_GetObject("path"), 0, path.get()) == 0;
 }
 
 // Loaded by its full path so the delay load finds it, Py_RunMain runs "main" when |run_main| is set.
@@ -208,16 +194,6 @@ ImportMain(const std::wstring& name)
     return module;
 }
 
-// A capsule of CEF's sandbox info, None without the sandbox.
-static ScopedPyObject
-CreateSandboxInfo(void* sandbox_info)
-{
-    if (!sandbox_info)
-        return ScopedPyObject(Py_BuildValue(""));
-
-    return ScopedPyObject(PyCapsule_New(sandbox_info, nullptr, nullptr));
-}
-
 // Takes |value|'s reference.
 static bool
 SetAttribute(PyObject* object, const char* name, PyObject* value)
@@ -271,7 +247,8 @@ CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int 
     if (!module)
         return PrintException();
 
-    ScopedPyObject sandbox = CreateSandboxInfo(sandbox_info);
+    // A capsule of CEF's sandbox info, None without the sandbox.
+    ScopedPyObject sandbox(sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_NewRef(Py_None));
 
     if (!sandbox)
         return PrintException();
