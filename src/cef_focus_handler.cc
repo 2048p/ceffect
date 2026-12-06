@@ -5,7 +5,7 @@
 
 #include "include/cef_focus_handler.h"
 
-class PyCefFocusHandler : public PyRefCounted<CefFocusHandler>
+class CefFocusHandlerPyToCpp : public CefPyToCppRefCounted<CefFocusHandler>
 {
 public:
     void
@@ -17,7 +17,7 @@ public:
     bool
     OnSetFocus(CefRefPtr<CefBrowser> browser, FocusSource source) override
     {
-        return Override<bool>("OnSetFocus", browser, source).value_or(CefFocusHandler::OnSetFocus(browser, source));
+        return Override<bool>("OnSetFocus", browser, source).value_or(false);
     }
 
     void
@@ -30,7 +30,7 @@ public:
 void
 BindCefFocusHandler(py::module_& m)
 {
-    py::class_<CefFocusHandler, PyCefFocusHandler, CefRefPtr<CefFocusHandler>> handler(m, "CefFocusHandler");
+    py::class_<CefFocusHandler, CefFocusHandlerPyToCpp, CefRefPtr<CefFocusHandler>> handler(m, "CefFocusHandler");
 
     handler
         .def(py::init<>())
