@@ -40,9 +40,7 @@ jobs:
           if [ -n "$commit" ]; then git archive "$commit" cef/_cef | tar -x -C previous --strip-components=2 || true; fi
 
       - name: Write the page
-        run: |
-          python3 .github/status/status.py cef-source/include cef/_cef previous site
-          cp .github/status/index.html site/
+        run: python3 .github/status/status.py cef-source/include cef/_cef previous site
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
