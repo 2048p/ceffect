@@ -6,7 +6,10 @@
 void
 BindCefBase(py::module_& m)
 {
-    py::class_<CefBaseRefCounted, CefPyToCppRefCounted<CefBaseRefCounted>, CefRefPtr<CefBaseRefCounted>>(m, "CefBaseRefCounted")
+    py::class_<
+        CefBaseRefCounted,
+        CefPyToCppRefCounted<CefBaseRefCounted>,
+        CefRefPtr<CefBaseRefCounted>>(m, "CefBaseRefCounted")
         .def(py::init<>())
         .def("HasOneRef",        &CefBaseRefCounted::HasOneRef)
         .def("HasAtLeastOneRef", &CefBaseRefCounted::HasAtLeastOneRef);

@@ -23,14 +23,18 @@ public:
     CefRefPtr<CefClient>
     GetDefaultClient() override
     {
-        return Override<CefRefPtr<CefClient>>("GetDefaultClient").value_or(nullptr);
+        return Override<CefRefPtr<CefClient>>("GetDefaultClient")
+            .value_or(nullptr);
     }
 };
 
 void
 BindCefBrowserProcessHandler(py::module_& m)
 {
-    py::class_<CefBrowserProcessHandler, CefBrowserProcessHandlerPyToCpp, CefRefPtr<CefBrowserProcessHandler>>(m, "CefBrowserProcessHandler")
+    py::class_<
+        CefBrowserProcessHandler,
+        CefBrowserProcessHandlerPyToCpp,
+        CefRefPtr<CefBrowserProcessHandler>>(m, "CefBrowserProcessHandler")
         .def(py::init<>())
         .def("OnContextInitialized",      &CefBrowserProcessHandler::OnContextInitialized)
         .def("OnScheduleMessagePumpWork", &CefBrowserProcessHandler::OnScheduleMessagePumpWork)

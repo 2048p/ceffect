@@ -22,7 +22,10 @@ BindCefCallback(py::module_& m)
         .def("Continue", &CefCallback::Continue)
         .def("Cancel",   &CefCallback::Cancel);
 
-    py::class_<CefCompletionCallback, CefCompletionCallbackPyToCpp, CefRefPtr<CefCompletionCallback>>(m, "CefCompletionCallback")
+    py::class_<
+        CefCompletionCallback,
+        CefCompletionCallbackPyToCpp,
+        CefRefPtr<CefCompletionCallback>>(m, "CefCompletionCallback")
         .def(py::init<>())
         .def("OnComplete", &CefCompletionCallback::OnComplete);
 }

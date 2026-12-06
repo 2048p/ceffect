@@ -9,13 +9,21 @@ class CefDragHandlerPyToCpp : public CefPyToCppRefCounted<CefDragHandler>
 {
 public:
     bool
-    OnDragEnter(CefRefPtr<CefBrowser> browser, CefRefPtr<CefDragData> dragData, DragOperationsMask mask) override
+    OnDragEnter(CefRefPtr<CefBrowser>  browser,
+                CefRefPtr<CefDragData> dragData,
+                DragOperationsMask     mask) override
     {
-        return Override<bool>("OnDragEnter", browser, dragData, mask).value_or(false);
+        return Override<bool>(
+            "OnDragEnter",
+            browser,
+            dragData,
+            mask)
+            .value_or(false);
     }
 
     void
-    OnDraggableRegionsChanged(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
+    OnDraggableRegionsChanged(CefRefPtr<CefBrowser>                  browser,
+                              CefRefPtr<CefFrame>                    frame,
                               const std::vector<CefDraggableRegion>& regions) override
     {
         Override("OnDraggableRegionsChanged", browser, frame, regions);
@@ -25,7 +33,10 @@ public:
 void
 BindCefDragHandler(py::module_& m)
 {
-    py::class_<CefDragHandler, CefDragHandlerPyToCpp, CefRefPtr<CefDragHandler>> handler(m, "CefDragHandler");
+    py::class_<
+        CefDragHandler,
+        CefDragHandlerPyToCpp,
+        CefRefPtr<CefDragHandler>> handler(m, "CefDragHandler");
 
     handler
         .def(py::init<>())

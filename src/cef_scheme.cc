@@ -9,10 +9,18 @@ class CefSchemeHandlerFactoryPyToCpp : public CefPyToCppRefCounted<CefSchemeHand
 {
 public:
     CefRefPtr<CefResourceHandler>
-    Create(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, const CefString& scheme_name,
+    Create(CefRefPtr<CefBrowser> browser,
+           CefRefPtr<CefFrame>   frame,
+           const CefString&      scheme_name,
            CefRefPtr<CefRequest> request) override
     {
-        return Override<CefRefPtr<CefResourceHandler>>("Create", browser, frame, scheme_name, request).value_or(nullptr);
+        return Override<CefRefPtr<CefResourceHandler>>(
+            "Create",
+            browser,
+            frame,
+            scheme_name,
+            request)
+            .value_or(nullptr);
     }
 };
 
@@ -20,10 +28,15 @@ void
 BindCefScheme(py::module_& m)
 {
     // Lent for the call, like a CefRawPtr.
-    py::class_<CefSchemeRegistrar, std::unique_ptr<CefSchemeRegistrar, py::nodelete>>(m, "CefSchemeRegistrar")
+    py::class_<
+        CefSchemeRegistrar,
+        std::unique_ptr<CefSchemeRegistrar, py::nodelete>>(m, "CefSchemeRegistrar")
         .def("AddCustomScheme", &CefSchemeRegistrar::AddCustomScheme);
 
-    py::class_<CefSchemeHandlerFactory, CefSchemeHandlerFactoryPyToCpp, CefRefPtr<CefSchemeHandlerFactory>>(m, "CefSchemeHandlerFactory")
+    py::class_<
+        CefSchemeHandlerFactory,
+        CefSchemeHandlerFactoryPyToCpp,
+        CefRefPtr<CefSchemeHandlerFactory>>(m, "CefSchemeHandlerFactory")
         .def(py::init<>())
         .def("Create", &CefSchemeHandlerFactory::Create);
 

@@ -10,25 +10,30 @@ class CefMenuModelDelegatePyToCpp : public CefPyToCppRefCounted<CefMenuModelDele
 {
 public:
     void
-    ExecuteCommand(CefRefPtr<CefMenuModel> menu_model, int command_id, cef_event_flags_t event_flags) override
+    ExecuteCommand(CefRefPtr<CefMenuModel> menu_model,
+                   int                     command_id,
+                   cef_event_flags_t       event_flags) override
     {
         Override("ExecuteCommand", menu_model, command_id, event_flags);
     }
 
     void
-    MouseOutsideMenu(CefRefPtr<CefMenuModel> menu_model, const CefPoint& screen_point) override
+    MouseOutsideMenu(CefRefPtr<CefMenuModel> menu_model,
+                     const CefPoint&         screen_point) override
     {
         Override("MouseOutsideMenu", menu_model, screen_point);
     }
 
     void
-    UnhandledOpenSubmenu(CefRefPtr<CefMenuModel> menu_model, bool is_rtl) override
+    UnhandledOpenSubmenu(CefRefPtr<CefMenuModel> menu_model,
+                         bool                    is_rtl) override
     {
         Override("UnhandledOpenSubmenu", menu_model, is_rtl);
     }
 
     void
-    UnhandledCloseSubmenu(CefRefPtr<CefMenuModel> menu_model, bool is_rtl) override
+    UnhandledCloseSubmenu(CefRefPtr<CefMenuModel> menu_model,
+                          bool                    is_rtl) override
     {
         Override("UnhandledCloseSubmenu", menu_model, is_rtl);
     }
@@ -48,14 +53,21 @@ public:
     bool
     FormatLabel(CefRefPtr<CefMenuModel> menu_model, CefString& label) override
     {
-        return Override<bool>("FormatLabel", menu_model, CefPyOut(label)).value_or(false);
+        return Override<bool>(
+            "FormatLabel",
+            menu_model,
+            CefPyOut(label))
+            .value_or(false);
     }
 };
 
 void
 BindCefMenuModelDelegate(py::module_& m)
 {
-    py::class_<CefMenuModelDelegate, CefMenuModelDelegatePyToCpp, CefRefPtr<CefMenuModelDelegate>>(m, "CefMenuModelDelegate")
+    py::class_<
+        CefMenuModelDelegate,
+        CefMenuModelDelegatePyToCpp,
+        CefRefPtr<CefMenuModelDelegate>>(m, "CefMenuModelDelegate")
         .def(py::init<>())
         .def("ExecuteCommand",        &CefMenuModelDelegate::ExecuteCommand)
         .def("MouseOutsideMenu",      &CefMenuModelDelegate::MouseOutsideMenu)
