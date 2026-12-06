@@ -8,7 +8,11 @@
 void
 BindCefPanelDelegate(py::module_& m)
 {
-    py::class_<CefPanelDelegate, CefViewDelegatePyToCpp<CefPanelDelegate>, CefViewDelegate, CefRefPtr<CefPanelDelegate>>(
+    py::class_<
+        CefPanelDelegate,
+        CefViewDelegatePyToCpp<CefPanelDelegate>,
+        CefViewDelegate,
+        CefRefPtr<CefPanelDelegate>>(
         m, "CefPanelDelegate")
         .def(py::init<>());
 }
