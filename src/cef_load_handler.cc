@@ -9,35 +9,59 @@ class CefLoadHandlerPyToCpp : public CefPyToCppRefCounted<CefLoadHandler>
 {
 public:
     void
-    OnLoadingStateChange(CefRefPtr<CefBrowser> browser, bool isLoading, bool canGoBack, bool canGoForward) override
+    OnLoadingStateChange(CefRefPtr<CefBrowser> browser,
+                         bool                  isLoading,
+                         bool                  canGoBack,
+                         bool                  canGoForward) override
     {
-        Override("OnLoadingStateChange", browser, isLoading, canGoBack, canGoForward);
+        Override(
+            "OnLoadingStateChange",
+            browser,
+            isLoading,
+            canGoBack,
+            canGoForward);
     }
 
     void
-    OnLoadStart(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, TransitionType transition_type) override
+    OnLoadStart(CefRefPtr<CefBrowser> browser,
+                CefRefPtr<CefFrame>   frame,
+                TransitionType        transition_type) override
     {
         Override("OnLoadStart", browser, frame, transition_type);
     }
 
     void
-    OnLoadEnd(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int httpStatusCode) override
+    OnLoadEnd(CefRefPtr<CefBrowser> browser,
+              CefRefPtr<CefFrame>   frame,
+              int                   httpStatusCode) override
     {
         Override("OnLoadEnd", browser, frame, httpStatusCode);
     }
 
     void
-    OnLoadError(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, ErrorCode errorCode,
-                const CefString& errorText, const CefString& failedUrl) override
+    OnLoadError(CefRefPtr<CefBrowser> browser,
+                CefRefPtr<CefFrame>   frame,
+                ErrorCode             errorCode,
+                const CefString&      errorText,
+                const CefString&      failedUrl) override
     {
-        Override("OnLoadError", browser, frame, errorCode, errorText, failedUrl);
+        Override(
+            "OnLoadError",
+            browser,
+            frame,
+            errorCode,
+            errorText,
+            failedUrl);
     }
 };
 
 void
 BindCefLoadHandler(py::module_& m)
 {
-    py::class_<CefLoadHandler, CefLoadHandlerPyToCpp, CefRefPtr<CefLoadHandler>> handler(m, "CefLoadHandler");
+    py::class_<
+        CefLoadHandler,
+        CefLoadHandlerPyToCpp,
+        CefRefPtr<CefLoadHandler>> handler(m, "CefLoadHandler");
 
     handler
         .def(py::init<>())

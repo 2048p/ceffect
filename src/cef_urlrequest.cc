@@ -15,28 +15,50 @@ public:
     }
 
     void
-    OnUploadProgress(CefRefPtr<CefURLRequest> request, int64_t current, int64_t total) override
+    OnUploadProgress(CefRefPtr<CefURLRequest> request,
+                     int64_t                  current,
+                     int64_t                  total) override
     {
         Override("OnUploadProgress", request, current, total);
     }
 
     void
-    OnDownloadProgress(CefRefPtr<CefURLRequest> request, int64_t current, int64_t total) override
+    OnDownloadProgress(CefRefPtr<CefURLRequest> request,
+                       int64_t                  current,
+                       int64_t                  total) override
     {
         Override("OnDownloadProgress", request, current, total);
     }
 
     void
-    OnDownloadData(CefRefPtr<CefURLRequest> request, const void* data, size_t data_length) override
+    OnDownloadData(CefRefPtr<CefURLRequest> request,
+                   const void*              data,
+                   size_t                   data_length) override
     {
-        Override("OnDownloadData", request, CefPyMemory{data, data_length, true}, data_length);
+        Override(
+            "OnDownloadData",
+            request,
+            CefPyMemory{data, data_length, true},
+            data_length);
     }
 
     bool
-    GetAuthCredentials(bool isProxy, const CefString& host, int port, const CefString& realm, const CefString& scheme,
+    GetAuthCredentials(bool                       isProxy,
+                       const CefString&           host,
+                       int                        port,
+                       const CefString&           realm,
+                       const CefString&           scheme,
                        CefRefPtr<CefAuthCallback> callback) override
     {
-        return Override<bool>("GetAuthCredentials", isProxy, host, port, realm, scheme, callback).value_or(false);
+        return Override<bool>(
+            "GetAuthCredentials",
+            isProxy,
+            host,
+            port,
+            realm,
+            scheme,
+            callback)
+            .value_or(false);
     }
 };
 
@@ -58,7 +80,10 @@ BindCefURLRequest(py::module_& m)
     request.attr("Status")    = m.attr("cef_urlrequest_status_t");
     request.attr("ErrorCode") = m.attr("cef_errorcode_t");
 
-    py::class_<CefURLRequestClient, CefURLRequestClientPyToCpp, CefRefPtr<CefURLRequestClient>>(m, "CefURLRequestClient")
+    py::class_<
+        CefURLRequestClient,
+        CefURLRequestClientPyToCpp,
+        CefRefPtr<CefURLRequestClient>>(m, "CefURLRequestClient")
         .def(py::init<>())
         .def("OnRequestComplete",  &CefURLRequestClient::OnRequestComplete)
         .def("OnUploadProgress",   &CefURLRequestClient::OnUploadProgress)
