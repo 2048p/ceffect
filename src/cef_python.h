@@ -3,9 +3,7 @@
 
 #pragma once
 
-#include <pybind11/pybind11.h>
 #include <pybind11/native_enum.h>
-#include <pybind11/stl.h>
 
 #include "python/buffers.h"
 #include "python/call.h"

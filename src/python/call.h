@@ -6,7 +6,6 @@
 #include <pybind11/pybind11.h>
 
 #include <array>
-#include <exception>
 #include <optional>
 #include <tuple>
 #include <type_traits>
@@ -20,24 +19,8 @@ using CefPyResult = std::conditional_t<std::is_void_v<Return>, void, std::option
 inline void
 CefPyReportException(const char* name)
 {
-    try
-    {
-        throw;
-    }
-    catch (pybind11::error_already_set& error)
-    {
-        error.discard_as_unraisable(name);
-    }
-    catch (const pybind11::builtin_exception& error)
-    {
-        error.set_error();
-        PyErr_WriteUnraisable(pybind11::str(name).ptr());
-    }
-    catch (const std::exception& error)
-    {
-        PyErr_SetString(PyExc_RuntimeError, error.what());
-        PyErr_WriteUnraisable(pybind11::str(name).ptr());
-    }
+    pybind11::detail::try_translate_exceptions();
+    PyErr_WriteUnraisable(pybind11::str(name).ptr());
 }
 
 // An argument as Python gets it, through its own ToPython() or pybind11's caster.

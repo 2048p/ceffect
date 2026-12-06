@@ -15,8 +15,7 @@ CefPyLogWriter::write(const std::string& text)
 void
 CefPyLogWriter::flush()
 {
-    while (!buffer_.empty() && buffer_.back() == '\n')
-        buffer_.pop_back();
+    buffer_.erase(buffer_.find_last_not_of('\n') + 1);
 
     if (!buffer_.empty())
         cef_log("python", 0, cef::logging::LOG_ERROR, buffer_.c_str());
