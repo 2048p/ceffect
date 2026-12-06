@@ -247,7 +247,7 @@ CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int 
     if (!module)
         return PrintException();
 
-    // A capsule of CEF's sandbox info, None without the sandbox. Py_None is data, python3.dll is delay loaded.
+    // A capsule of CEF's sandbox info, None without the sandbox. Not Py_None, data can't be delay loaded.
     ScopedPyObject sandbox(sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_BuildValue(""));
 
     if (!sandbox)
