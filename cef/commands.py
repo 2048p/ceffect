@@ -20,13 +20,16 @@ __all__ = (
 
 
 class Command(ABC):
-    """Represents a ``python -m cef`` command, called by its class's name and described by its docstring."""
+    """Represents a ``python -m cef`` command.
+
+    It's called by its class's name and described by its docstring.
+    """
 
     __slots__ = ()
 
     @classmethod
     def name(cls) -> str:
-        """Returns what the command is called with, its class's name in lowercase."""
+        """Returns what the command is called with, its lowercase name."""
         return cls.__name__.lower()
 
     @abstractmethod
@@ -67,23 +70,37 @@ class Cli(argparse.ArgumentParser):
     commands: ClassVar[tuple[type[Command], ...]] = (Install, Uninstall)
 
     def __init__(self, installation: Installation) -> None:
-        super().__init__(prog=f'python -m {__package__}', description=self.__doc__)
+        super().__init__(
+            prog=f'python -m {__package__}',
+            description=self.__doc__,
+        )
 
         self.installation = installation
 
         self.add_argument(
-            '-V', '--version', action='version', version=f'{__title__} {__version__}, {installation.build.name}'
+            '-V',
+            '--version',
+            action='version',
+            version=f'{__title__} {__version__}, {installation.build.name}',
         )
         self.add_commands()
 
     def add_commands(self) -> None:
         """Adds :attr:`commands`, each called by its name."""
-        names = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
+        # Plain parsers for the commands, not Cli.
+        names = self.add_subparsers(
+            required=True,
+            parser_class=argparse.ArgumentParser,
+        )
 
         for command in self.commands:
-            names.add_parser(command.name(), help=command.__doc__).set_defaults(command=command())
+            parser = names.add_parser(command.name(), help=command.__doc__)
+            parser.set_defaults(command=command())
 
     def run(self, arguments: Sequence[str] | None = None) -> None:
-        """Runs the command ``arguments`` name, :data:`sys.argv`'s when ``None``."""
+        """Runs the command ``arguments`` names.
+
+        :data:`sys.argv`'s when ``None``.
+        """
         command: Command = self.parse_args(arguments).command
         command.run(self.installation)
