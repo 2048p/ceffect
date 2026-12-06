@@ -9,61 +9,122 @@ class CefResourceRequestHandlerPyToCpp : public CefPyToCppRefCounted<CefResource
 {
 public:
     CefRefPtr<CefCookieAccessFilter>
-    GetCookieAccessFilter(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
+    GetCookieAccessFilter(CefRefPtr<CefBrowser> browser,
+                          CefRefPtr<CefFrame>   frame,
                           CefRefPtr<CefRequest> request) override
     {
-        return Override<CefRefPtr<CefCookieAccessFilter>>("GetCookieAccessFilter", browser, frame, request)
+        return Override<CefRefPtr<CefCookieAccessFilter>>(
+            "GetCookieAccessFilter",
+            browser,
+            frame,
+            request)
             .value_or(nullptr);
     }
 
     ReturnValue
-    OnBeforeResourceLoad(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
+    OnBeforeResourceLoad(CefRefPtr<CefBrowser>  browser,
+                         CefRefPtr<CefFrame>    frame,
+                         CefRefPtr<CefRequest>  request,
                          CefRefPtr<CefCallback> callback) override
     {
-        return Override<ReturnValue>("OnBeforeResourceLoad", browser, frame, request, callback).value_or(RV_CONTINUE);
+        return Override<ReturnValue>(
+            "OnBeforeResourceLoad",
+            browser,
+            frame,
+            request,
+            callback)
+            .value_or(RV_CONTINUE);
     }
 
     CefRefPtr<CefResourceHandler>
-    GetResourceHandler(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request) override
+    GetResourceHandler(CefRefPtr<CefBrowser> browser,
+                       CefRefPtr<CefFrame>   frame,
+                       CefRefPtr<CefRequest> request) override
     {
-        return Override<CefRefPtr<CefResourceHandler>>("GetResourceHandler", browser, frame, request).value_or(nullptr);
-    }
-
-    void
-    OnResourceRedirect(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                       CefRefPtr<CefResponse> response, CefString& new_url) override
-    {
-        Override("OnResourceRedirect", browser, frame, request, response, CefPyOut(new_url));
-    }
-
-    bool
-    OnResourceResponse(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                       CefRefPtr<CefResponse> response) override
-    {
-        return Override<bool>("OnResourceResponse", browser, frame, request, response).value_or(false);
-    }
-
-    CefRefPtr<CefResponseFilter>
-    GetResourceResponseFilter(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                              CefRefPtr<CefResponse> response) override
-    {
-        return Override<CefRefPtr<CefResponseFilter>>("GetResourceResponseFilter", browser, frame, request, response)
+        return Override<CefRefPtr<CefResourceHandler>>(
+            "GetResourceHandler",
+            browser,
+            frame,
+            request)
             .value_or(nullptr);
     }
 
     void
-    OnResourceLoadComplete(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                           CefRefPtr<CefResponse> response, URLRequestStatus status,
-                           int64_t received_content_length) override
+    OnResourceRedirect(CefRefPtr<CefBrowser>  browser,
+                       CefRefPtr<CefFrame>    frame,
+                       CefRefPtr<CefRequest>  request,
+                       CefRefPtr<CefResponse> response,
+                       CefString&             new_url) override
     {
-        Override("OnResourceLoadComplete", browser, frame, request, response, status, received_content_length);
+        Override(
+            "OnResourceRedirect",
+            browser,
+            frame,
+            request,
+            response,
+            CefPyOut(new_url));
+    }
+
+    bool
+    OnResourceResponse(CefRefPtr<CefBrowser>  browser,
+                       CefRefPtr<CefFrame>    frame,
+                       CefRefPtr<CefRequest>  request,
+                       CefRefPtr<CefResponse> response) override
+    {
+        return Override<bool>(
+            "OnResourceResponse",
+            browser,
+            frame,
+            request,
+            response)
+            .value_or(false);
+    }
+
+    CefRefPtr<CefResponseFilter>
+    GetResourceResponseFilter(CefRefPtr<CefBrowser>  browser,
+                              CefRefPtr<CefFrame>    frame,
+                              CefRefPtr<CefRequest>  request,
+                              CefRefPtr<CefResponse> response) override
+    {
+        return Override<CefRefPtr<CefResponseFilter>>(
+            "GetResourceResponseFilter",
+            browser,
+            frame,
+            request,
+            response)
+            .value_or(nullptr);
     }
 
     void
-    OnProtocolExecution(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                        bool& allow_os_execution) override
+    OnResourceLoadComplete(CefRefPtr<CefBrowser>  browser,
+                           CefRefPtr<CefFrame>    frame,
+                           CefRefPtr<CefRequest>  request,
+                           CefRefPtr<CefResponse> response,
+                           URLRequestStatus       status,
+                           int64_t                received_content_length) override
     {
-        Override("OnProtocolExecution", browser, frame, request, CefPyOut(allow_os_execution));
+        Override(
+            "OnResourceLoadComplete",
+            browser,
+            frame,
+            request,
+            response,
+            status,
+            received_content_length);
+    }
+
+    void
+    OnProtocolExecution(CefRefPtr<CefBrowser> browser,
+                        CefRefPtr<CefFrame>   frame,
+                        CefRefPtr<CefRequest> request,
+                        bool&                 allow_os_execution) override
+    {
+        Override(
+            "OnProtocolExecution",
+            browser,
+            frame,
+            request,
+            CefPyOut(allow_os_execution));
     }
 };
 
@@ -71,24 +132,45 @@ class CefCookieAccessFilterPyToCpp : public CefPyToCppRefCounted<CefCookieAccess
 {
 public:
     bool
-    CanSendCookie(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                  const CefCookie& cookie) override
+    CanSendCookie(CefRefPtr<CefBrowser> browser,
+                  CefRefPtr<CefFrame>   frame,
+                  CefRefPtr<CefRequest> request,
+                  const CefCookie&      cookie) override
     {
-        return Override<bool>("CanSendCookie", browser, frame, request, cookie).value_or(true);
+        return Override<bool>(
+            "CanSendCookie",
+            browser,
+            frame,
+            request,
+            cookie)
+            .value_or(true);
     }
 
     bool
-    CanSaveCookie(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
-                  CefRefPtr<CefResponse> response, const CefCookie& cookie) override
+    CanSaveCookie(CefRefPtr<CefBrowser>  browser,
+                  CefRefPtr<CefFrame>    frame,
+                  CefRefPtr<CefRequest>  request,
+                  CefRefPtr<CefResponse> response,
+                  const CefCookie&       cookie) override
     {
-        return Override<bool>("CanSaveCookie", browser, frame, request, response, cookie).value_or(true);
+        return Override<bool>(
+            "CanSaveCookie",
+            browser,
+            frame,
+            request,
+            response,
+            cookie)
+            .value_or(true);
     }
 };
 
 void
 BindCefResourceRequestHandler(py::module_& m)
 {
-    py::class_<CefResourceRequestHandler, CefResourceRequestHandlerPyToCpp, CefRefPtr<CefResourceRequestHandler>> handler(
+    py::class_<
+        CefResourceRequestHandler,
+        CefResourceRequestHandlerPyToCpp,
+        CefRefPtr<CefResourceRequestHandler>> handler(
         m, "CefResourceRequestHandler");
 
     handler
@@ -105,7 +187,10 @@ BindCefResourceRequestHandler(py::module_& m)
     handler.attr("ReturnValue")      = m.attr("cef_return_value_t");
     handler.attr("URLRequestStatus") = m.attr("cef_urlrequest_status_t");
 
-    py::class_<CefCookieAccessFilter, CefCookieAccessFilterPyToCpp, CefRefPtr<CefCookieAccessFilter>>(m, "CefCookieAccessFilter")
+    py::class_<
+        CefCookieAccessFilter,
+        CefCookieAccessFilterPyToCpp,
+        CefRefPtr<CefCookieAccessFilter>>(m, "CefCookieAccessFilter")
         .def(py::init<>())
         .def("CanSendCookie", &CefCookieAccessFilter::CanSendCookie)
         .def("CanSaveCookie", &CefCookieAccessFilter::CanSaveCookie);

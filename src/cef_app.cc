@@ -11,7 +11,8 @@ class CefAppPyToCpp : public CefPyToCppRefCounted<CefApp>
 {
 public:
     void
-    OnBeforeCommandLineProcessing(const CefString& process_type, CefRefPtr<CefCommandLine> command_line) override
+    OnBeforeCommandLineProcessing(const CefString&          process_type,
+                                  CefRefPtr<CefCommandLine> command_line) override
     {
         Override("OnBeforeCommandLineProcessing", process_type, command_line);
     }
@@ -25,13 +26,15 @@ public:
     CefRefPtr<CefBrowserProcessHandler>
     GetBrowserProcessHandler() override
     {
-        return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler").value_or(nullptr);
+        return Override<CefRefPtr<CefBrowserProcessHandler>>("GetBrowserProcessHandler")
+            .value_or(nullptr);
     }
 
     CefRefPtr<CefRenderProcessHandler>
     GetRenderProcessHandler() override
     {
-        return Override<CefRefPtr<CefRenderProcessHandler>>("GetRenderProcessHandler").value_or(nullptr);
+        return Override<CefRefPtr<CefRenderProcessHandler>>("GetRenderProcessHandler")
+            .value_or(nullptr);
     }
 };
 
