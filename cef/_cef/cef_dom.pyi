@@ -194,3 +194,49 @@ class CefDOMNode:
         Return the first child node.
         """
 
+    def GetLastChild(self, /) -> CefDOMNode | None:
+        """
+        Returns the last child node.
+        """
+
+    def GetElementTagName(self, /) -> str:
+        """
+        Returns the tag name of this element.
+        """
+
+    def HasElementAttributes(self, /) -> bool:
+        """
+        Returns true if this element has attributes.
+        """
+
+    def HasElementAttribute(self, attrName: str, /) -> bool:
+        """
+        Returns true if this element has an attribute named |attrName|.
+        """
+
+    def GetElementAttribute(self, attrName: str, /) -> str:
+        """
+        Returns the element attribute named |attrName|.
+        """
+
+    def GetElementAttributes(self, attrMap: dict[str, str], /) -> None:
+        """
+        Returns a map of all element attributes.
+        """
+
+    def SetElementAttribute(self, attrName: str, value: str, /) -> bool:
+        """
+        Set the value for the element attribute named |attrName|. Returns true on
+        success.
+        """
+
+    def GetElementInnerText(self, /) -> str:
+        """
+        Returns the inner text of the element.
+        """
+
+    def GetElementBounds(self, /) -> CefRect:
+        """
+        Returns the bounds of the element in device pixels. Use
+        "window.devicePixelRatio" to convert to/from CSS pixels.
+        """
