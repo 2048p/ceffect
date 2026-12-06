@@ -9,20 +9,39 @@ class CefJSDialogHandlerPyToCpp : public CefPyToCppRefCounted<CefJSDialogHandler
 {
 public:
     bool
-    OnJSDialog(CefRefPtr<CefBrowser> browser, const CefString& origin_url, JSDialogType dialog_type,
-               const CefString& message_text, const CefString& default_prompt_text,
-               CefRefPtr<CefJSDialogCallback> callback, bool& suppress_message) override
+    OnJSDialog(CefRefPtr<CefBrowser>          browser,
+               const CefString&               origin_url,
+               JSDialogType                   dialog_type,
+               const CefString&               message_text,
+               const CefString&               default_prompt_text,
+               CefRefPtr<CefJSDialogCallback> callback,
+               bool&                          suppress_message) override
     {
-        return Override<bool>("OnJSDialog", browser, origin_url, dialog_type, message_text, default_prompt_text, callback,
-                              CefPyOut(suppress_message))
+        return Override<bool>(
+            "OnJSDialog",
+            browser,
+            origin_url,
+            dialog_type,
+            message_text,
+            default_prompt_text,
+            callback,
+            CefPyOut(suppress_message))
             .value_or(false);
     }
 
     bool
-    OnBeforeUnloadDialog(CefRefPtr<CefBrowser> browser, const CefString& message_text, bool is_reload,
+    OnBeforeUnloadDialog(CefRefPtr<CefBrowser>          browser,
+                         const CefString&               message_text,
+                         bool                           is_reload,
                          CefRefPtr<CefJSDialogCallback> callback) override
     {
-        return Override<bool>("OnBeforeUnloadDialog", browser, message_text, is_reload, callback).value_or(false);
+        return Override<bool>(
+            "OnBeforeUnloadDialog",
+            browser,
+            message_text,
+            is_reload,
+            callback)
+            .value_or(false);
     }
 
     void
@@ -41,10 +60,15 @@ public:
 void
 BindCefJSDialogHandler(py::module_& m)
 {
-    py::class_<CefJSDialogCallback, CefRefPtr<CefJSDialogCallback>>(m, "CefJSDialogCallback")
+    py::class_<
+        CefJSDialogCallback,
+        CefRefPtr<CefJSDialogCallback>>(m, "CefJSDialogCallback")
         .def("Continue", &CefJSDialogCallback::Continue);
 
-    py::class_<CefJSDialogHandler, CefJSDialogHandlerPyToCpp, CefRefPtr<CefJSDialogHandler>> handler(
+    py::class_<
+        CefJSDialogHandler,
+        CefJSDialogHandlerPyToCpp,
+        CefRefPtr<CefJSDialogHandler>> handler(
         m, "CefJSDialogHandler");
 
     handler
