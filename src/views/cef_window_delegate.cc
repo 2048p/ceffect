@@ -34,13 +34,15 @@ public:
     }
 
     void
-    OnWindowBoundsChanged(CefRefPtr<CefWindow> window, const CefRect& new_bounds) override
+    OnWindowBoundsChanged(CefRefPtr<CefWindow> window,
+                          const CefRect&       new_bounds) override
     {
         Override("OnWindowBoundsChanged", window, new_bounds);
     }
 
     void
-    OnWindowFullscreenTransition(CefRefPtr<CefWindow> window, bool is_completed) override
+    OnWindowFullscreenTransition(CefRefPtr<CefWindow> window,
+                                 bool                 is_completed) override
     {
         Override("OnWindowFullscreenTransition", window, is_completed);
     }
@@ -54,13 +56,19 @@ public:
     CefRect
     GetInitialBounds(CefRefPtr<CefWindow> window) override
     {
-        return Override<CefRect>("GetInitialBounds", window).value_or(CefRect());
+        return Override<CefRect>(
+            "GetInitialBounds",
+            window)
+            .value_or(CefRect());
     }
 
     cef_show_state_t
     GetInitialShowState(CefRefPtr<CefWindow> window) override
     {
-        return Override<cef_show_state_t>("GetInitialShowState", window).value_or(CEF_SHOW_STATE_NORMAL);
+        return Override<cef_show_state_t>(
+            "GetInitialShowState",
+            window)
+            .value_or(CEF_SHOW_STATE_NORMAL);
     }
 
     bool
@@ -72,14 +80,19 @@ public:
     bool
     WithStandardWindowButtons(CefRefPtr<CefWindow> window) override
     {
-        return Override<bool>("WithStandardWindowButtons", window)
+        return Override<bool>(
+            "WithStandardWindowButtons",
+            window)
             .value_or(CefWindowDelegate::WithStandardWindowButtons(window));
     }
 
     cef_state_t
     AcceptsFirstMouse(CefRefPtr<CefWindow> window) override
     {
-        return Override<cef_state_t>("AcceptsFirstMouse", window).value_or(STATE_DEFAULT);
+        return Override<cef_state_t>(
+            "AcceptsFirstMouse",
+            window)
+            .value_or(STATE_DEFAULT);
     }
 
     bool
@@ -109,7 +122,11 @@ public:
     bool
     OnAccelerator(CefRefPtr<CefWindow> window, int command_id) override
     {
-        return Override<bool>("OnAccelerator", window, command_id).value_or(false);
+        return Override<bool>(
+            "OnAccelerator",
+            window,
+            command_id)
+            .value_or(false);
     }
 
     bool
@@ -119,7 +136,8 @@ public:
     }
 
     void
-    OnThemeColorsChanged(CefRefPtr<CefWindow> window, bool chrome_theme) override
+    OnThemeColorsChanged(CefRefPtr<CefWindow> window,
+                         bool                 chrome_theme) override
     {
         Override("OnThemeColorsChanged", window, chrome_theme);
     }
@@ -127,14 +145,19 @@ public:
     cef_runtime_style_t
     GetWindowRuntimeStyle() override
     {
-        return Override<cef_runtime_style_t>("GetWindowRuntimeStyle").value_or(CEF_RUNTIME_STYLE_DEFAULT);
+        return Override<cef_runtime_style_t>("GetWindowRuntimeStyle")
+            .value_or(CEF_RUNTIME_STYLE_DEFAULT);
     }
 };
 
 void
 BindCefWindowDelegate(py::module_& m)
 {
-    py::class_<CefWindowDelegate, CefWindowDelegatePyToCpp, CefPanelDelegate, CefRefPtr<CefWindowDelegate>>(
+    py::class_<
+        CefWindowDelegate,
+        CefWindowDelegatePyToCpp,
+        CefPanelDelegate,
+        CefRefPtr<CefWindowDelegate>>(
         m, "CefWindowDelegate")
         .def(py::init<>())
         .def("OnWindowCreated",              &CefWindowDelegate::OnWindowCreated)

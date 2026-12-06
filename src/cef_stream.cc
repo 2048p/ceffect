@@ -11,7 +11,12 @@ public:
     size_t
     Read(void* ptr, size_t size, size_t n) override
     {
-        return Override<size_t>("Read", CefPyMemory{ptr, size * n}, size, n).value_or(0);
+        return Override<size_t>(
+            "Read",
+            CefPyMemory{ptr, size * n},
+            size,
+            n)
+            .value_or(0);
     }
 
     int
@@ -45,7 +50,12 @@ public:
     size_t
     Write(const void* ptr, size_t size, size_t n) override
     {
-        return Override<size_t>("Write", CefPyMemory{ptr, size * n, true}, size, n).value_or(0);
+        return Override<size_t>(
+            "Write",
+            CefPyMemory{ptr, size * n, true},
+            size,
+            n)
+            .value_or(0);
     }
 
     int
@@ -98,7 +108,10 @@ WriteFrom()
 void
 BindCefStream(py::module_& m)
 {
-    py::class_<CefReadHandler, CefReadHandlerPyToCpp, CefRefPtr<CefReadHandler>>(m, "CefReadHandler")
+    py::class_<
+        CefReadHandler,
+        CefReadHandlerPyToCpp,
+        CefRefPtr<CefReadHandler>>(m, "CefReadHandler")
         .def(py::init<>())
         .def("Read",     ReadInto<CefReadHandler>())
         .def("Seek",     &CefReadHandler::Seek)
@@ -121,7 +134,10 @@ BindCefStream(py::module_& m)
         .def("Eof",                     &CefStreamReader::Eof)
         .def("MayBlock",                &CefStreamReader::MayBlock);
 
-    py::class_<CefWriteHandler, CefWriteHandlerPyToCpp, CefRefPtr<CefWriteHandler>>(m, "CefWriteHandler")
+    py::class_<
+        CefWriteHandler,
+        CefWriteHandlerPyToCpp,
+        CefRefPtr<CefWriteHandler>>(m, "CefWriteHandler")
         .def(py::init<>())
         .def("Write",    WriteFrom<CefWriteHandler>())
         .def("Seek",     &CefWriteHandler::Seek)
