@@ -85,3 +85,28 @@ public:
     }
 };
 
+void
+BindCefResourceRequestHandler(py::module_& m)
+{
+    py::class_<CefResourceRequestHandler, CefResourceRequestHandlerPyToCpp, CefRefPtr<CefResourceRequestHandler>> handler(
+        m, "CefResourceRequestHandler");
+
+    handler
+        .def(py::init<>())
+        .def("GetCookieAccessFilter",     &CefResourceRequestHandler::GetCookieAccessFilter)
+        .def("OnBeforeResourceLoad",      &CefResourceRequestHandler::OnBeforeResourceLoad)
+        .def("GetResourceHandler",        &CefResourceRequestHandler::GetResourceHandler)
+        .def("OnResourceRedirect",        CefPyWrap(&CefResourceRequestHandler::OnResourceRedirect))
+        .def("OnResourceResponse",        &CefResourceRequestHandler::OnResourceResponse)
+        .def("GetResourceResponseFilter", &CefResourceRequestHandler::GetResourceResponseFilter)
+        .def("OnResourceLoadComplete",    &CefResourceRequestHandler::OnResourceLoadComplete)
+        .def("OnProtocolExecution",       CefPyWrap(&CefResourceRequestHandler::OnProtocolExecution));
+
+    handler.attr("ReturnValue")      = m.attr("cef_return_value_t");
+    handler.attr("URLRequestStatus") = m.attr("cef_urlrequest_status_t");
+
+    py::class_<CefCookieAccessFilter, CefCookieAccessFilterPyToCpp, CefRefPtr<CefCookieAccessFilter>>(m, "CefCookieAccessFilter")
+        .def(py::init<>())
+        .def("CanSendCookie", &CefCookieAccessFilter::CanSendCookie)
+        .def("CanSaveCookie", &CefCookieAccessFilter::CanSaveCookie);
+}

@@ -11,22 +11,28 @@
 #include <type_traits>
 #include <utility>
 
+#include "python/lent_memory.h"
+
 namespace py = pybind11;
 
-// Memory CEF hands to Python. Passed to a call it's only there until the call returns, then it's released.
+// Memory CEF hands to Python. Passed to a call it's lent, and given back when the call returns.
 struct CefPyMemory
 {
     py::object
     ToPython() const
     {
-        return py::cast(*this);
+        if (!data)
+            return py::none();
+
+        return CefPyLendMemory(data, size, readonly);
     }
 
     void
     Finish(py::handle view) const
     {
-        if (!view.is_none())
-            view.attr("release")();
+        if (!view.is_none() && CefPyReturnMemory(view))
+            throw py::buffer_error("a view of the memory CEF lent to the call outlived it, CEF frees that memory: "
+                                   "keep a copy instead, bytes(view)");
     }
 
     const void* data;

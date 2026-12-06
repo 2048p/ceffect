@@ -1,0 +1,19 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
+#pragma once
+
+#include <pybind11/pybind11.h>
+
+#include <cstddef>
+
+namespace py = pybind11;
+
+// A memoryview of memory CEF lends to a call into Python. The object behind it counts every view made of it, slices
+// and copies of the view included, so it knows if one outlives the call.
+py::object
+CefPyLendMemory(const void* data, size_t size, bool readonly);
+
+// Gives the memory back: the view is released and no other can be made. True when one made before is still alive.
+bool
+CefPyReturnMemory(py::handle view);

@@ -29,6 +29,11 @@ CefPyReportException(const char* name)
     {
         error.discard_as_unraisable(name);
     }
+    catch (const py::builtin_exception& error)
+    {
+        error.set_error();
+        PyErr_WriteUnraisable(py::str(name).ptr());
+    }
     catch (const std::exception& error)
     {
         PyErr_SetString(PyExc_RuntimeError, error.what());
@@ -54,7 +59,7 @@ class CefPyCallArguments
 {
 public:
     explicit CefPyCallArguments(const char* name, Args&... args)
-        : objects{CefPyToPython(args)...}, name_(name), arguments_(args...)
+        : objects_{CefPyToPython(args)...}, name_(name), arguments_(args...)
     {
     }
 
@@ -62,11 +67,24 @@ public:
     {
         [&]<size_t... I>(std::index_sequence<I...>)
         {
-            (Finish(std::get<I>(arguments_), objects[I]), ...);
+            (Finish(std::get<I>(arguments_), objects_[I]), ...);
         }(std::index_sequence_for<Args...>());
     }
 
-    std::array<py::object, sizeof...(Args)> objects;
+    // Its exception is reported here, before anything is given back, its traceback still holds the arguments.
+    py::object
+    Call(py::handle function) const
+    {
+        try
+        {
+            return std::apply(function, objects_);
+        }
+        catch (...)
+        {
+            CefPyReportException(name_);
+            return py::object();
+        }
+    }
 
 private:
     template <class T>
@@ -86,8 +104,9 @@ private:
         }
     }
 
-    const char*          name_;
-    std::tuple<Args&...> arguments_;
+    std::array<py::object, sizeof...(Args)> objects_;
+    const char*                             name_;
+    std::tuple<Args&...>                    arguments_;
 };
 
 // Nothing comes back when the call raised.
@@ -99,10 +118,13 @@ CefPyCall(py::handle function, const char* name, Args&&... args)
     {
         CefPyCallArguments<std::remove_reference_t<Args>...> arguments(name, args...);
 
-        if constexpr (std::is_void_v<Return>)
-            std::apply(function, arguments.objects);
-        else
-            return std::apply(function, arguments.objects).template cast<Return>();
+        py::object result = arguments.Call(function);
+
+        if constexpr (!std::is_void_v<Return>)
+        {
+            if (result)
+                return result.template cast<Return>();
+        }
     }
     catch (...)
     {

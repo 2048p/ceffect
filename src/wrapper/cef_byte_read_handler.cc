@@ -5,10 +5,12 @@
 
 #include "include/wrapper/cef_byte_read_handler.h"
 
+// Holds the bytes for as long as CEF reads them, Python can't free or resize them meanwhile.
 class CefPyBytesSource : public CefBaseRefCounted
 {
 public:
-    CefPyBytesSource(py::object bytes, py::object source) : bytes_(std::move(bytes)), source_(std::move(source))
+    CefPyBytesSource(CefPyBuffer<const void> bytes, py::object source)
+        : bytes_(std::move(bytes)), source_(std::move(source))
     {
     }
 
@@ -20,8 +22,8 @@ public:
     }
 
 private:
-    py::object bytes_;
-    py::object source_;
+    CefPyBuffer<const void> bytes_;
+    py::object              source_;
 
     IMPLEMENT_REFCOUNTING(CefPyBytesSource);
 };
@@ -35,7 +37,9 @@ BindCefByteReadHandler(py::module_& m)
             CefPyBuffer<const void> data = bytes.cast<CefPyBuffer<const void>>();
             data.CheckSize(size);
 
-            return CefRefPtr<CefByteReadHandler>(new CefByteReadHandler(static_cast<const unsigned char*>(data.data), size,
-                                                                        new CefPyBytesSource(bytes, source)));
+            auto* pointer = static_cast<const unsigned char*>(data.data);
+
+            return CefRefPtr<CefByteReadHandler>(
+                new CefByteReadHandler(pointer, size, new CefPyBytesSource(std::move(data), source)));
         }));
 }
