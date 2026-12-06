@@ -1,0 +1,14 @@
+name: Feature request
+description: A CEF API you need that isn't bound yet.
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    attributes:
+      label: What you want to do
+      description: The program you're writing and what's missing for it.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: CEF API
+      placeholder: CefCookieManager::VisitAllCookies
