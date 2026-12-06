@@ -8,7 +8,9 @@
 void
 BindCefX509Certificate(py::module_& m)
 {
-    py::class_<CefX509CertPrincipal, CefRefPtr<CefX509CertPrincipal>>(m, "CefX509CertPrincipal")
+    py::class_<
+        CefX509CertPrincipal,
+        CefRefPtr<CefX509CertPrincipal>>(m, "CefX509CertPrincipal")
         .def("GetDisplayName",           &CefX509CertPrincipal::GetDisplayName)
         .def("GetCommonName",            &CefX509CertPrincipal::GetCommonName)
         .def("GetLocalityName",          &CefX509CertPrincipal::GetLocalityName)
@@ -17,7 +19,9 @@ BindCefX509Certificate(py::module_& m)
         .def("GetOrganizationNames",     CefPyWrap(&CefX509CertPrincipal::GetOrganizationNames))
         .def("GetOrganizationUnitNames", CefPyWrap(&CefX509CertPrincipal::GetOrganizationUnitNames));
 
-    py::class_<CefX509Certificate, CefRefPtr<CefX509Certificate>> certificate(m, "CefX509Certificate");
+    py::class_<
+        CefX509Certificate,
+        CefRefPtr<CefX509Certificate>> certificate(m, "CefX509Certificate");
 
     certificate
         .def("GetSubject",               &CefX509Certificate::GetSubject)
