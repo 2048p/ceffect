@@ -5,17 +5,17 @@
 
 #include "include/cef_cookie.h"
 
-class PyCefCookieVisitor : public PyRefCounted<CefCookieVisitor>
+class CefCookieVisitorPyToCpp : public CefPyToCppRefCounted<CefCookieVisitor>
 {
 public:
     bool
     Visit(const CefCookie& cookie, int count, int total, bool& deleteCookie) override
     {
-        return Override<bool>("Visit", cookie, count, total, CType(deleteCookie)).value_or(false);
+        return Override<bool>("Visit", cookie, count, total, CefPyOut(deleteCookie)).value_or(false);
     }
 };
 
-class PyCefSetCookieCallback : public PyRefCounted<CefSetCookieCallback>
+class CefSetCookieCallbackPyToCpp : public CefPyToCppRefCounted<CefSetCookieCallback>
 {
 public:
     void
@@ -25,7 +25,7 @@ public:
     }
 };
 
-class PyCefDeleteCookiesCallback : public PyRefCounted<CefDeleteCookiesCallback>
+class CefDeleteCookiesCallbackPyToCpp : public CefPyToCppRefCounted<CefDeleteCookiesCallback>
 {
 public:
     void
@@ -46,18 +46,15 @@ BindCefCookie(py::module_& m)
         .def("DeleteCookies",           &CefCookieManager::DeleteCookies)
         .def("FlushStore",              &CefCookieManager::FlushStore);
 
-    py::class_<CefCookieVisitor, PyCefCookieVisitor, CefRefPtr<CefCookieVisitor>>(m, "CefCookieVisitor")
+    py::class_<CefCookieVisitor, CefCookieVisitorPyToCpp, CefRefPtr<CefCookieVisitor>>(m, "CefCookieVisitor")
         .def(py::init<>())
-        .def("Visit", [](CefCookieVisitor& self, const CefCookie& cookie, int count, int total, CType<bool> deleteCookie)
-        {
-            return self.Visit(cookie, count, total, deleteCookie);
-        });
+        .def("Visit", CefPyWrap(&CefCookieVisitor::Visit));
 
-    py::class_<CefSetCookieCallback, PyCefSetCookieCallback, CefRefPtr<CefSetCookieCallback>>(m, "CefSetCookieCallback")
+    py::class_<CefSetCookieCallback, CefSetCookieCallbackPyToCpp, CefRefPtr<CefSetCookieCallback>>(m, "CefSetCookieCallback")
         .def(py::init<>())
         .def("OnComplete", &CefSetCookieCallback::OnComplete);
 
-    py::class_<CefDeleteCookiesCallback, PyCefDeleteCookiesCallback, CefRefPtr<CefDeleteCookiesCallback>>(
+    py::class_<CefDeleteCookiesCallback, CefDeleteCookiesCallbackPyToCpp, CefRefPtr<CefDeleteCookiesCallback>>(
         m, "CefDeleteCookiesCallback")
         .def(py::init<>())
         .def("OnComplete", &CefDeleteCookiesCallback::OnComplete);
