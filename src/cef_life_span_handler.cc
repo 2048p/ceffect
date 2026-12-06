@@ -10,15 +10,35 @@ class CefLifeSpanHandlerPyToCpp : public CefPyToCppRefCounted<CefLifeSpanHandler
 {
 public:
     bool
-    OnBeforePopup(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int popup_id, const CefString& target_url,
-                  const CefString& target_frame_name, WindowOpenDisposition target_disposition, bool user_gesture,
-                  const CefPopupFeatures& popupFeatures, CefWindowInfo& windowInfo, CefRefPtr<CefClient>& client,
-                  CefBrowserSettings& settings, CefRefPtr<CefDictionaryValue>& extra_info,
-                  bool* no_javascript_access) override
+    OnBeforePopup(CefRefPtr<CefBrowser>          browser,
+                  CefRefPtr<CefFrame>            frame,
+                  int                            popup_id,
+                  const CefString&               target_url,
+                  const CefString&               target_frame_name,
+                  WindowOpenDisposition          target_disposition,
+                  bool                           user_gesture,
+                  const CefPopupFeatures&        popupFeatures,
+                  CefWindowInfo&                 windowInfo,
+                  CefRefPtr<CefClient>&          client,
+                  CefBrowserSettings&            settings,
+                  CefRefPtr<CefDictionaryValue>& extra_info,
+                  bool*                          no_javascript_access) override
     {
-        return Override<bool>("OnBeforePopup", browser, frame, popup_id, target_url, target_frame_name, target_disposition,
-                              user_gesture, popupFeatures, CefPyOut(windowInfo), CefPyOut(client), CefPyOut(settings),
-                              CefPyOut(extra_info), CefPyOut(*no_javascript_access))
+        return Override<bool>(
+            "OnBeforePopup",
+            browser,
+            frame,
+            popup_id,
+            target_url,
+            target_frame_name,
+            target_disposition,
+            user_gesture,
+            popupFeatures,
+            CefPyOut(windowInfo),
+            CefPyOut(client),
+            CefPyOut(settings),
+            CefPyOut(extra_info),
+            CefPyOut(*no_javascript_access))
             .value_or(false);
     }
 
@@ -29,12 +49,21 @@ public:
     }
 
     void
-    OnBeforeDevToolsPopup(CefRefPtr<CefBrowser> browser, CefWindowInfo& windowInfo, CefRefPtr<CefClient>& client,
-                          CefBrowserSettings& settings, CefRefPtr<CefDictionaryValue>& extra_info,
-                          bool* use_default_window) override
+    OnBeforeDevToolsPopup(CefRefPtr<CefBrowser>          browser,
+                          CefWindowInfo&                 windowInfo,
+                          CefRefPtr<CefClient>&          client,
+                          CefBrowserSettings&            settings,
+                          CefRefPtr<CefDictionaryValue>& extra_info,
+                          bool*                          use_default_window) override
     {
-        Override("OnBeforeDevToolsPopup", browser, CefPyOut(windowInfo), CefPyOut(client), CefPyOut(settings),
-                 CefPyOut(extra_info), CefPyOut(*use_default_window));
+        Override(
+            "OnBeforeDevToolsPopup",
+            browser,
+            CefPyOut(windowInfo),
+            CefPyOut(client),
+            CefPyOut(settings),
+            CefPyOut(extra_info),
+            CefPyOut(*use_default_window));
     }
 
     void
@@ -59,7 +88,10 @@ public:
 void
 BindCefLifeSpanHandler(py::module_& m)
 {
-    py::class_<CefLifeSpanHandler, CefLifeSpanHandlerPyToCpp, CefRefPtr<CefLifeSpanHandler>> handler(
+    py::class_<
+        CefLifeSpanHandler,
+        CefLifeSpanHandlerPyToCpp,
+        CefRefPtr<CefLifeSpanHandler>> handler(
         m, "CefLifeSpanHandler");
 
     handler
