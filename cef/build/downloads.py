@@ -57,8 +57,12 @@ class Download:
         # python -m cef install downloads.
         import pooch
 
-        sha1 = f'sha1:{self.sha1}'
-        path = pooch.retrieve(self.url, sha1, path=folder.path, progressbar=True)
+        path = pooch.retrieve(
+            self.url,
+            f'sha1:{self.sha1}',
+            path=folder.path,
+            progressbar=True,
+        )
         return Path(path)
 
 
@@ -87,8 +91,7 @@ class ArchiveDownload(Download):
         Each as :meth:`member_to_extract` returns it, without the ones it
         leaves out.
         """
-        members = (self.member_to_extract(member, path) for member in tar)
-        return [member for member in members if member is not None]
+        return list(filter(None, (self.member_to_extract(m, path) for m in tar)))
 
     def member_to_extract(self, member: TarInfo, path: str) -> TarInfo | None:
         """Returns ``member`` as it's extracted to ``path``.
@@ -133,9 +136,11 @@ class BuildDownload(ArchiveDownload):
         ``cef_binary_<...>/Resources/locales/en-US.pak`` as ``locales/en-US.pak``.
         """
         parts = member.name.split('/')
-        inside = len(parts) > 2 and parts[1] in ('Release', 'Resources')
 
-        if not inside or parts[2] not in self.files:
+        if len(parts) < 3 or parts[1] not in ('Release', 'Resources'):
+            return None
+
+        if parts[2] not in self.files:
             return None
 
         member = copy.copy(member)
