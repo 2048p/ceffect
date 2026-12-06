@@ -8,97 +8,12 @@
 
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 
 #include "include/cef_base.h"
 #include "python/type_casters.h"
 
 namespace py = pybind11;
-
-template <class T>
-struct CefPyCType
-{
-    CefPyCType() = default;
-
-    CefPyCType(T& value) : pointer(&value)
-    {
-    }
-
-    operator T&() const
-    {
-        return *pointer;
-    }
-
-    operator T*() const
-    {
-        return pointer;
-    }
-
-    T* pointer = nullptr;
-};
-
-struct CefPyString
-{
-    CefPyString() = default;
-
-    explicit CefPyString(CefString& target) : string(target.GetWritableStruct())
-    {
-    }
-
-    operator CefString&()
-    {
-        return string;
-    }
-
-    CefString string;
-};
-
-class CefPyRefPtr
-{
-public:
-    CefPyRefPtr() = default;
-
-    template <class T>
-    explicit CefPyRefPtr(CefRefPtr<T>& target) : target_(&target)
-    {
-        load_  = [](void* target) { return py::cast(*static_cast<CefRefPtr<T>*>(target)); };
-        store_ = [](void* target, py::handle value)
-        {
-            *static_cast<CefRefPtr<T>*>(target) = value.is_none() ? nullptr : value.cast<CefRefPtr<T>>();
-        };
-    }
-
-    py::object
-    Get() const
-    {
-        if (target_)
-            return load_(target_);
-
-        return value_ ? value_ : py::none();
-    }
-
-    void
-    Set(py::handle value)
-    {
-        if (target_)
-            store_(target_, value);
-        else
-            value_ = py::reinterpret_borrow<py::object>(value);
-    }
-
-    template <class T>
-    CefRefPtr<T>
-    As() const
-    {
-        py::object value = Get();
-        return value.is_none() ? nullptr : value.cast<CefRefPtr<T>>();
-    }
-
-private:
-    py::object value_;
-    void*      target_ = nullptr;
-    py::object (*load_)(void*);
-    void (*store_)(void*, py::handle);
-};
 
 namespace pybind11::detail
 {
@@ -121,7 +36,129 @@ namespace pybind11::detail
         else if constexpr (std::is_same_v<T, double>)
             return const_name("c_double");
     }
+}
 
+// A T& or T* Python passes as the ctypes object holding it.
+template <class T>
+struct CefPyCType
+{
+    static py::handle
+    Type()
+    {
+        PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
+
+        return storage
+            .call_once_and_store_result([]() -> py::object
+            {
+                return py::module_::import("ctypes").attr(py::detail::ctypes_name<T>().text);
+            })
+            .get_stored();
+    }
+
+    operator T&() const
+    {
+        return *pointer;
+    }
+
+    operator T*() const
+    {
+        return pointer;
+    }
+
+    T* pointer = nullptr;
+};
+
+struct CefPyString
+{
+    CefPyString() = default;
+
+    explicit CefPyString(const CefString& value) : string(value)
+    {
+    }
+
+    CefString string;
+};
+
+class CefPyRefPtr
+{
+public:
+    CefPyRefPtr() = default;
+
+    explicit CefPyRefPtr(py::object value) : value_(std::move(value))
+    {
+    }
+
+    py::object
+    Get() const
+    {
+        return value_ ? value_ : py::none();
+    }
+
+    void
+    Set(py::handle value)
+    {
+        value_ = py::reinterpret_borrow<py::object>(value);
+    }
+
+    template <class T>
+    CefRefPtr<T>
+    As() const
+    {
+        py::object value = Get();
+        return value.is_none() ? nullptr : value.cast<CefRefPtr<T>>();
+    }
+
+private:
+    py::object value_;
+};
+
+template <class T>
+constexpr bool kIsCefRefPtr = false;
+
+template <class T>
+constexpr bool kIsCefRefPtr<CefRefPtr<T>> = true;
+
+// A T& CEF passes to Python. Python gets a copy of its own, written to CEF's when the call returns.
+template <class T>
+class CefPyOut
+{
+public:
+    explicit CefPyOut(T& target) : target_(target)
+    {
+    }
+
+    py::object
+    ToPython() const
+    {
+        if constexpr (std::is_arithmetic_v<T>)
+            return CefPyCType<T>::Type()(target_);
+        else if constexpr (std::is_same_v<T, CefString>)
+            return py::cast(CefPyString(target_));
+        else if constexpr (kIsCefRefPtr<T>)
+            return py::cast(CefPyRefPtr(py::cast(target_)));
+        else
+            return py::cast(target_, py::return_value_policy::copy);
+    }
+
+    void
+    Finish(py::handle object) const
+    {
+        if constexpr (std::is_arithmetic_v<T>)
+            target_ = object.attr("value").cast<T>();
+        else if constexpr (std::is_same_v<T, CefString>)
+            target_ = object.cast<const CefPyString&>().string;
+        else if constexpr (kIsCefRefPtr<T>)
+            target_ = object.cast<const CefPyRefPtr&>().As<typename T::element_type>();
+        else
+            target_ = object.cast<const T&>();
+    }
+
+private:
+    T& target_;
+};
+
+namespace pybind11::detail
+{
     template <class T>
     struct type_caster<CefPyCType<T>>
     {
