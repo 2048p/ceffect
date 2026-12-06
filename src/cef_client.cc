@@ -8,10 +8,22 @@
 class CefClientPyToCpp : public CefPyToCppRefCounted<CefClient>
 {
 public:
+    CefRefPtr<CefCommandHandler>
+    GetCommandHandler() override
+    {
+        return Override<CefRefPtr<CefCommandHandler>>("GetCommandHandler").value_or(nullptr);
+    }
+
     CefRefPtr<CefContextMenuHandler>
     GetContextMenuHandler() override
     {
         return Override<CefRefPtr<CefContextMenuHandler>>("GetContextMenuHandler").value_or(nullptr);
+    }
+
+    CefRefPtr<CefDialogHandler>
+    GetDialogHandler() override
+    {
+        return Override<CefRefPtr<CefDialogHandler>>("GetDialogHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefDisplayHandler>
@@ -32,10 +44,34 @@ public:
         return Override<CefRefPtr<CefDragHandler>>("GetDragHandler").value_or(nullptr);
     }
 
+    CefRefPtr<CefFindHandler>
+    GetFindHandler() override
+    {
+        return Override<CefRefPtr<CefFindHandler>>("GetFindHandler").value_or(nullptr);
+    }
+
     CefRefPtr<CefFocusHandler>
     GetFocusHandler() override
     {
         return Override<CefRefPtr<CefFocusHandler>>("GetFocusHandler").value_or(nullptr);
+    }
+
+    CefRefPtr<CefFrameHandler>
+    GetFrameHandler() override
+    {
+        return Override<CefRefPtr<CefFrameHandler>>("GetFrameHandler").value_or(nullptr);
+    }
+
+    CefRefPtr<CefPermissionHandler>
+    GetPermissionHandler() override
+    {
+        return Override<CefRefPtr<CefPermissionHandler>>("GetPermissionHandler").value_or(nullptr);
+    }
+
+    CefRefPtr<CefJSDialogHandler>
+    GetJSDialogHandler() override
+    {
+        return Override<CefRefPtr<CefJSDialogHandler>>("GetJSDialogHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefKeyboardHandler>
@@ -81,7 +117,9 @@ BindCefClient(py::module_& m)
 {
     py::class_<CefClient, CefClientPyToCpp, CefRefPtr<CefClient>>(m, "CefClient")
         .def(py::init<>())
+        .def("GetCommandHandler",        &CefClient::GetCommandHandler)
         .def("GetContextMenuHandler",    &CefClient::GetContextMenuHandler)
+        .def("GetDialogHandler",         &CefClient::GetDialogHandler)
         .def("GetDisplayHandler",        &CefClient::GetDisplayHandler)
         .def("GetDownloadHandler",       &CefClient::GetDownloadHandler)
         .def("GetDragHandler",           &CefClient::GetDragHandler)

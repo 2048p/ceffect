@@ -7,6 +7,26 @@
 #include "include/cef_client.h"
 #include "include/cef_devtools_message_observer.h"
 
+class CefRunFileDialogCallbackPyToCpp : public CefPyToCppRefCounted<CefRunFileDialogCallback>
+{
+public:
+    void
+    OnFileDialogDismissed(const std::vector<CefString>& file_paths) override
+    {
+        Override("OnFileDialogDismissed", file_paths);
+    }
+};
+
+class CefNavigationEntryVisitorPyToCpp : public CefPyToCppRefCounted<CefNavigationEntryVisitor>
+{
+public:
+    bool
+    Visit(CefRefPtr<CefNavigationEntry> entry, bool current, int index, int total) override
+    {
+        return Override<bool>("Visit", entry, current, index, total).value_or(false);
+    }
+};
+
 class CefPdfPrintCallbackPyToCpp : public CefPyToCppRefCounted<CefPdfPrintCallback>
 {
 public:
@@ -30,6 +50,16 @@ public:
 void
 BindCefBrowser(py::module_& m)
 {
+    py::class_<CefRunFileDialogCallback, CefRunFileDialogCallbackPyToCpp, CefRefPtr<CefRunFileDialogCallback>>(
+        m, "CefRunFileDialogCallback")
+        .def(py::init<>())
+        .def("OnFileDialogDismissed", &CefRunFileDialogCallback::OnFileDialogDismissed);
+
+    py::class_<CefNavigationEntryVisitor, CefNavigationEntryVisitorPyToCpp, CefRefPtr<CefNavigationEntryVisitor>>(
+        m, "CefNavigationEntryVisitor")
+        .def(py::init<>())
+        .def("Visit", &CefNavigationEntryVisitor::Visit);
+
     py::class_<CefPdfPrintCallback, CefPdfPrintCallbackPyToCpp, CefRefPtr<CefPdfPrintCallback>>(m, "CefPdfPrintCallback")
         .def(py::init<>())
         .def("OnPdfPrintFinished", &CefPdfPrintCallback::OnPdfPrintFinished);
@@ -79,13 +109,17 @@ BindCefBrowser(py::module_& m)
         .def("HasView",                       &CefBrowserHost::HasView)
         .def("GetClient",                     &CefBrowserHost::GetClient)
         .def("GetRequestContext",             &CefBrowserHost::GetRequestContext)
+        .def("CanZoom",                       &CefBrowserHost::CanZoom)
+        .def("Zoom",                          &CefBrowserHost::Zoom)
         .def("GetDefaultZoomLevel",           &CefBrowserHost::GetDefaultZoomLevel)
         .def("GetZoomLevel",                  &CefBrowserHost::GetZoomLevel)
         .def("SetZoomLevel",                  &CefBrowserHost::SetZoomLevel)
+        .def("RunFileDialog",                 &CefBrowserHost::RunFileDialog)
         .def("StartDownload",                 &CefBrowserHost::StartDownload)
         .def("DownloadImage",                 &CefBrowserHost::DownloadImage)
         .def("Print",                         &CefBrowserHost::Print)
         .def("PrintToPDF",                    &CefBrowserHost::PrintToPDF)
+        .def("Find",                          &CefBrowserHost::Find)
         .def("StopFinding",                   &CefBrowserHost::StopFinding)
         .def("ShowDevTools",                  &CefBrowserHost::ShowDevTools)
         .def("CloseDevTools",                 &CefBrowserHost::CloseDevTools)
@@ -93,6 +127,7 @@ BindCefBrowser(py::module_& m)
         .def("SendDevToolsMessage",           CefPyWrap(&CefBrowserHost::SendDevToolsMessage))
         .def("ExecuteDevToolsMethod",         &CefBrowserHost::ExecuteDevToolsMethod)
         .def("AddDevToolsMessageObserver",    &CefBrowserHost::AddDevToolsMessageObserver)
+        .def("GetNavigationEntries",          &CefBrowserHost::GetNavigationEntries)
         .def("ReplaceMisspelling",            &CefBrowserHost::ReplaceMisspelling)
         .def("AddWordToDictionary",           &CefBrowserHost::AddWordToDictionary)
         .def("IsWindowRenderingDisabled",     &CefBrowserHost::IsWindowRenderingDisabled)
@@ -117,17 +152,20 @@ BindCefBrowser(py::module_& m)
         .def("DragTargetDrop",                &CefBrowserHost::DragTargetDrop)
         .def("DragSourceEndedAt",             &CefBrowserHost::DragSourceEndedAt)
         .def("DragSourceSystemDragEnded",     &CefBrowserHost::DragSourceSystemDragEnded)
+        .def("GetVisibleNavigationEntry",     &CefBrowserHost::GetVisibleNavigationEntry)
         .def("SetAccessibilityState",         &CefBrowserHost::SetAccessibilityState)
         .def("SetAudioMuted",                 &CefBrowserHost::SetAudioMuted)
         .def("IsAudioMuted",                  &CefBrowserHost::IsAudioMuted)
         .def("IsFullscreen",                  &CefBrowserHost::IsFullscreen)
         .def("ExitFullscreen",                &CefBrowserHost::ExitFullscreen)
         .def("CanExecuteChromeCommand",       &CefBrowserHost::CanExecuteChromeCommand)
+        .def("ExecuteChromeCommand",          &CefBrowserHost::ExecuteChromeCommand)
         .def("IsRenderProcessUnresponsive",   &CefBrowserHost::IsRenderProcessUnresponsive)
         .def("GetRuntimeStyle",               &CefBrowserHost::GetRuntimeStyle)
         .def("SetAxViewportCollapse",         &CefBrowserHost::SetAxViewportCollapse);
 
     host.attr("DragOperationsMask") = m.attr("cef_drag_operations_mask_t");
+    host.attr("FileDialogMode")     = m.attr("cef_file_dialog_mode_t");
     host.attr("PaintElementType")   = m.attr("cef_paint_element_type_t");
     host.attr("MouseButtonType")    = m.attr("cef_mouse_button_type_t");
 }

@@ -1049,4 +1049,16 @@ BindCefTypes(py::module_& m)
         {
             return CefPyGetFieldMemory(self.buffer);
         });
+
+    CefPyClass<CefPopupFeatures>(m, "CefPopupFeatures")
+        .def(py::init<>())
+        .def_readwrite("x",         &CefPopupFeatures::x)
+        .def_readwrite("xSet",      &CefPopupFeatures::xSet)
+        .def_readwrite("y",         &CefPopupFeatures::y)
+        .def_readwrite("ySet",      &CefPopupFeatures::ySet)
+        .def_readwrite("width",     &CefPopupFeatures::width)
+        .def_readwrite("widthSet",  &CefPopupFeatures::widthSet)
+        .def_readwrite("height",    &CefPopupFeatures::height)
+        .def_readwrite("heightSet", &CefPopupFeatures::heightSet)
+        .def_readwrite("isPopup",   &CefPopupFeatures::isPopup);
 }
