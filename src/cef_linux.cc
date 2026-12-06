@@ -23,6 +23,19 @@ CreateMainArgs(int argc, const std::vector<std::string>& argv)
     return CefMainArgs(argc, copy);
 }
 
+// X11's windows are numbers, None is kNullWindowHandle.
+static void
+SetAsChild(CefWindowInfo& self, std::optional<CefWindowHandle> parent, const CefRect& bounds)
+{
+    self.SetAsChild(parent.value_or(kNullWindowHandle), bounds);
+}
+
+static void
+SetAsWindowless(CefWindowInfo& self, std::optional<CefWindowHandle> parent)
+{
+    self.SetAsWindowless(parent.value_or(kNullWindowHandle));
+}
+
 void
 BindCefLinux(py::module_& m)
 {
@@ -45,12 +58,6 @@ BindCefLinux(py::module_& m)
         .def_readwrite       ("external_begin_frame_enabled", &CefWindowInfo::external_begin_frame_enabled)
         .def_readwrite       ("window",                       &CefWindowInfo::window)
         .def_readwrite       ("runtime_style",                &CefWindowInfo::runtime_style)
-        .def("SetAsChild",
-            [](CefWindowInfo& self, std::optional<CefWindowHandle> parent, const CefRect& bounds) {
-                self.SetAsChild(parent.value_or(kNullWindowHandle), bounds);
-            })
-        .def("SetAsWindowless",
-            [](CefWindowInfo& self, std::optional<CefWindowHandle> parent) {
-                self.SetAsWindowless(parent.value_or(kNullWindowHandle));
-            });
+        .def("SetAsChild",                                    &SetAsChild)
+        .def("SetAsWindowless",                               &SetAsWindowless);
 }
