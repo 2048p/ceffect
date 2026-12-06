@@ -49,13 +49,15 @@ class Installation:
     @classmethod
     def current(cls) -> Installation:
         """Returns the build ceffect was made with, in the package's folder."""
-        build = Build(
-            _cef_binary.NAME,
-            _cef_binary.URL,
-            _cef_binary.SHA1,
-            tuple(_cef_binary.FILES),
+        return cls(
+            Build(
+                _cef_binary.NAME,
+                _cef_binary.URL,
+                _cef_binary.SHA1,
+                tuple(_cef_binary.FILES),
+            ),
+            PackageFolder(),
         )
-        return cls(build, PackageFolder())
 
     @property
     def installed(self) -> bool:
@@ -76,8 +78,9 @@ class Installation:
             The build isn't installed.
         """
         if not self.installed:
-            name = self.build.name
-            raise ImportError(f"{name} isn't installed, run: python -m cef install")
+            raise ImportError(
+                f"{self.build.name} isn't installed, run: python -m cef install",
+            )
 
     def install(self) -> None:
         """Downloads the build into the folder.
@@ -141,8 +144,10 @@ class LinuxInstallation(Installation):
         The bundled build strips it too.
         """
         if strip := shutil.which('strip'):
-            libcef = folder.path_of(self.libcef)
-            subprocess.run([strip, '--strip-unneeded', libcef], check=True)
+            subprocess.run(
+                [strip, '--strip-unneeded', folder.path_of(self.libcef)],
+                check=True,
+            )
 
 
 # The installation of this platform's build.

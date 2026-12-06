@@ -52,8 +52,9 @@ class Record:
     def list_paths(self, paths: Iterable[Path]) -> None:
         """Lists ``paths``, without a hash since they weren't in the wheel."""
         names = self.names_of(paths)
-        listed = [[name, '', ''] for name in sorted(names)]
-        self.write_rows(self.rows_without(names) + listed)
+        self.write_rows(
+            self.rows_without(names) + [[name, '', ''] for name in sorted(names)],
+        )
 
     def unlist_paths(self, paths: Iterable[Path]) -> None:
         """Takes ``paths`` out of the list."""
