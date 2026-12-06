@@ -10,7 +10,9 @@ class CefResourceHandlerPyToCpp : public CefPyToCppRefCounted<CefResourceHandler
 {
 public:
     bool
-    Open(CefRefPtr<CefRequest> request, bool& handle_request, CefRefPtr<CefCallback> callback) override
+    Open(CefRefPtr<CefRequest>  request,
+         bool&                  handle_request,
+         CefRefPtr<CefCallback> callback) override
     {
         if (auto result = Override<bool>("Open", request, CefPyOut(handle_request), callback))
             return *result;
@@ -19,19 +21,32 @@ public:
     }
 
     bool
-    ProcessRequest(CefRefPtr<CefRequest> request, CefRefPtr<CefCallback> callback) override
+    ProcessRequest(CefRefPtr<CefRequest>  request,
+                   CefRefPtr<CefCallback> callback) override
     {
-        return Override<bool>("ProcessRequest", request, callback).value_or(false);
+        return Override<bool>(
+            "ProcessRequest",
+            request,
+            callback)
+            .value_or(false);
     }
 
     void
-    GetResponseHeaders(CefRefPtr<CefResponse> response, int64_t& response_length, CefString& redirectUrl) override
+    GetResponseHeaders(CefRefPtr<CefResponse> response,
+                       int64_t&               response_length,
+                       CefString&             redirectUrl) override
     {
-        Override("GetResponseHeaders", response, CefPyOut(response_length), CefPyOut(redirectUrl));
+        Override(
+            "GetResponseHeaders",
+            response,
+            CefPyOut(response_length),
+            CefPyOut(redirectUrl));
     }
 
     bool
-    Skip(int64_t bytes_to_skip, int64_t& bytes_skipped, CefRefPtr<CefResourceSkipCallback> callback) override
+    Skip(int64_t                            bytes_to_skip,
+         int64_t&                           bytes_skipped,
+         CefRefPtr<CefResourceSkipCallback> callback) override
     {
         if (auto result = Override<bool>("Skip", bytes_to_skip, CefPyOut(bytes_skipped), callback))
             return *result;
@@ -40,7 +55,10 @@ public:
     }
 
     bool
-    Read(void* data_out, int bytes_to_read, int& bytes_read, CefRefPtr<CefResourceReadCallback> callback) override
+    Read(void*                              data_out,
+         int                                bytes_to_read,
+         int&                               bytes_read,
+         CefRefPtr<CefResourceReadCallback> callback) override
     {
         if (auto result = Override<bool>("Read", CefPyMemory{data_out, static_cast<size_t>(bytes_to_read)}, bytes_to_read,
                                          CefPyOut(bytes_read), callback))
@@ -50,7 +68,10 @@ public:
     }
 
     bool
-    ReadResponse(void* data_out, int bytes_to_read, int& bytes_read, CefRefPtr<CefCallback> callback) override
+    ReadResponse(void*                  data_out,
+                 int                    bytes_to_read,
+                 int&                   bytes_read,
+                 CefRefPtr<CefCallback> callback) override
     {
         if (auto result = Override<bool>("ReadResponse", CefPyMemory{data_out, static_cast<size_t>(bytes_to_read)},
                                          bytes_to_read, CefPyOut(bytes_read), callback))
@@ -69,13 +90,20 @@ public:
 void
 BindCefResourceHandler(py::module_& m)
 {
-    py::class_<CefResourceSkipCallback, CefRefPtr<CefResourceSkipCallback>>(m, "CefResourceSkipCallback")
+    py::class_<
+        CefResourceSkipCallback,
+        CefRefPtr<CefResourceSkipCallback>>(m, "CefResourceSkipCallback")
         .def("Continue", &CefResourceSkipCallback::Continue);
 
-    py::class_<CefResourceReadCallback, CefRefPtr<CefResourceReadCallback>>(m, "CefResourceReadCallback")
+    py::class_<
+        CefResourceReadCallback,
+        CefRefPtr<CefResourceReadCallback>>(m, "CefResourceReadCallback")
         .def("Continue", &CefResourceReadCallback::Continue);
 
-    py::class_<CefResourceHandler, CefResourceHandlerPyToCpp, CefRefPtr<CefResourceHandler>>(m, "CefResourceHandler")
+    py::class_<
+        CefResourceHandler,
+        CefResourceHandlerPyToCpp,
+        CefRefPtr<CefResourceHandler>>(m, "CefResourceHandler")
         .def(py::init<>())
         .def("Open",               CefPyWrap(&CefResourceHandler::Open))
         .def("ProcessRequest",     &CefResourceHandler::ProcessRequest)

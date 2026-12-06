@@ -8,7 +8,9 @@
 void
 BindCefUnresponsiveProcessCallback(py::module_& m)
 {
-    py::class_<CefUnresponsiveProcessCallback, CefRefPtr<CefUnresponsiveProcessCallback>>(m, "CefUnresponsiveProcessCallback")
+    py::class_<
+        CefUnresponsiveProcessCallback,
+        CefRefPtr<CefUnresponsiveProcessCallback>>(m, "CefUnresponsiveProcessCallback")
         .def("Wait",      &CefUnresponsiveProcessCallback::Wait)
         .def("Terminate", &CefUnresponsiveProcessCallback::Terminate);
 }
