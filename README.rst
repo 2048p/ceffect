@@ -1,18 +1,21 @@
 ceffect
 =======
 
-.. image:: https://img.shields.io/endpoint?url=https://2048p.github.io/ceffect/badges/api.json
+|api| |python| |build|
+
+.. |api| image:: https://img.shields.io/endpoint?url=https://2048p.github.io/ceffect/badges/api.json
     :target: https://2048p.github.io/ceffect/
     :alt: CEF API
 
-.. image:: https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue
+.. |python| image:: https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue
     :alt: Python
 
-.. image:: https://github.com/2048p/ceffect/actions/workflows/build.yml/badge.svg
+.. |build| image:: https://github.com/2048p/ceffect/actions/workflows/build.yml/badge.svg
     :target: https://github.com/2048p/ceffect/actions/workflows/build.yml
     :alt: Build
 
 The `Chromium Embedded Framework <https://github.com/chromiumembedded/cef>`_ (CEF) in Python.
+The `status page <https://2048p.github.io/ceffect/>`_ shows which of CEF's methods it binds.
 
 Key features
 ------------
