@@ -2,7 +2,9 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 import ctypes
+
 from typing_extensions import Buffer
+
 from .cef_values import CefBinaryValue
 from .internal.cef_types import cef_alpha_type_t
 from .internal.cef_types_color import cef_color_type_t

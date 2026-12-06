@@ -2,7 +2,9 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 import sys
+
 from typing_extensions import CapsuleType
+
 from .cef_browser_process_handler import CefBrowserProcessHandler
 from .cef_command_line import CefCommandLine
 from .cef_render_process_handler import CefRenderProcessHandler

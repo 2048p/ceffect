@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import overload
+
 from ..internal.cef_types_runtime import cef_runtime_style_t
 from ..internal.cef_types_wrappers import CefRect
 

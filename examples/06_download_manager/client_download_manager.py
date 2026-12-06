@@ -86,9 +86,8 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         return True
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if browser_view := cef.CefBrowserView.GetForBrowser(browser):
-            if window := browser_view.GetWindow():
-                window.SetTitle(title)
+        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
+            window.SetTitle(title)
 
     def OnAfterCreated(self, browser: cef.CefBrowser) -> None:
         self.browser = browser

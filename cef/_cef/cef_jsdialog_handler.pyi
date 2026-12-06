@@ -3,6 +3,7 @@
 
 import ctypes
 from typing import TypeAlias
+
 from .cef_browser import CefBrowser
 from .internal.cef_types import cef_jsdialog_type_t
 

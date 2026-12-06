@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing_extensions import Buffer
+
 from .internal.cef_types import cef_uri_unescape_rule_t
 
 def CefFormatUrlForSecurityDisplay(origin_url: str, /) -> str:

@@ -17,6 +17,6 @@ if sys.platform == 'win32':
     if __name__ == '__main__':
         sys.exit(Bootstrap(f'{__package__}.__main__').run())
 else:
-    from .cefsimple_linux import main
+    from .cefsimple_linux import main as main
 
     sys.exit(main(len(sys.argv), sys.argv))

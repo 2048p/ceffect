@@ -17,9 +17,8 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler):
         return self
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if browser_view := cef.CefBrowserView.GetForBrowser(browser):
-            if window := browser_view.GetWindow():
-                window.SetTitle(title)
+        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
+            window.SetTitle(title)
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         cef.CefQuitMessageLoop()

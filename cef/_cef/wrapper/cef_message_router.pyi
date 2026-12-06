@@ -2,7 +2,9 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias, overload
+
 from typing_extensions import Buffer
+
 from ..cef_browser import CefBrowser
 from ..cef_frame import CefFrame
 from ..cef_process_message import CefProcessMessage

@@ -30,6 +30,6 @@ if sys.platform == 'win32':
     if __name__ == '__main__':
         sys.exit(Bootstrap(f'{__package__}.__main__').run())
 else:
-    from .main_python_backend import main
+    from .main_python_backend import main as main
 
     sys.exit(main(len(sys.argv), sys.argv))

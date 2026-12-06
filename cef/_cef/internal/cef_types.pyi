@@ -3,6 +3,7 @@
 
 import enum
 from typing import Final, overload
+
 from ..internal.cef_time_wrappers import CefBaseTime
 from ..internal.cef_types_wrappers import CefPoint, CefRect, CefSize
 

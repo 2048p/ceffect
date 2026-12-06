@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from .cef_auth_callback import CefAuthCallback
 from .cef_request import CefRequest
 from .cef_request_context import CefRequestContext

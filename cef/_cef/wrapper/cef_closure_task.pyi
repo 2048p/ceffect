@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from collections.abc import Callable
+
 from ..cef_task import CefTask
 
 def CefCreateClosureTask(closure: Callable[[], object], /) -> CefTask:

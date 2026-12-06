@@ -18,9 +18,8 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler):
 
     # The page's <title> becomes the window's.
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if browser_view := cef.CefBrowserView.GetForBrowser(browser):
-            if window := browser_view.GetWindow():
-                window.SetTitle(title)
+        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
+            window.SetTitle(title)
 
     # Only one browser, closing it ends the app.
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:

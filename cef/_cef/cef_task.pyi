@@ -3,6 +3,7 @@
 
 from collections.abc import Callable
 from typing import TypeAlias, overload
+
 from .internal.cef_types import cef_thread_id_t
 
 class CefTask:

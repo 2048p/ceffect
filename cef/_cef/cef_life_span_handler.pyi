@@ -4,6 +4,7 @@
 import ctypes
 import sys
 from typing import TypeAlias
+
 from .cef_browser import CefBrowser
 from .cef_client import CefClient
 from .cef_frame import CefFrame

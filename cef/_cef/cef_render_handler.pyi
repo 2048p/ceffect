@@ -3,6 +3,7 @@
 
 import ctypes
 from typing import TypeAlias
+
 from .cef_browser import CefBrowser
 from .cef_drag_data import CefDragData
 from .internal.cef_types import CefScreenInfo, cef_drag_operations_mask_t, cef_paint_element_type_t

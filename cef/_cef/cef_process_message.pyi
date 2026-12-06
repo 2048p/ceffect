@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from .cef_shared_memory_region import CefSharedMemoryRegion
 from .cef_values import CefListValue
 from .internal.cef_types import cef_process_id_t

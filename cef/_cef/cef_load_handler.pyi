@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from .cef_browser import CefBrowser
 from .cef_frame import CefFrame
 from .internal.cef_types import cef_errorcode_t, cef_transition_type_t

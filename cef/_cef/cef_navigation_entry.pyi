@@ -2,6 +2,7 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 from typing import TypeAlias
+
 from .cef_ssl_status import CefSSLStatus
 from .internal.cef_time_wrappers import CefBaseTime
 from .internal.cef_types import cef_transition_type_t
