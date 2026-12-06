@@ -13,7 +13,6 @@
 
 #include "python/lent_memory.h"
 
-// Memory CEF hands to Python. Passed to a call it's lent, and given back when the call returns.
 // Raised once lent memory is given back with a view of it still alive.
 inline void
 CefPyThrowMemoryOutlived()
@@ -143,30 +142,6 @@ CefPyMemoryOf(Data (Class::*data)())
 
 namespace pybind11::detail
 {
-    template <>
-    struct type_caster<CefPyMemory>
-    {
-        PYBIND11_TYPE_CASTER(CefPyMemory, const_name("memoryview | None"));
-
-        bool
-        load(handle, bool)
-        {
-            return false;
-        }
-
-        static handle
-        cast(CefPyMemory source, return_value_policy, handle)
-        {
-            if (!source.data)
-                return none().release();
-
-            void*   data = const_cast<void*>(source.data);
-            ssize_t size = static_cast<ssize_t>(source.size);
-
-            return memoryview::from_memory(data, size, source.readonly).release();
-        }
-    };
-
     template <class T>
     struct type_caster<CefPyBuffer<T>>
     {

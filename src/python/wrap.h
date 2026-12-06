@@ -125,13 +125,9 @@ struct CefPyArgument<T*> : CefPyArgumentAs<CefPyCType<T>>
 {
 };
 
-template <>
-struct CefPyArgument<void*> : CefPyArgumentAs<CefPyBuffer<void>>
-{
-};
-
-template <>
-struct CefPyArgument<const void*> : CefPyArgumentAs<CefPyBuffer<const void>>
+template <class T>
+    requires std::is_void_v<T>
+struct CefPyArgument<T*> : CefPyArgumentAs<CefPyBuffer<T>>
 {
 };
 

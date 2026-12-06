@@ -96,7 +96,6 @@ CefPyLendMemory(const void* data, size_t size, bool readonly)
     lent->data     = const_cast<void*>(data);
     lent->size     = static_cast<Py_ssize_t>(size);
     lent->readonly = readonly;
-    lent->views    = 0;
 
     PyObject* view = PyMemoryView_FromObject(memory);
 

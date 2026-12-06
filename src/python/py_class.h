@@ -36,14 +36,6 @@ public:
         return *this;
     }
 
-    template <class... Args>
-    CefPyClass&
-    def_property(Args&&... args)
-    {
-        Base::def_property(std::forward<Args>(args)...);
-        return *this;
-    }
-
     template <class Struct>
     CefPyClass&
     def_string(const char* name, cef_string_t Struct::*field)
