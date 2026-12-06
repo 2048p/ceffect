@@ -6,7 +6,7 @@
 #include <filesystem>
 
 // What CEF launches for its subprocesses, next to this module, it would launch python.exe otherwise. On Windows
-// it's CEF's bootstrap.exe, it runs ceffect.dll.
+// it's CEF's bootstrap.exe named ceffect.exe, it runs ceffect.dll.
 std::filesystem::path::string_type
 CefPyGetSubprocessPath();
 

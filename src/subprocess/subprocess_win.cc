@@ -145,12 +145,19 @@ StartPython(const Python& python, bool run_main)
 
     arguments[0] = python.main;
 
-    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in sys.path[0].
 #if PY_VERSION_HEX >= 0x030B0000
     config.safe_path = 1;
 #else
+    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in sys.path[0].
     if (python.main.starts_with(L"-m "))
         arguments[0] = python.directory + L"\\" + python.main;
+
+    // 3.10 seeds its hashes with CryptGenRandom, which fails in the sandboxed processes and Python can't start.
+    unsigned int seed = 0;
+    rand_s(&seed);
+
+    config.use_hash_seed = 1;
+    config.hash_seed     = seed;
 #endif
 
     for (std::wstring& argument : arguments)

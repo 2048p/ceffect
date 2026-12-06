@@ -31,7 +31,8 @@ CefPyGetSubprocessPath()
     if (std::filesystem::equivalent(executable, bootstrap, error))
         return {};
 
-    return bootstrap.native();
+    // bootstrap.exe under ceffect.dll's name, launched by python.exe it gets no --module to find the DLL by.
+    return module.replace_filename("ceffect.exe").native();
 }
 
 static void
