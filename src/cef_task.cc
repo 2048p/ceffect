@@ -1,8 +1,11 @@
+// Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+// governed by an MIT license that can be found in the LICENSE file.
+
 #include "cef_python.h"
 
 #include "include/cef_task.h"
 
-class PyCefTask : public PyRefCounted<CefTask>
+class CefTaskPyToCpp : public CefPyToCppRefCounted<CefTask>
 {
 public:
     void
@@ -15,7 +18,7 @@ public:
 void
 BindCefTask(py::module_& m)
 {
-    py::class_<CefTask, PyCefTask, CefRefPtr<CefTask>>(m, "CefTask")
+    py::class_<CefTask, CefTaskPyToCpp, CefRefPtr<CefTask>>(m, "CefTask")
         .def(py::init<>())
         .def("Execute", &CefTask::Execute);
 
@@ -27,6 +30,8 @@ BindCefTask(py::module_& m)
         .def("BelongsToThread",            &CefTaskRunner::BelongsToThread)
         .def("PostTask",                   &CefTaskRunner::PostTask)
         .def("PostDelayedTask",            &CefTaskRunner::PostDelayedTask);
+
+    m.attr("CefThreadId") = m.attr("cef_thread_id_t");
 
     m.def("CefCurrentlyOn",     &CefCurrentlyOn);
     m.def("CefPostTask",        &CefPostTask);

@@ -6,7 +6,7 @@
 #include "include/cef_menu_model.h"
 #include "include/cef_menu_model_delegate.h"
 
-class PyCefMenuModelDelegate : public PyRefCounted<CefMenuModelDelegate>
+class CefMenuModelDelegatePyToCpp : public CefPyToCppRefCounted<CefMenuModelDelegate>
 {
 public:
     void
@@ -48,17 +48,14 @@ public:
     bool
     FormatLabel(CefRefPtr<CefMenuModel> menu_model, CefString& label) override
     {
-        PyCefString text(label);
-
-        return Override<bool>("FormatLabel", menu_model, &text)
-            .value_or(CefMenuModelDelegate::FormatLabel(menu_model, label));
+        return Override<bool>("FormatLabel", menu_model, CefPyOut(label)).value_or(false);
     }
 };
 
 void
 BindCefMenuModelDelegate(py::module_& m)
 {
-    py::class_<CefMenuModelDelegate, PyCefMenuModelDelegate, CefRefPtr<CefMenuModelDelegate>>(m, "CefMenuModelDelegate")
+    py::class_<CefMenuModelDelegate, CefMenuModelDelegatePyToCpp, CefRefPtr<CefMenuModelDelegate>>(m, "CefMenuModelDelegate")
         .def(py::init<>())
         .def("ExecuteCommand",        &CefMenuModelDelegate::ExecuteCommand)
         .def("MouseOutsideMenu",      &CefMenuModelDelegate::MouseOutsideMenu)
@@ -66,8 +63,5 @@ BindCefMenuModelDelegate(py::module_& m)
         .def("UnhandledCloseSubmenu", &CefMenuModelDelegate::UnhandledCloseSubmenu)
         .def("MenuWillShow",          &CefMenuModelDelegate::MenuWillShow)
         .def("MenuClosed",            &CefMenuModelDelegate::MenuClosed)
-        .def("FormatLabel",           [](CefMenuModelDelegate& self, CefRefPtr<CefMenuModel> menu_model, PyCefString& label)
-        {
-            return self.FormatLabel(menu_model, label.string);
-        });
+        .def("FormatLabel",           CefPyWrap(&CefMenuModelDelegate::FormatLabel));
 }
