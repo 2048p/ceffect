@@ -1,7 +1,7 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-"""Writes ceffect's status: how much of CEF's API is bound, header by header.
+"""Writes ceffect's status page: how much of CEF's API is bound, header by header.
 
 python .github/status/status.py <CEF's include folder> <stubs> <stubs from 7 days ago> <output folder>
 """
@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import api
+import page
 
 
 def badge(label: str, message: str, color: str) -> str:
@@ -41,6 +42,7 @@ def main(include: Path, stubs: Path, previous: Path, output: Path) -> None:
     (output / 'badges' / 'headers.json').write_text(badge('headers', f'{started}/{len(headers)}', 'blue'))
     (output / 'badges' / 'added.json').write_text(badge('last 7 days', f'+{added} methods', 'blue'))
     (output / 'status.json').write_text(json.dumps({header.name: header.methods for header in headers}))
+    (output / 'index.html').write_text(page.render(headers), encoding='utf-8')
 
 
 if __name__ == '__main__':
