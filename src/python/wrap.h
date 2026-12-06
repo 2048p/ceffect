@@ -91,15 +91,15 @@ private:
 };
 
 // What Python passes for a parameter CEF declares as T, and what the call gets from it.
-template <class Python>
+template <class Python, class Passed = Python&&>
 struct CefPyArgumentAs
 {
     using Type = Python;
 
-    static Python&&
+    static Passed
     Pass(Python& value)
     {
-        return static_cast<Python&&>(value);
+        return static_cast<Passed>(value);
     }
 };
 
@@ -132,28 +132,14 @@ struct CefPyArgument<T*> : CefPyArgumentAs<CefPyBuffer<T>>
 };
 
 template <class T>
-struct CefPyArgument<CefRefPtr<T>&>
+struct CefPyArgument<CefRefPtr<T>&> : CefPyArgumentAs<CefPyRefPtr&, CefPyRefPtrArgument<T>>
 {
-    using Type = CefPyRefPtr&;
-
-    static CefPyRefPtrArgument<T>
-    Pass(CefPyRefPtr& value)
-    {
-        return CefPyRefPtrArgument<T>(value);
-    }
 };
 
 template <class T>
     requires kIsCefPyContainer<T>
-struct CefPyArgument<T&>
+struct CefPyArgument<T&> : CefPyArgumentAs<typename CefPyContainerArgument<T>::Python, CefPyContainerArgument<T>>
 {
-    using Type = typename CefPyContainerArgument<T>::Python;
-
-    static CefPyContainerArgument<T>
-    Pass(Type& value)
-    {
-        return CefPyContainerArgument<T>(value);
-    }
 };
 
 // Keeps the GIL during the call, CefPyWrap<pybind11::gil_scoped_release> releases it.
