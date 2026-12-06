@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import copy
 import tarfile
+from collections.abc import Iterator
 from pathlib import Path
 
 from .build import Build
@@ -68,13 +70,28 @@ class ArchiveDownload(Download):
         archive = self.save_into(folder)
 
         with tarfile.open(archive) as tar:
-            tar.extractall(folder.path, filter=self.member_to_extract)
+            # tarfile got its filters in 3.10.12 and 3.11.4, python.org's last 3.10 for Windows is 3.10.11.
+            if hasattr(tarfile, 'data_filter'):
+                tar.extractall(folder.path, filter=self.member_to_extract)
+            else:
+                tar.extractall(folder.path, self.members_to_extract(tar, folder))
 
         archive.unlink()
 
+    def members_to_extract(self, tar: tarfile.TarFile, folder: Folder) -> Iterator[tarfile.TarInfo]:
+        """Yields the members of ``tar`` the way :meth:`member_to_extract` returns them for ``folder``."""
+        for member in tar:
+            extracted = self.member_to_extract(member, str(folder.path))
+
+            if extracted is not None:
+                yield extracted
+
     def member_to_extract(self, member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
         """Returns ``member`` as it's extracted to ``path``, ``None`` leaves it out."""
-        return tarfile.data_filter(member, path)
+        if hasattr(tarfile, 'data_filter'):
+            return tarfile.data_filter(member, path)
+
+        return member if member.isfile() or member.isdir() else None
 
 
 class BuildDownload(ArchiveDownload):
@@ -114,5 +131,6 @@ class BuildDownload(ArchiveDownload):
         if parts[2] not in self.files:
             return None
 
-        name = '/'.join(parts[2:])
-        return super().member_to_extract(member.replace(name=name), path)
+        member = copy.copy(member)
+        member.name = '/'.join(parts[2:])
+        return super().member_to_extract(member, path)
