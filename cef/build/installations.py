@@ -7,8 +7,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import ClassVar
 
 from .. import __title__
 from . import _cef_binary
@@ -25,11 +25,13 @@ __all__ = (
 )
 
 
-class Installation(ABC):
+class Installation:
     """Represents a build installed in a folder.
 
     Attributes
     -----------
+    libcef: :class:`str`
+        The name of libcef's file, set by each platform's subclass.
     build: :class:`Build`
         The build.
     folder: :class:`Folder`
@@ -37,6 +39,8 @@ class Installation(ABC):
     """
 
     __slots__ = ('build', 'folder')
+
+    libcef: ClassVar[str]
 
     def __init__(self, build: Build, folder: Folder) -> None:
         self.build = build
@@ -49,14 +53,9 @@ class Installation(ABC):
         return cls(build, PackageFolder())
 
     @property
-    @abstractmethod
-    def libcef(self) -> str:
-        """:class:`str`: The name of libcef's file."""
-
-    @property
     def installed(self) -> bool:
         """:class:`bool`: Whether the build is in the folder."""
-        return self.folder.has_file(self.libcef)
+        return self.folder.path_of(self.libcef).is_file()
 
     def check(self) -> None:
         """Checks the build is installed.
@@ -86,7 +85,9 @@ class Installation(ABC):
     def uninstall(self) -> None:
         """Deletes the build from the folder."""
         self.unrecord_files()
-        self.folder.delete_all(self.build.files)
+
+        for name in self.build.files:
+            self.folder.delete(name)
 
     def record_files(self) -> None:
         """Lists the build's files in ceffect's RECORD, so uninstalling ceffect deletes them too."""
@@ -108,9 +109,7 @@ class WindowsInstallation(Installation):
 
     __slots__ = ()
 
-    @property
-    def libcef(self) -> str:
-        return 'libcef.dll'
+    libcef = 'libcef.dll'
 
 
 class LinuxInstallation(Installation):
@@ -118,15 +117,11 @@ class LinuxInstallation(Installation):
 
     __slots__ = ()
 
-    @property
-    def libcef(self) -> str:
-        return 'libcef.so'
+    libcef = 'libcef.so'
 
     def prepare(self, folder: Folder) -> None:
         """Strips libcef.so's 1.1 GB of debug info, the bundled build strips it too."""
-        strip = shutil.which('strip')
-
-        if strip is not None:
+        if strip := shutil.which('strip'):
             subprocess.run([strip, '--strip-unneeded', folder.path_of(self.libcef)], check=True)
 
 
