@@ -15,7 +15,8 @@ public:
     }
 
     void
-    OnBrowserCreated(CefRefPtr<CefBrowser> browser, CefRefPtr<CefDictionaryValue> extra_info) override
+    OnBrowserCreated(CefRefPtr<CefBrowser>         browser,
+                     CefRefPtr<CefDictionaryValue> extra_info) override
     {
         Override("OnBrowserCreated", browser, extra_info);
     }
@@ -29,46 +30,73 @@ public:
     CefRefPtr<CefLoadHandler>
     GetLoadHandler() override
     {
-        return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler").value_or(nullptr);
+        return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler")
+            .value_or(nullptr);
     }
 
     void
-    OnContextCreated(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefV8Context> context) override
+    OnContextCreated(CefRefPtr<CefBrowser>   browser,
+                     CefRefPtr<CefFrame>     frame,
+                     CefRefPtr<CefV8Context> context) override
     {
         Override("OnContextCreated", browser, frame, context);
     }
 
     void
-    OnContextReleased(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefV8Context> context) override
+    OnContextReleased(CefRefPtr<CefBrowser>   browser,
+                      CefRefPtr<CefFrame>     frame,
+                      CefRefPtr<CefV8Context> context) override
     {
         Override("OnContextReleased", browser, frame, context);
     }
 
     void
-    OnUncaughtException(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefV8Context> context,
-                        CefRefPtr<CefV8Exception> exception, CefRefPtr<CefV8StackTrace> stackTrace) override
+    OnUncaughtException(CefRefPtr<CefBrowser>      browser,
+                        CefRefPtr<CefFrame>        frame,
+                        CefRefPtr<CefV8Context>    context,
+                        CefRefPtr<CefV8Exception>  exception,
+                        CefRefPtr<CefV8StackTrace> stackTrace) override
     {
-        Override("OnUncaughtException", browser, frame, context, exception, stackTrace);
+        Override(
+            "OnUncaughtException",
+            browser,
+            frame,
+            context,
+            exception,
+            stackTrace);
     }
 
     void
-    OnFocusedNodeChanged(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefRefPtr<CefDOMNode> node) override
+    OnFocusedNodeChanged(CefRefPtr<CefBrowser> browser,
+                         CefRefPtr<CefFrame>   frame,
+                         CefRefPtr<CefDOMNode> node) override
     {
         Override("OnFocusedNodeChanged", browser, frame, node);
     }
 
     bool
-    OnProcessMessageReceived(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, CefProcessId source_process,
+    OnProcessMessageReceived(CefRefPtr<CefBrowser>        browser,
+                             CefRefPtr<CefFrame>          frame,
+                             CefProcessId                 source_process,
                              CefRefPtr<CefProcessMessage> message) override
     {
-        return Override<bool>("OnProcessMessageReceived", browser, frame, source_process, message).value_or(false);
+        return Override<bool>(
+            "OnProcessMessageReceived",
+            browser,
+            frame,
+            source_process,
+            message)
+            .value_or(false);
     }
 };
 
 void
 BindCefRenderProcessHandler(py::module_& m)
 {
-    py::class_<CefRenderProcessHandler, CefRenderProcessHandlerPyToCpp, CefRefPtr<CefRenderProcessHandler>> handler(
+    py::class_<
+        CefRenderProcessHandler,
+        CefRenderProcessHandlerPyToCpp,
+        CefRefPtr<CefRenderProcessHandler>> handler(
         m, "CefRenderProcessHandler");
 
     handler
