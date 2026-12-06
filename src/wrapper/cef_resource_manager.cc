@@ -10,20 +10,28 @@
 using Provider = CefResourceManager::Provider;
 using Request  = CefResourceManager::Request;
 
-// The manager deletes its providers on the IO thread, the Python side lives until then.
+// The manager deletes its providers on the IO thread, the Python side lives
+// until then.
 class ProviderPyToCpp : public Provider, public py::trampoline_self_life_support
 {
 public:
     bool
     OnRequest(scoped_refptr<Request> request) override
     {
-        return CefPyCallOverride<bool>(static_cast<const Provider*>(this), "OnRequest", request).value_or(false);
+        return CefPyCallOverride<bool>(
+            static_cast<const Provider*>(this),
+            "OnRequest",
+            request)
+            .value_or(false);
     }
 
     void
     OnRequestCanceled(scoped_refptr<Request> request) override
     {
-        CefPyCallOverride(static_cast<const Provider*>(this), "OnRequestCanceled", request);
+        CefPyCallOverride(
+            static_cast<const Provider*>(this),
+            "OnRequestCanceled",
+            request);
     }
 };
 
@@ -55,11 +63,15 @@ BindCefResourceManager(py::module_& m)
         .def("AddContentProvider",   &CefResourceManager::AddContentProvider)
         .def("AddDirectoryProvider", &CefResourceManager::AddDirectoryProvider)
         .def("AddArchiveProvider",   &CefResourceManager::AddArchiveProvider)
-        .def("AddProvider",          [](CefResourceManager& self, std::unique_ptr<Provider> provider, int order,
-                                        const std::string& identifier)
-        {
-            self.AddProvider(provider.release(), order, identifier);
-        })
+        .def(
+            "AddProvider",
+            [](CefResourceManager&       self,
+               std::unique_ptr<Provider> provider,
+               int                       order,
+               const std::string&        identifier)
+            {
+                self.AddProvider(provider.release(), order, identifier);
+            })
         .def("RemoveProviders",      &CefResourceManager::RemoveProviders)
         .def("RemoveAllProviders",   &CefResourceManager::RemoveAllProviders)
         .def("SetUrlFilter",         &CefResourceManager::SetUrlFilter)

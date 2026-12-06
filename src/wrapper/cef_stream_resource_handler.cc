@@ -8,7 +8,15 @@
 void
 BindCefStreamResourceHandler(py::module_& m)
 {
-    py::class_<CefStreamResourceHandler, CefResourceHandler, CefRefPtr<CefStreamResourceHandler>>(m, "CefStreamResourceHandler")
+    py::class_<
+        CefStreamResourceHandler,
+        CefResourceHandler,
+        CefRefPtr<CefStreamResourceHandler>>(m, "CefStreamResourceHandler")
         .def(py::init<const CefString&, CefRefPtr<CefStreamReader>>())
-        .def(py::init<int, const CefString&, const CefString&, CefResponse::HeaderMap, CefRefPtr<CefStreamReader>>());
+        .def(py::init<
+             int,
+             const CefString&,
+             const CefString&,
+             CefResponse::HeaderMap,
+             CefRefPtr<CefStreamReader>>());
 }
