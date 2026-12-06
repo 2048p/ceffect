@@ -5,10 +5,14 @@
 # dependencies = ['pandas', 'plotly']
 # ///
 
-"""Writes the status page, a treemap of CEF's API where each method ceffect's stubs bind is green.
+"""Writes the status page, a treemap of CEF's API.
 
-uv run .github/status/status.py <CEF's include folder> <stubs> <stubs from 7 days ago> <output folder>
+Each method the stubs bind is green, each missing one gray.
+
+uv run .github/status/status.py <include> <stubs> <old stubs> <output>
 """
+
+from __future__ import annotations
 
 import ast
 import json
@@ -16,62 +20,136 @@ import re
 import sys
 from pathlib import Path
 
-import pandas
 import plotly.express as px
-
-# CEF marks each method of its API with /*--cef(...)--*/.
-METHOD = re.compile(r'/\*--cef\([^)]*\)--\*/[^;{(]*?(\w+)\s*\(')
-COLORS = {'bound': '#2ea043', 'missing': '#6e7681', '(?)': '#30363d'}
+from pandas import DataFrame, concat
 
 
-def bound(stub: Path) -> set[str]:
-    """The functions ``stub`` binds."""
-    tree = ast.parse(stub.read_text(encoding='utf-8')) if stub.exists() else ast.Module()
-    return {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+class Header:
+    """Represents a header of CEF's API and its stub in ceffect.
+
+    Attributes
+    -----------
+    path: :class:`Path`
+        The header, in CEF's include folder.
+    stub: :class:`Path`
+        Its stub, in ceffect's cef/_cef folder.
+    """
+
+    __slots__ = ('path', 'stub')
+
+    def __init__(self, name: Path, include: Path, stubs: Path) -> None:
+        self.path = include / name
+        self.stub = stubs / name.with_suffix('.pyi')
+
+    @property
+    def area(self) -> str:
+        """:class:`str`: ``Views`` for the views headers, else ``Browser``."""
+        return 'Views' if self.path.parent.name == 'views' else 'Browser'
+
+    @property
+    def methods(self) -> list[str]:
+        """List[:class:`str`]: The methods CEF marks with ``/*--cef()--*/``."""
+        pattern = r'/\*--cef\([^)]*\)--\*/[^;{(]*?(\w+)\s*\('
+        return re.findall(pattern, self.path.read_text('utf-8'))
+
+    @property
+    def bound(self) -> set[str]:
+        """Set[:class:`str`]: The functions the stub declares, if it exists."""
+        if not self.stub.exists():
+            return set()
+
+        tree = ast.parse(self.stub.read_text('utf-8'))
+        return {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+
+    def rows(self) -> DataFrame:
+        """Returns a row per method: its area, header, name and if it's bound."""
+        methods, bound = self.methods, self.bound
+
+        return DataFrame(
+            {
+                'area': self.area,
+                'header': self.path.stem,
+                'method': methods,
+                'bound': [method in bound for method in methods],
+            }
+        )
 
 
-def read_header(header: Path, include: Path, stubs: Path) -> list[dict[str, str]]:
-    """A row per method ``header`` declares, bound when its stub has it."""
-    names = bound(stubs / header.relative_to(include).with_suffix('.pyi'))
-    area = 'Views' if header.parent.name == 'views' else 'Browser'
-    return [
-        {'area': area, 'header': header.stem, 'method': method, 'state': 'bound' if method in names else 'missing'}
-        for method in METHOD.findall(header.read_text(encoding='utf-8'))
-    ]
+class Status:
+    """Represents how much of CEF's browser and views API the stubs bind.
+
+    Attributes
+    -----------
+    rows: :class:`DataFrame`
+        A row per method of the API, as :meth:`Header.rows` returns them.
+    """
+
+    __slots__ = ('rows',)
+
+    def __init__(self, include: Path, stubs: Path) -> None:
+        found = [*include.glob('cef_*.h'), *include.glob('views/cef_*.h')]
+        names = [path.relative_to(include) for path in found]
+        self.rows = concat(Header(name, include, stubs).rows() for name in names)
+
+    @property
+    def coverage(self) -> str:
+        """:class:`str`: The percentage of methods bound, like ``73.27%``."""
+        return f'{100 * self.rows.bound.mean():.2f}%'
+
+    def added_since(self, before: Status) -> str:
+        """Returns how many more methods are bound, like ``+12 methods``."""
+        return f'+{self.rows.bound.sum() - before.rows.bound.sum()} methods'
+
+    def write_treemap(self, path: Path) -> None:
+        """Writes the treemap to ``path``.
+
+        A tile per header and a cell per method, green when it's bound.
+        """
+        figure = px.treemap(
+            self.rows,
+            path=['area', 'header', 'method'],
+            color=self.rows.bound.map({True: 'bound', False: 'missing'}),
+            color_discrete_map={
+                'bound': '#2ea043',
+                'missing': '#6e7681',
+                '(?)': '#30363d',
+            },
+        )
+        figure.update_layout(
+            title=f'CEF API: {self.coverage}',
+            template='plotly_dark',
+        )
+        figure.write_html(path, include_plotlyjs='cdn')
 
 
-def methods(include: Path, stubs: Path) -> pandas.DataFrame:
-    """Every method of the browser and views headers."""
-    headers = [*include.glob('cef_*.h'), *include.glob('views/cef_*.h')]
-    return pandas.DataFrame([row for header in headers for row in read_header(header, include, stubs)])
+def write_badge(path: Path, label: str, message: str) -> None:
+    """Writes a shields.io endpoint badge to ``path``.
+
+    ``label`` shows on its left and ``message`` on its right.
+    """
+    with path.open('w') as file:
+        json.dump(
+            {
+                'schemaVersion': 1,
+                'label': label,
+                'message': message,
+                'color': 'blue',
+            },
+            file,
+        )
 
 
-def coverage(rows: pandas.DataFrame) -> str:
-    return f'{100 * (rows.state == "bound").mean():.2f}%'
+def main(include: Path, stubs: Path, old: Path, output: Path) -> None:
+    """Writes index.html, badges/api.json and badges/added.json into ``output``.
 
-
-def added(now: pandas.DataFrame, before: pandas.DataFrame) -> str:
-    return f'+{(now.state == "bound").sum() - (before.state == "bound").sum()} methods'
-
-
-def treemap(rows: pandas.DataFrame, path: Path) -> None:
-    """A tile per header and a cell per method, like AnyPS5's status page."""
-    figure = px.treemap(rows, path=['area', 'header', 'method'], color='state', color_discrete_map=COLORS)
-    figure.update_layout(title=f'CEF API: {coverage(rows)}', template='plotly_dark')
-    figure.write_html(path, include_plotlyjs='cdn')
-
-
-def badge(path: Path, label: str, message: str) -> None:
-    """A shields.io endpoint badge."""
-    path.write_text(json.dumps({'schemaVersion': 1, 'label': label, 'message': message, 'color': 'blue'}))
-
-
-def main(include: Path, stubs: Path, previous: Path, output: Path) -> None:
-    now = methods(include, stubs)
+    ``old`` holds the stubs of 7 days ago, badges/added.json counts from them.
+    """
+    now, before = Status(include, stubs), Status(include, old)
     (output / 'badges').mkdir(parents=True, exist_ok=True)
-    treemap(now, output / 'index.html')
-    badge(output / 'badges' / 'api.json', 'CEF API', coverage(now))
-    badge(output / 'badges' / 'added.json', 'last 7 days', added(now, methods(include, previous)))
+
+    now.write_treemap(output / 'index.html')
+    write_badge(output / 'badges/api.json', 'CEF API', now.coverage)
+    write_badge(output / 'badges/added.json', 'last 7 days', now.added_since(before))
 
 
 if __name__ == '__main__':
