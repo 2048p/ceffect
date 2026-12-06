@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import copy
 import tarfile
-from collections.abc import Iterator
 from pathlib import Path
 
 from .build import Build
@@ -74,17 +73,10 @@ class ArchiveDownload(Download):
             if hasattr(tarfile, 'data_filter'):
                 tar.extractall(folder.path, filter=self.member_to_extract)
             else:
-                tar.extractall(folder.path, self.members_to_extract(tar, folder))
+                path = str(folder.path)
+                tar.extractall(folder.path, [m for t in tar if (m := self.member_to_extract(t, path)) is not None])
 
         archive.unlink()
-
-    def members_to_extract(self, tar: tarfile.TarFile, folder: Folder) -> Iterator[tarfile.TarInfo]:
-        """Yields the members of ``tar`` the way :meth:`member_to_extract` returns them for ``folder``."""
-        for member in tar:
-            extracted = self.member_to_extract(member, str(folder.path))
-
-            if extracted is not None:
-                yield extracted
 
     def member_to_extract(self, member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
         """Returns ``member`` as it's extracted to ``path``, ``None`` leaves it out."""
@@ -122,13 +114,7 @@ class BuildDownload(ArchiveDownload):
         """
         parts = member.name.split('/')
 
-        if len(parts) < 3:
-            return None
-
-        if parts[1] not in ('Release', 'Resources'):
-            return None
-
-        if parts[2] not in self.files:
+        if len(parts) < 3 or parts[1] not in ('Release', 'Resources') or parts[2] not in self.files:
             return None
 
         member = copy.copy(member)

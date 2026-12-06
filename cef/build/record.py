@@ -48,37 +48,20 @@ class Record:
     def list_paths(self, paths: Iterable[Path]) -> None:
         """Lists ``paths``, without a hash since they weren't in the wheel."""
         names = self.names_of(paths)
-        rows = self.rows_without(names)
-
-        for name in sorted(names):
-            rows.append([name, '', ''])
-
-        self.write_rows(rows)
+        self.write_rows(self.rows_without(names) + [[name, '', ''] for name in sorted(names)])
 
     def unlist_paths(self, paths: Iterable[Path]) -> None:
         """Takes ``paths`` out of the list."""
-        rows = self.rows_without(self.names_of(paths))
-        self.write_rows(rows)
+        self.write_rows(self.rows_without(self.names_of(paths)))
 
     def names_of(self, paths: Iterable[Path]) -> set[str]:
         """Returns ``paths`` the way RECORD names them, relative to :attr:`base` and with forward slashes."""
-        names: set[str] = set()
-
-        for path in paths:
-            names.add(path.relative_to(self.base).as_posix())
-
-        return names
+        return {path.relative_to(self.base).as_posix() for path in paths}
 
     def rows_without(self, names: set[str]) -> list[list[str]]:
         """Returns the rows of every path listed, except the ones in ``names``."""
-        rows: list[list[str]] = []
-
         with self.path.open(newline='') as stream:
-            for row in csv.reader(stream):
-                if row[0] not in names:
-                    rows.append(row)
-
-        return rows
+            return [row for row in csv.reader(stream) if row[0] not in names]
 
     def write_rows(self, rows: list[list[str]]) -> None:
         """Replaces the RECORD's rows with ``rows``."""
