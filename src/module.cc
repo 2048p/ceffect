@@ -47,6 +47,8 @@
     BIND(CefScheme)                      \
     BIND(CefX509Certificate)             \
     BIND(CefSSLInfo)                     \
+    BIND(CefSSLStatus)                   \
+    BIND(CefNavigationEntry)             \
     BIND(CefAuthCallback)                \
     BIND(CefUnresponsiveProcessCallback) \
     BIND(CefStream)                      \
@@ -60,9 +62,15 @@
     BIND(CefMessageRouter)               \
     BIND(CefMenuModelDelegate)           \
     BIND(CefMenuModel)                   \
+    BIND(CefCommandHandler)              \
     BIND(CefContextMenuHandler)          \
+    BIND(CefDialogHandler)               \
     BIND(CefDragHandler)                 \
+    BIND(CefFindHandler)                 \
     BIND(CefFocusHandler)                \
+    BIND(CefFrameHandler)                \
+    BIND(CefPermissionHandler)           \
+    BIND(CefJSDialogHandler)             \
     BIND(CefKeyboardHandler)             \
     BIND(CefDisplayHandler)              \
     BIND(CefLifeSpanHandler)             \

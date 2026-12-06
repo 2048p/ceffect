@@ -54,6 +54,12 @@ public:
         Override("OnFullscreenModeChange", browser, fullscreen);
     }
 
+    bool
+    OnTooltip(CefRefPtr<CefBrowser> browser, CefString& text) override
+    {
+        return Override<bool>("OnTooltip", browser, CefPyOut(text)).value_or(false);
+    }
+
     void
     OnStatusMessage(CefRefPtr<CefBrowser> browser, const CefString& value) override
     {
@@ -115,6 +121,7 @@ BindCefDisplayHandler(py::module_& m)
         .def("OnTitleChange",           &CefDisplayHandler::OnTitleChange)
         .def("OnFaviconURLChange",      &CefDisplayHandler::OnFaviconURLChange)
         .def("OnFullscreenModeChange",  &CefDisplayHandler::OnFullscreenModeChange)
+        .def("OnTooltip",               CefPyWrap(&CefDisplayHandler::OnTooltip))
         .def("OnStatusMessage",         &CefDisplayHandler::OnStatusMessage)
         .def("OnConsoleMessage",        &CefDisplayHandler::OnConsoleMessage)
         .def("OnAutoResize",            &CefDisplayHandler::OnAutoResize)
