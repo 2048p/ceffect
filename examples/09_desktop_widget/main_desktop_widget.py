@@ -1,14 +1,15 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 import sys
+from types import CapsuleType
 
 import cef
 from examples.shared import app_factory
 from examples.shared.main_util import CreateCommandLine, GetProcessType, ProcessType
 
 
-def RunMain(main_args: cef.CefMainArgs) -> int:
+def RunMain(main_args: cef.CefMainArgs, sandbox_info: CapsuleType | None) -> int:
     # Create a temporary CommandLine object.
     command_line = CreateCommandLine(main_args)
 
@@ -21,15 +22,15 @@ def RunMain(main_args: cef.CefMainArgs) -> int:
         case ProcessType.PROCESS_TYPE_OTHER:
             app = app_factory.CreateOtherProcessApp()
 
-    exit_code = cef.CefExecuteProcess(main_args, app, None)
+    exit_code = cef.CefExecuteProcess(main_args, app, sandbox_info)
     if exit_code >= 0:
         return exit_code
 
     settings = cef.CefSettings()
-    settings.no_sandbox = True
+
     settings.windowless_rendering_enabled = True
 
-    if not cef.CefInitialize(main_args, settings, app, None):
+    if not cef.CefInitialize(main_args, settings, app, sandbox_info):
         return cef.CefGetExitCode()
 
     cef.CefRunMessageLoop()
@@ -37,15 +38,16 @@ def RunMain(main_args: cef.CefMainArgs) -> int:
     return 0
 
 
-# Entry point function for all processes.
 if sys.platform == 'win32':
-
-    def wWinMain(hInstance: int) -> int:
+    # Entry point called by bootstrap.exe when built as a DLL.
+    def RunWinMain(
+        hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: CapsuleType | None, version_info: cef.cef_version_info_t
+    ) -> int:
         # Provide CEF with command-line arguments.
-        return RunMain(cef.CefMainArgs(hInstance))
+        return RunMain(cef.CefMainArgs(hInstance), sandbox_info)
 
 else:
-
+    # Entry point function for all processes.
     def main(argc: int, argv: list[str]) -> int:
         # Provide CEF with command-line arguments.
-        return RunMain(cef.CefMainArgs(argc, argv))
+        return RunMain(cef.CefMainArgs(argc, argv), None)

@@ -18,4 +18,15 @@ app_factory.CreateBrowserProcessApp = CreateBrowserProcessApp
 app_factory.CreateRendererProcessApp = CreateRendererProcessApp
 app_factory.CreateOtherProcessApp = CreateOtherProcessApp
 
-sys.exit(wWinMain(kernel32.GetModuleHandleW(None)))
+if sys.platform == 'win32':
+    from cef.bootstrap import Bootstrap
+
+    # Built with the sandbox, bootstrap.exe calls it in every process.
+    from examples.minimal.main_minimal import RunWinMain as RunWinMain
+
+    if __name__ == '__main__':
+        sys.exit(Bootstrap(f'{__package__}.__main__').run())
+else:
+    from examples.minimal.main_minimal import main
+
+    sys.exit(main(len(sys.argv), sys.argv))

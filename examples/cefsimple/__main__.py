@@ -11,8 +11,11 @@ import sys
 if sys.platform == 'win32':
     from cef.bootstrap import Bootstrap
 
-    # Built with the sandbox: a DLL bootstrap.exe runs.
-    sys.exit(Bootstrap(f'{__package__}.cefsimple_win').run())
+    # Built with the sandbox, bootstrap.exe calls it in every process.
+    from .cefsimple_win import RunWinMain as RunWinMain
+
+    if __name__ == '__main__':
+        sys.exit(Bootstrap(f'{__package__}.__main__').run())
 else:
     from .cefsimple_linux import main
 

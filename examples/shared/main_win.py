@@ -1,5 +1,7 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
+
+from types import CapsuleType
 
 import cef
 from examples.shared import app_factory
@@ -8,7 +10,7 @@ from examples.shared.main_util import CreateCommandLine, GetProcessType, Process
 
 
 # Entry point function for all processes.
-def wWinMain(hInstance: int, sandbox_info: int | None) -> int:
+def wWinMain(hInstance: int, sandbox_info: CapsuleType | None) -> int:
     # Provide CEF with command-line arguments.
     main_args = cef.CefMainArgs(hInstance)
 
