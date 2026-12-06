@@ -59,3 +59,14 @@ class CefNavigationEntry:
         0 if the navigation has not yet completed.
         """
 
+    def GetHttpStatusCode(self, /) -> int:
+        """
+        Returns the HTTP status code for the last known successful navigation
+        response. May be 0 if the response has not yet been received or if the
+        navigation has not yet completed.
+        """
+
+    def GetSSLStatus(self, /) -> CefSSLStatus | None:
+        """
+        Returns the SSL information for this navigation entry.
+        """

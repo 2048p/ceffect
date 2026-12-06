@@ -4,65 +4,48 @@
 #include "subprocess.h"
 
 #include <windows.h>
+#include <bcrypt.h>
 #include <shellapi.h>
 #include <winternl.h>
 
 #include <Python.h>
 
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "include/cef_sandbox_win.h"
-#include "shared_environment_win.h"
+#include "environment_win.h"
 
-// The browser process's Python: its DLL, executable, sys.path[0] and what it runs, a script or "-m <module>".
-struct Python
+struct PyObjectDeleter
 {
-    std::wstring dll;
-    std::wstring executable;
-    std::wstring directory;
-    std::wstring main;
+    void
+    operator()(PyObject* object) const
+    {
+        Py_DECREF(object);
+    }
 };
 
-static std::wstring
-GetEnvironment(const wchar_t* variable)
-{
-    std::wstring value(32768, L'\0');
-    value.resize(GetEnvironmentVariableW(variable, value.data(), static_cast<DWORD>(value.size())));
-    return value;
-}
+// A reference to a Python object, released when it goes out of scope.
+using ScopedPyObject = std::unique_ptr<PyObject, PyObjectDeleter>;
 
-static Python
-GetPython(const std::wstring& value)
-{
-    std::vector<std::wstring> fields;
-    size_t                    start = 0;
-
-    for (size_t end = value.find(L'|'); fields.size() < 3 && end != std::wstring::npos; end = value.find(L'|', start))
-    {
-        fields.push_back(value.substr(start, end - start));
-        start = end + 1;
-    }
-
-    if (fields.size() < 3)
-        return {};
-
-    return {fields[0], fields[1], fields[2], value.substr(start)};
-}
-
-// Sandboxed processes get them from the browser process, it launches them.
-static void
-LoadSharedEnvironment()
+// The process that launched this one, the browser process.
+static DWORD
+GetParentProcessId()
 {
     PROCESS_BASIC_INFORMATION information{};
     NtQueryInformationProcess(GetCurrentProcess(), ProcessBasicInformation, &information, sizeof(information), nullptr);
+    return static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(information.Reserved3));
+}
 
-    DWORD  browser = static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(information.Reserved3));
-    HANDLE file    = CreateFileW(GetSharedEnvironmentPath(browser).c_str(), GENERIC_READ,
-                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+static std::wstring
+ReadSharedEnvironment(DWORD browser)
+{
+    HANDLE file = CreateFileW(GetSharedEnvironmentPath(browser).c_str(), GENERIC_READ,
+                              FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
 
     if (file == INVALID_HANDLE_VALUE)
-        return;
+        return {};
 
     std::wstring environment(65536, L'\0');
     DWORD        read = 0;
@@ -70,18 +53,23 @@ LoadSharedEnvironment()
     ReadFile(file, environment.data(), static_cast<DWORD>(environment.size() * sizeof(wchar_t)), &read, nullptr);
     CloseHandle(file);
     environment.resize(read / sizeof(wchar_t));
+    return environment;
+}
 
-    for (size_t start = 0, end; (end = environment.find(L'\0', start)) != std::wstring::npos; start = end + 1)
+// Sandboxed processes get them from the browser process, it launches them. Each is name=value, ending in \0.
+static void
+LoadSharedEnvironment()
+{
+    for (const std::wstring& variable : Split(ReadSharedEnvironment(GetParentProcessId()), L'\0'))
     {
-        std::wstring variable  = environment.substr(start, end - start);
-        size_t       separator = variable.find(L'=');
+        size_t separator = variable.find(L'=');
 
         if (separator != std::wstring::npos)
             SetEnvironmentVariableW(variable.substr(0, separator).c_str(), variable.c_str() + separator + 1);
     }
 }
 
-// bootstrap.exe's, this DLL has no __wargv of its own.
+// The executable's, this DLL has no __wargv of its own.
 static std::vector<std::wstring>
 GetArguments()
 {
@@ -114,7 +102,23 @@ GetLibcefFunction(void* libcef, const char* name)
     return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(libcef), name));
 }
 
-// The browser process's sys.path[0], Python would find it from bootstrap.exe's directory otherwise.
+// This process's arguments with "main" first, like python.exe gets them.
+static std::vector<std::wstring>
+GetPythonArguments(const Python& python)
+{
+    std::vector<std::wstring> arguments = GetArguments();
+    arguments[0] = python.main;
+
+#if PY_VERSION_HEX < 0x030B0000
+    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in sys.path[0].
+    if (python.main.starts_with(L"-m "))
+        arguments[0] = python.directory + L"\\" + python.main;
+#endif
+
+    return arguments;
+}
+
+// The browser process's sys.path[0], Python would find it from the executable's directory otherwise.
 static bool
 InsertDirectory(const std::wstring& directory)
 {
@@ -125,7 +129,7 @@ InsertDirectory(const std::wstring& directory)
     return inserted;
 }
 
-// Python with this process's arguments, "main" first. Loaded by its full path so the delay load finds it.
+// Loaded by its full path so the delay load finds it, Py_RunMain runs "main" when |run_main| is set.
 static bool
 StartPython(const Python& python, bool run_main)
 {
@@ -140,28 +144,17 @@ StartPython(const Python& python, bool run_main)
     if (!GetStdHandle(STD_ERROR_HANDLE))
         config.faulthandler = 0;
 
-    std::vector<std::wstring> arguments = GetArguments();
-    std::vector<wchar_t*>     argv;
-
-    arguments[0] = python.main;
-
 #if PY_VERSION_HEX >= 0x030B0000
     config.safe_path = 1;
 #else
-    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in sys.path[0].
-    if (python.main.starts_with(L"-m "))
-        arguments[0] = python.directory + L"\\" + python.main;
-
     // 3.10 seeds its hashes with CryptGenRandom, which fails in the sandboxed processes and Python can't start.
-    unsigned int seed = 0;
-    rand_s(&seed);
-
     config.use_hash_seed = 1;
-    config.hash_seed     = seed;
+    BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(&config.hash_seed), sizeof(config.hash_seed),
+                    BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 #endif
 
-    for (std::wstring& argument : arguments)
-        argv.push_back(argument.data());
+    for (const std::wstring& argument : GetPythonArguments(python))
+        PyWideStringList_Append(&config.argv, argument.c_str());
 
     PyConfig_SetString(&config, &config.executable, python.executable.c_str());
 
@@ -169,8 +162,6 @@ StartPython(const Python& python, bool run_main)
         PyConfig_SetString(&config, &config.run_module, python.main.substr(3).c_str());
     else if (run_main)
         PyConfig_SetString(&config, &config.run_filename, python.main.c_str());
-
-    PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
 
     PyStatus status = Py_InitializeFromConfig(&config);
     PyConfig_Clear(&config);
@@ -192,29 +183,49 @@ RunMainScript(const Python& python)
 }
 
 // Like python -m, sys.argv[0] is the module's file.
-static bool
-SetMainFile(PyObject* module)
+static ScopedPyObject
+ImportMain(const std::wstring& name)
 {
-    PyObject* file = PyObject_GetAttrString(module, "__file__");
-    return file && PyList_SetItem(PySys_GetObject("argv"), 0, file) == 0;
+    ScopedPyObject unicode(PyUnicode_FromWideChar(name.c_str(), -1));
+
+    if (!unicode)
+        return nullptr;
+
+    ScopedPyObject module(PyImport_Import(unicode.get()));
+
+    if (!module)
+        return nullptr;
+
+    PyObject* file = PyObject_GetAttrString(module.get(), "__file__");
+
+    if (!file || PyList_SetItem(PySys_GetObject("argv"), 0, file) != 0)
+        return nullptr;
+
+    return module;
 }
 
-static PyObject*
+// A capsule of CEF's sandbox info, None without the sandbox.
+static ScopedPyObject
+CreateSandboxInfo(void* sandbox_info)
+{
+    if (!sandbox_info)
+        return ScopedPyObject(Py_BuildValue(""));
+
+    return ScopedPyObject(PyCapsule_New(sandbox_info, nullptr, nullptr));
+}
+
+// Takes |value|'s reference.
+static bool
+SetAttribute(PyObject* object, const char* name, PyObject* value)
+{
+    ScopedPyObject owned(value);
+    return owned && PyObject_SetAttrString(object, name, owned.get()) == 0;
+}
+
+static ScopedPyObject
 CreateVersionInfo(const cef_version_info_t* version_info)
 {
-    PyObject* cef    = PyImport_ImportModule("cef");
-    PyObject* info   = cef ? PyObject_CallMethod(cef, "cef_version_info_t", nullptr) : nullptr;
-    PyObject* values = Py_BuildValue("{s:n,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:s}",
-                                     "size",                 static_cast<Py_ssize_t>(version_info->size),
-                                     "cef_version_major",    version_info->cef_version_major,
-                                     "cef_version_minor",    version_info->cef_version_minor,
-                                     "cef_version_patch",    version_info->cef_version_patch,
-                                     "cef_commit_number",    version_info->cef_commit_number,
-                                     "chrome_version_major", version_info->chrome_version_major,
-                                     "chrome_version_minor", version_info->chrome_version_minor,
-                                     "chrome_version_build", version_info->chrome_version_build,
-                                     "chrome_version_patch", version_info->chrome_version_patch,
-                                     "sandbox_compat_hash",  version_info->sandbox_compat_hash);
+    ScopedPyObject cef(PyImport_ImportModule("cef"));
 
     Py_ssize_t position = 0;
     PyObject*  name     = nullptr;
