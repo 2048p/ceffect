@@ -13,7 +13,7 @@ __title__ = 'ceffect'
 __author__ = '2048p'
 __license__ = 'MIT'
 __copyright__ = 'Copyright 2026-present 2048p'
-__version__ = '0.1.0'
+__version__ = '0.1.0a'
 
 import sys
 from typing import Literal, NamedTuple
@@ -34,6 +34,6 @@ class VersionInfo(NamedTuple):
     serial: int
 
 
-version_info: VersionInfo = VersionInfo(major=0, minor=1, micro=0, releaselevel='final', serial=0)
+version_info: VersionInfo = VersionInfo(major=0, minor=1, micro=0, releaselevel='alpha', serial=0)
 
 del sys, Literal, NamedTuple
