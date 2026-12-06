@@ -33,10 +33,6 @@ class Folder:
         """Returns the path of the file or folder named ``name`` in this folder."""
         return self.path / name
 
-    def has_file(self, name: str) -> bool:
-        """Returns whether this folder has a file named ``name``."""
-        return self.path_of(name).is_file()
-
     def files_named(self, names: Iterable[str]) -> list[Path]:
         """Returns the files named, and the files inside the folders named.
 
@@ -68,19 +64,14 @@ class Folder:
             self.delete(path.name)
             path.replace(self.path_of(path.name))
 
-    def delete_all(self, names: Iterable[str]) -> None:
-        """Deletes the files and folders named, names that aren't in this folder are skipped."""
-        for name in names:
-            self.delete(name)
-
     def delete(self, name: str) -> None:
         """Deletes the file or folder named ``name``, if it's in this folder."""
         path = self.path_of(name)
 
         if path.is_dir():
             shutil.rmtree(path)
-        elif path.exists():
-            path.unlink()
+        else:
+            path.unlink(missing_ok=True)
 
 
 class PackageFolder(Folder):
