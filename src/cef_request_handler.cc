@@ -196,5 +196,6 @@ BindCefRequestHandler(py::module_& m)
 
     handler.attr("TerminationStatus")     = m.attr("cef_termination_status_t");
     handler.attr("WindowOpenDisposition") = m.attr("cef_window_open_disposition_t");
-    handler.attr("X509CertificateList")   = py::module_::import("builtins").attr("list")[m.attr("CefX509Certificate")];
+    handler.attr("X509CertificateList")   = py::module_::import("builtins")
+        .attr("list")[m.attr("CefX509Certificate")];
 }

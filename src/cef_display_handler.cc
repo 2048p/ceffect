@@ -5,13 +5,17 @@
 
 #include "include/cef_display_handler.h"
 
-// The cursor's pixels are only there during the call, Python's copy lets go of them when it returns.
+// The cursor's pixels are only there during the call, Python's copy lets go
+// of them when it returns.
 struct CefPyCursorInfo
 {
     py::object
     ToPython() const
     {
-        CefPyLendFieldMemory(info.buffer, static_cast<size_t>(info.size.width) * info.size.height * 4, true);
+        CefPyLendFieldMemory(
+            info.buffer,
+            static_cast<size_t>(info.size.width) * info.size.height * 4,
+            true);
         return py::cast(CefCursorInfo(info));
     }
 
@@ -181,10 +185,18 @@ BindCefDisplayHandler(py::module_& m)
         .def("OnMediaAccessChange",     &CefDisplayHandler::OnMediaAccessChange)
         .def("OnContentsBoundsChange",  &CefDisplayHandler::OnContentsBoundsChange)
         .def("GetRootWindowScreenRect", &CefDisplayHandler::GetRootWindowScreenRect)
-        .def("OnCursorChange",          [](CefDisplayHandler& self, CefRefPtr<CefBrowser> browser,
-                                           std::optional<CefCursorHandle> cursor, cef_cursor_type_t type,
-                                           const CefCursorInfo& custom_cursor_info)
-        {
-            return self.OnCursorChange(browser, cursor.value_or(CefCursorHandle()), type, custom_cursor_info);
-        });
+        .def(
+            "OnCursorChange",
+            [](CefDisplayHandler&             self,
+               CefRefPtr<CefBrowser>          browser,
+               std::optional<CefCursorHandle> cursor,
+               cef_cursor_type_t              type,
+               const CefCursorInfo&           custom_cursor_info)
+            {
+                return self.OnCursorChange(
+                    browser,
+                    cursor.value_or(CefCursorHandle()),
+                    type,
+                    custom_cursor_info);
+            });
 }

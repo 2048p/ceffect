@@ -10,8 +10,11 @@ BindCefSharedProcessMessageBuilder(py::module_& m)
 {
     py::class_<CefSharedProcessMessageBuilder, CefRefPtr<CefSharedProcessMessageBuilder>>(
         m, "CefSharedProcessMessageBuilder", py::buffer_protocol())
-        .def_buffer(CefPyBufferOf(&CefSharedProcessMessageBuilder::Memory, &CefSharedProcessMessageBuilder::Size, false,
-                                  "invalid builder"))
+        .def_buffer(CefPyBufferOf(
+            &CefSharedProcessMessageBuilder::Memory,
+            &CefSharedProcessMessageBuilder::Size,
+            false,
+            "invalid builder"))
         .def_static("Create", &CefSharedProcessMessageBuilder::Create)
         .def("IsValid",       &CefSharedProcessMessageBuilder::IsValid)
         .def("Size",          &CefSharedProcessMessageBuilder::Size)
