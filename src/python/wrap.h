@@ -138,11 +138,15 @@ struct CefPyArgument<CefRefPtr<T>&> : CefPyArgumentAs<CefPyRefPtr&, CefPyRefPtrA
 
 template <class T>
     requires kIsCefPyContainer<T>
-struct CefPyArgument<T&> : CefPyArgumentAs<typename CefPyContainerArgument<T>::Python, CefPyContainerArgument<T>>
+struct CefPyArgument<T&>
+    : CefPyArgumentAs<
+          typename CefPyContainerArgument<T>::Python,
+          CefPyContainerArgument<T>>
 {
 };
 
-// Keeps the GIL during the call, CefPyWrap<pybind11::gil_scoped_release> releases it.
+// Keeps the GIL during the call, CefPyWrap<pybind11::gil_scoped_release>
+// releases it.
 struct CefPyNoGuard
 {
 };
@@ -155,14 +159,16 @@ CefPyFinish(T& argument)
         argument.Finish();
 }
 
-// Translates the arguments, calls CEF and writes what it gave back to Python's objects.
+// Translates the arguments, calls CEF and writes what it gave back to
+// Python's objects.
 template <class Guard, class Return, class... Args, class Function>
 Return
 CefPyInvoke(Function&& function, typename CefPyArgument<Args>::Type&... args)
 {
     CefPyCheckBufferSizes(args...);
 
-    std::tuple<decltype(CefPyArgument<Args>::Pass(args))...> passed(CefPyArgument<Args>::Pass(args)...);
+    std::tuple<decltype(CefPyArgument<Args>::Pass(args))...> passed(
+        CefPyArgument<Args>::Pass(args)...);
 
     auto call = [&]() -> Return
     {
@@ -170,7 +176,10 @@ CefPyInvoke(Function&& function, typename CefPyArgument<Args>::Type&... args)
         return std::apply(std::forward<Function>(function), std::move(passed));
     };
 
-    auto finish = [&] { std::apply([](auto&... arguments) { (CefPyFinish(arguments), ...); }, passed); };
+    auto finish = [&]
+    {
+        std::apply([](auto&... arguments) { (CefPyFinish(arguments), ...); }, passed);
+    };
 
     if constexpr (std::is_void_v<Return>)
     {

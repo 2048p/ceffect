@@ -38,7 +38,9 @@ BindCefRequest(py::module_& m)
         .def("GetTransitionType",       &CefRequest::GetTransitionType)
         .def("GetIdentifier",           &CefRequest::GetIdentifier);
 
-    request.attr("HeaderMap")      = list[builtins.attr("tuple")[py::make_tuple(builtins.attr("str"), builtins.attr("str"))]];
+    request.attr("HeaderMap")      = list[builtins.attr("tuple")[py::make_tuple(
+        builtins.attr("str"),
+        builtins.attr("str"))]];
     request.attr("ReferrerPolicy") = m.attr("cef_referrer_policy_t");
     request.attr("ResourceType")   = m.attr("cef_resource_type_t");
     request.attr("TransitionType") = m.attr("cef_transition_type_t");

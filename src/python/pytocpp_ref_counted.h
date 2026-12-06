@@ -71,7 +71,10 @@ protected:
     CefPyResult<Return>
     Override(const char* name, Args&&... args) const
     {
-        return CefPyCallOverride<Return>(static_cast<const T*>(this), name, std::forward<Args>(args)...);
+        return CefPyCallOverride<Return>(
+            static_cast<const T*>(this),
+            name,
+            std::forward<Args>(args)...);
     }
 
 private:

@@ -77,7 +77,9 @@ BindCefDOM(py::module_& m)
         .def("GetElementInnerText",       &CefDOMNode::GetElementInnerText)
         .def("GetElementBounds",          &CefDOMNode::GetElementBounds);
 
-    node.attr("AttributeMap")    = builtins.attr("dict")[py::make_tuple(builtins.attr("str"), builtins.attr("str"))];
+    node.attr("AttributeMap")    = builtins.attr("dict")[py::make_tuple(
+        builtins.attr("str"),
+        builtins.attr("str"))];
     node.attr("Type")            = m.attr("cef_dom_node_type_t");
     node.attr("FormControlType") = m.attr("cef_dom_form_control_type_t");
 }

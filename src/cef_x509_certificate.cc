@@ -35,5 +35,6 @@ BindCefX509Certificate(py::module_& m)
         .def("GetDEREncodedIssuerChain", CefPyWrap(&CefX509Certificate::GetDEREncodedIssuerChain))
         .def("GetPEMEncodedIssuerChain", CefPyWrap(&CefX509Certificate::GetPEMEncodedIssuerChain));
 
-    certificate.attr("IssuerChainBinaryList") = py::module_::import("builtins").attr("list")[m.attr("CefBinaryValue")];
+    certificate.attr("IssuerChainBinaryList") = py::module_::import("builtins")
+        .attr("list")[m.attr("CefBinaryValue")];
 }

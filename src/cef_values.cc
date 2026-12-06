@@ -38,7 +38,12 @@ BindCefValues(py::module_& m)
         CefRefPtr<CefBinaryValue>>(m, "CefBinaryValue", py::buffer_protocol())
         .def_buffer([](CefBinaryValue& self)
         {
-            return py::buffer_info(const_cast<void*>(self.GetRawData()), 1, "B", static_cast<py::ssize_t>(self.GetSize()), true);
+            return py::buffer_info(
+                const_cast<void*>(self.GetRawData()),
+                1,
+                "B",
+                static_cast<py::ssize_t>(self.GetSize()),
+                true);
         })
         .def_static("Create", CefPyWrap(&CefBinaryValue::Create))
         .def("IsValid",       &CefBinaryValue::IsValid)
