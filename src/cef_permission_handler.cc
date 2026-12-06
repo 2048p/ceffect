@@ -45,7 +45,8 @@ BindCefPermissionHandler(py::module_& m)
     py::class_<CefPermissionPromptCallback, CefRefPtr<CefPermissionPromptCallback>>(m, "CefPermissionPromptCallback")
         .def("Continue", &CefPermissionPromptCallback::Continue);
 
-    py::class_<CefPermissionHandler, CefPermissionHandlerPyToCpp, CefRefPtr<CefPermissionHandler>>(m, "CefPermissionHandler")
+    py::class_<CefPermissionHandler, CefPermissionHandlerPyToCpp, CefRefPtr<CefPermissionHandler>>(
+        m, "CefPermissionHandler")
         .def(py::init<>())
         .def("OnRequestMediaAccessPermission", &CefPermissionHandler::OnRequestMediaAccessPermission)
         .def("OnShowPermissionPrompt",         &CefPermissionHandler::OnShowPermissionPrompt)

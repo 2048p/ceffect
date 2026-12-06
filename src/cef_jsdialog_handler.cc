@@ -44,7 +44,8 @@ BindCefJSDialogHandler(py::module_& m)
     py::class_<CefJSDialogCallback, CefRefPtr<CefJSDialogCallback>>(m, "CefJSDialogCallback")
         .def("Continue", &CefJSDialogCallback::Continue);
 
-    py::class_<CefJSDialogHandler, CefJSDialogHandlerPyToCpp, CefRefPtr<CefJSDialogHandler>> handler(m, "CefJSDialogHandler");
+    py::class_<CefJSDialogHandler, CefJSDialogHandlerPyToCpp, CefRefPtr<CefJSDialogHandler>> handler(
+        m, "CefJSDialogHandler");
 
     handler
         .def(py::init<>())

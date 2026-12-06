@@ -5,6 +5,20 @@
 
 #include "include/cef_command_line.h"
 
+static void
+InitFromArgv(CefCommandLine& self, int argc, const std::vector<std::string>& argv)
+{
+    if (argc < 0 || static_cast<size_t>(argc) > argv.size())
+        throw py::value_error("argc is out of argv's range");
+
+    std::vector<const char*> pointers;
+
+    for (const std::string& argument : argv)
+        pointers.push_back(argument.c_str());
+
+    self.InitFromArgv(argc, pointers.data());
+}
+
 void
 BindCefCommandLine(py::module_& m)
 {

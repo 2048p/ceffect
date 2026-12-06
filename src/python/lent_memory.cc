@@ -7,6 +7,8 @@
 
 #include <map>
 
+namespace py = pybind11;
+
 struct CefPyLentMemory
 {
     PyObject_HEAD

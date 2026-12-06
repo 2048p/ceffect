@@ -17,6 +17,25 @@ GetStackCanary()
     return canary;
 }
 
+static void
+FlushPythonStreams()
+{
+    for (const char* name : {"stdout", "stderr"})
+    {
+        PyObject* stream = PySys_GetObject(name);
+
+        if (!stream || stream == Py_None)
+            continue;
+
+        PyObject* result = PyObject_CallMethod(stream, "flush", nullptr);
+
+        if (result)
+            Py_DECREF(result);
+        else
+            PyErr_Clear();
+    }
+}
+
 // The zygote and its children can come back with a stack canary of their own, Python's frames
 // would fail their check on return.
 NO_STACK_PROTECTOR int
@@ -32,17 +51,7 @@ CefPyExecuteProcess(const CefMainArgs& args, CefRefPtr<CefApp> application, void
 
     if (getpid() != process || GetStackCanary() != canary)
     {
-        for (const char* name : {"stdout", "stderr"})
-        {
-            PyObject* stream = PySys_GetObject(name);
-            PyObject* result = stream && stream != Py_None ? PyObject_CallMethod(stream, "flush", nullptr) : nullptr;
-
-            if (result)
-                Py_DECREF(result);
-            else
-                PyErr_Clear();
-        }
-
+        FlushPythonStreams();
         _exit(exit_code);
     }
 

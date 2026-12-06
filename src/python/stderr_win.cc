@@ -9,37 +9,45 @@
 #include <io.h>
 
 #include <string>
+#include <vector>
+
+#include "subprocess/environment_win.h"
 
 namespace py = pybind11;
+
+// The browser process's |handle| as one of this process, nullptr when it can't be.
+static HANDLE
+DuplicateBrowserHandle(DWORD browser, HANDLE handle)
+{
+    HANDLE process   = OpenProcess(PROCESS_DUP_HANDLE, FALSE, browser);
+    HANDLE duplicate = nullptr;
+
+    if (!process)
+        return nullptr;
+
+    DuplicateHandle(process, handle, GetCurrentProcess(), &duplicate, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    CloseHandle(process);
+    return duplicate;
+}
 
 py::object
 CefPyGetBrowserStderr()
 {
-    std::wstring value(64, L'\0');
-    value.resize(GetEnvironmentVariableW(L"CEFFECT_STDERR", value.data(), static_cast<DWORD>(value.size())));
+    std::vector<std::wstring> fields = Split(GetEnvironment(kStderrVariable), L'|');
 
-    size_t separator = value.find(L'|');
-
-    if (separator == std::wstring::npos)
+    if (fields.size() != 2)
         return py::none();
 
-    HANDLE browser   = OpenProcess(PROCESS_DUP_HANDLE, FALSE, std::stoul(value.substr(0, separator)));
-    HANDLE source    = reinterpret_cast<HANDLE>(std::stoull(value.substr(separator + 1)));
-    HANDLE duplicate = nullptr;
+    HANDLE handle = DuplicateBrowserHandle(std::stoul(fields[0]), reinterpret_cast<HANDLE>(std::stoull(fields[1])));
 
-    if (!browser)
+    if (!handle)
         return py::none();
 
-    BOOL duplicated = DuplicateHandle(browser, source, GetCurrentProcess(), &duplicate, 0, FALSE, DUPLICATE_SAME_ACCESS);
-    CloseHandle(browser);
-
-    int descriptor = duplicated ? _open_osfhandle(reinterpret_cast<intptr_t>(duplicate), _O_WRONLY) : -1;
+    int descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_WRONLY);
 
     if (descriptor < 0)
     {
-        if (duplicated)
-            CloseHandle(duplicate);
-
+        CloseHandle(handle);
         return py::none();
     }
 

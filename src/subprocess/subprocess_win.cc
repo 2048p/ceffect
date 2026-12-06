@@ -227,22 +227,60 @@ CreateVersionInfo(const cef_version_info_t* version_info)
 {
     ScopedPyObject cef(PyImport_ImportModule("cef"));
 
-    Py_ssize_t position = 0;
-    PyObject*  name     = nullptr;
-    PyObject*  value    = nullptr;
+    if (!cef)
+        return nullptr;
 
-    while (info && values && PyDict_Next(values, &position, &name, &value))
-    {
-        if (PyObject_SetAttr(info, name, value) < 0)
-            Py_CLEAR(info);
-    }
+    ScopedPyObject info(PyObject_CallMethod(cef.get(), "cef_version_info_t", nullptr));
+    PyObject*      self = info.get();
 
-    if (!values)
-        Py_CLEAR(info);
+    if (!self ||
+        !SetAttribute(self, "size",                 PyLong_FromSize_t(version_info->size)) ||
+        !SetAttribute(self, "cef_version_major",    PyLong_FromLong(version_info->cef_version_major)) ||
+        !SetAttribute(self, "cef_version_minor",    PyLong_FromLong(version_info->cef_version_minor)) ||
+        !SetAttribute(self, "cef_version_patch",    PyLong_FromLong(version_info->cef_version_patch)) ||
+        !SetAttribute(self, "cef_commit_number",    PyLong_FromLong(version_info->cef_commit_number)) ||
+        !SetAttribute(self, "chrome_version_major", PyLong_FromLong(version_info->chrome_version_major)) ||
+        !SetAttribute(self, "chrome_version_minor", PyLong_FromLong(version_info->chrome_version_minor)) ||
+        !SetAttribute(self, "chrome_version_build", PyLong_FromLong(version_info->chrome_version_build)) ||
+        !SetAttribute(self, "chrome_version_patch", PyLong_FromLong(version_info->chrome_version_patch)) ||
+        !SetAttribute(self, "sandbox_compat_hash",  PyUnicode_FromString(version_info->sandbox_compat_hash)))
+        return nullptr;
 
-    Py_XDECREF(values);
-    Py_XDECREF(cef);
     return info;
+}
+
+// SystemExit exits here.
+static int
+PrintException()
+{
+    PyErr_Print();
+    return 1;
+}
+
+// The module's RunWinMain, called like bootstrap.exe calls a C++ app's.
+static int
+CallRunWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int nCmdShow, void* sandbox_info,
+               cef_version_info_t* version_info)
+{
+    ScopedPyObject module = ImportMain(python.main);
+
+    if (!module)
+        return PrintException();
+
+    ScopedPyObject sandbox = CreateSandboxInfo(sandbox_info);
+    ScopedPyObject info    = sandbox ? CreateVersionInfo(version_info) : nullptr;
+
+    if (!info)
+        return PrintException();
+
+    ScopedPyObject result(PyObject_CallMethod(module.get(), "RunWinMain", "NuiOO", PyLong_FromVoidPtr(hInstance),
+                                              lpCmdLine, nCmdShow, sandbox.get(), info.get()));
+    long           exit_code = result ? PyLong_AsLong(result.get()) : 1;
+
+    if (PyErr_Occurred())
+        return PrintException();
+
+    return static_cast<int>(exit_code);
 }
 
 // The browser process runs here too, like bootstrap.exe calls a C++ app's DLL the module's RunWinMain runs.
@@ -253,28 +291,7 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
     if (!StartPython(python, false))
         return 1;
 
-    PyObject* name    = PyUnicode_FromWideChar(python.main.c_str(), -1);
-    PyObject* module  = name ? PyImport_Import(name) : nullptr;
-    PyObject* sandbox = sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_BuildValue("");
-    PyObject* info    = module && sandbox && SetMainFile(module) ? CreateVersionInfo(version_info) : nullptr;
-    PyObject* result  = info ? PyObject_CallMethod(module, "RunWinMain", "NuiOO", PyLong_FromVoidPtr(hInstance),
-                                                   lpCmdLine, nCmdShow, sandbox, info)
-                             : nullptr;
-
-    int exit_code = result ? PyLong_AsLong(result) : 1;
-
-    // SystemExit exits here.
-    if (PyErr_Occurred())
-    {
-        exit_code = 1;
-        PyErr_Print();
-    }
-
-    Py_XDECREF(result);
-    Py_XDECREF(info);
-    Py_XDECREF(sandbox);
-    Py_XDECREF(module);
-    Py_XDECREF(name);
+    int exit_code = CallRunWinMain(python, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
 
     if (Py_FinalizeEx() < 0)
         return 120;
@@ -286,15 +303,15 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
 int
 RunWinMain(HINSTANCE hInstance, LPTSTR lpCmdLine, int nCmdShow, void* sandbox_info, cef_version_info_t* version_info)
 {
-    if (GetEnvironment(L"CEFFECT_BOOTSTRAP").empty() && GetEnvironment(L"CEFFECT_SUBPROCESS").empty())
+    if (GetEnvironment(kBootstrapVariable).empty() && GetEnvironment(kSubprocessVariable).empty())
         LoadSharedEnvironment();
 
-    Python module = GetPython(GetEnvironment(L"CEFFECT_BOOTSTRAP"));
+    Python module = GetPython(kBootstrapVariable);
 
     if (!module.main.empty())
         return RunModuleWinMain(module, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
 
-    Python script = GetPython(GetEnvironment(L"CEFFECT_SUBPROCESS"));
+    Python script = GetPython(kSubprocessVariable);
 
     if (!script.main.empty())
         return RunMainScript(script);

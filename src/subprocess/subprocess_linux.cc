@@ -11,11 +11,12 @@
 #include <vector>
 
 #include "include/base/cef_compiler_specific.h"
+#include "environment_linux.h"
 
 void*
 LoadLibcef()
 {
-    const char* path = std::getenv("CEFFECT_LIBCEF");
+    const char* path = std::getenv(kLibcefVariable);
 
     return path ? dlopen(path, RTLD_NOW) : nullptr;
 }
@@ -54,7 +55,7 @@ RunMainScript(const std::string& python, int argc, char* argv[])
 NO_STACK_PROTECTOR int
 main(int argc, char* argv[])
 {
-    const char* python = std::getenv("CEFFECT_SUBPROCESS");
+    const char* python = std::getenv(kSubprocessVariable);
 
     if (!python)
     {

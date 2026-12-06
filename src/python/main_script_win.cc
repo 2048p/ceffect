@@ -10,29 +10,45 @@
 #include <cstdint>
 #include <string>
 
-#include "subprocess/shared_environment_win.h"
+#include "subprocess/environment_win.h"
 
 namespace py = pybind11;
 
 using String = std::filesystem::path::string_type;
 
+static std::wstring
+GetModulePath(HMODULE module)
+{
+    std::wstring path(32768, L'\0');
+    path.resize(GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size())));
+    return path;
+}
+
+// The DLL of this Python, the one with Py_IsInitialized.
+static std::wstring
+GetPythonDll()
+{
+    HMODULE python = nullptr;
+
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       reinterpret_cast<LPCWSTR>(&Py_IsInitialized), &python);
+
+    return GetModulePath(python);
+}
+
 String
 CefPyGetSubprocessPath()
 {
-    std::filesystem::path module    = py::module_::import("cef._cef").attr("__file__").cast<String>();
-    std::filesystem::path bootstrap = module.replace_filename("bootstrap.exe");
-
-    String executable(32768, L'\0');
-    executable.resize(GetModuleFileNameW(nullptr, executable.data(), static_cast<DWORD>(executable.size())));
+    std::filesystem::path module  = py::module_::import("cef._cef").attr("__file__").cast<String>();
+    std::filesystem::path package = module.parent_path();
+    std::error_code       error;
 
     // Run by bootstrap.exe already, CEF launches it again like it does a C++ app built with the sandbox.
-    std::error_code error;
-
-    if (std::filesystem::equivalent(executable, bootstrap, error))
+    if (std::filesystem::equivalent(GetModulePath(nullptr), package / "bootstrap.exe", error))
         return {};
 
     // bootstrap.exe under ceffect.dll's name, launched by python.exe it gets no --module to find the DLL by.
-    return module.replace_filename("ceffect.exe").native();
+    return (package / "ceffect.exe").native();
 }
 
 static void
@@ -43,21 +59,12 @@ ExportPython()
     if (script.empty())
         return;
 
-    String  executable = py::module_::import("sys").attr("executable").cast<String>();
-    HMODULE python     = nullptr;
-
-    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                       reinterpret_cast<LPCWSTR>(&Py_IsInitialized), &python);
-
-    std::wstring dll(32768, L'\0');
-    dll.resize(GetModuleFileNameW(python, dll.data(), static_cast<DWORD>(dll.size())));
-
-    // Python's sys.path[0], bootstrap.exe runs in its own directory.
+    // Python's sys.path[0], the executable runs in its own directory.
     std::filesystem::path directory = script.starts_with(L"-m ") ? std::filesystem::current_path()
                                                                  : std::filesystem::path(script).parent_path();
-    std::wstring          value     = dll + L"|" + executable + L"|" + directory.native() + L"|" + script;
+    String                executable = py::module_::import("sys").attr("executable").cast<String>();
 
-    SetEnvironmentVariableW(L"CEFFECT_SUBPROCESS", value.c_str());
+    SetEnvironmentVariableW(kSubprocessVariable, ToString({GetPythonDll(), executable, directory.native(), script}).c_str());
 }
 
 // Kept open until this process exits, the file goes with it.
@@ -70,10 +77,9 @@ ShareEnvironment()
 
     std::wstring environment;
 
-    for (const wchar_t* name : {L"CEFFECT_BOOTSTRAP", L"CEFFECT_SUBPROCESS", L"CEFFECT_STDERR"})
+    for (const wchar_t* name : {kBootstrapVariable, kSubprocessVariable, kStderrVariable})
     {
-        std::wstring value(32768, L'\0');
-        value.resize(GetEnvironmentVariableW(name, value.data(), static_cast<DWORD>(value.size())));
+        std::wstring value = GetEnvironment(name);
 
         if (!value.empty())
             environment += name + (L"=" + value) + L'\0';
@@ -93,7 +99,7 @@ CefPyExportMainScript()
     std::wstring process = std::to_wstring(GetCurrentProcessId());
     std::wstring error   = std::to_wstring(reinterpret_cast<std::uintptr_t>(GetStdHandle(STD_ERROR_HANDLE)));
 
-    SetEnvironmentVariableW(L"CEFFECT_STDERR", (process + L"|" + error).c_str());
+    SetEnvironmentVariableW(kStderrVariable, (process + L"|" + error).c_str());
 
     ExportPython();
     ShareEnvironment();

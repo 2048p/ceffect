@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include "include/cef_api_hash.h"
+#include "subprocess/environment_linux.h"
 
 namespace py = pybind11;
 
@@ -29,7 +30,7 @@ CefPyExportMainScript()
     Dl_info libcef;
     dladdr(reinterpret_cast<void*>(&cef_api_hash), &libcef);
 
-    setenv("CEFFECT_LIBCEF", std::filesystem::absolute(libcef.dli_fname).c_str(), 1);
+    setenv(kLibcefVariable, std::filesystem::absolute(libcef.dli_fname).c_str(), 1);
 
     String script = CefPyGetMainScript();
 
@@ -38,5 +39,5 @@ CefPyExportMainScript()
 
     String executable = py::module_::import("sys").attr("executable").cast<String>();
 
-    setenv("CEFFECT_SUBPROCESS", (executable + "|" + script).c_str(), 1);
+    setenv(kSubprocessVariable, (executable + "|" + script).c_str(), 1);
 }
