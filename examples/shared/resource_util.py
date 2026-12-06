@@ -1,4 +1,4 @@
-# Copyright (c) 2026 mrcingo. All rights reserved. Use of this source code is
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
 # C++ builds the resources into the executable on Windows and reads them from
@@ -14,11 +14,11 @@ import cef
 kTestOrigin = 'https://example.com/'
 
 
-# Returns the directory containing resource files: the resources/ folder of the
-# example being run.
+# Returns the directory containing resource files: the resources/ folder next to
+# the example being run, like C++ finds them next to its executable.
 def GetResourceDir() -> str | None:
-    main = getattr(sys.modules['__main__'], '__file__', None)
-    return str(Path(main).parent / 'resources') if main else None
+    main = Path(sys.argv[0])
+    return str(main.parent / 'resources') if main.is_file() else None
 
 
 def GetUrlWithoutQueryOrFragment(url: str) -> str:
