@@ -1,11 +1,16 @@
 ceffect
 =======
 
-Bindings for the `Chromium Embedded Framework <https://github.com/chromiumembedded/cef>`_ (CEF) in Python.
-Installed as ``ceffect``, imported as ``cef``.
+The `Chromium Embedded Framework <https://github.com/chromiumembedded/cef>`_ (CEF) in Python.
 
-The API is a 1 to 1 translation of CEF: same names, same signatures and the same documentation,
-so the `CEF docs <https://cef-builds.spotifycdn.com/docs/stable.html>`_ apply directly.
+Key features
+------------
+
+- Same API as CEF, so the `CEF docs <https://cef-builds.spotifycdn.com/docs/stable.html>`_ apply directly.
+- Fully typed.
+- Sandboxed, like a C++ CEF app.
+- Windows and Linux, Python 3.10 to 3.15.
+- `Examples <examples>`_, including CEF's own.
 
 Installing
 ----------
@@ -15,15 +20,10 @@ Installing
     pip install ceffect
     python -m cef install
 
-.. note::
-
-    CEF is too big for PyPI. ``python -m cef install`` downloads it into the package, ``python -m cef uninstall``
-    removes it.
+The second command downloads CEF, which is too big for PyPI.
 
 Example
 -------
-
-A window with a page in it, saved as ``example.py``:
 
 .. code:: py
 
@@ -82,66 +82,35 @@ A window with a page in it, saved as ``example.py``:
     else:
         sys.exit(main(cef.CefMainArgs(len(sys.argv), sys.argv), None))
 
-.. code:: sh
-
-    python example.py
-
-.. note::
-
-    Like a C++ CEF app, every process (renderer, GPU...) runs the script again, ``CefExecuteProcess`` is where
-    those end. On Windows the sandbox needs CEF's ``bootstrap.exe`` as the executable: ``Bootstrap('example')`` runs
-    it, and it calls ``RunWinMain`` of the module with that name (the file's) in every process.
-
-.. tip::
-
-    `examples/ <examples>`_ has CEF's own examples ported file by file, starting with
-    `cefsimple <examples/cefsimple>`_.
-
 Linux
 -----
 
-x64 with X11 (Wayland desktops run it through XWayland). CEF needs a few of the desktop's libraries, most
-desktops already have them:
+Most desktops already have what CEF needs. If not:
 
 .. code:: sh
 
-    # Debian, Ubuntu, Pop!_OS, Mint (libasound2t64 instead of libasound2 since Ubuntu 24.04)
+    # Debian, Ubuntu (libasound2t64 on Ubuntu 24.04+)
     sudo apt install ca-certificates libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libpango-1.0-0 libcairo2 libasound2
-    # Fedora, RHEL, Rocky, Alma
+
+    # Fedora
     sudo dnf install nss at-spi2-atk cups-libs mesa-libgbm libxkbcommon libXcomposite libXdamage libXrandr pango cairo alsa-lib
-    # Arch, Manjaro
+
+    # Arch
     sudo pacman -S --needed nss at-spi2-core libcups mesa libxkbcommon libxcomposite libxdamage libxrandr pango cairo alsa-lib
 
-.. note::
+On Ubuntu 23.10+, if CEF stops with a ``chrome-sandbox`` error, run:
 
-    Ubuntu 23.10 and later only let apps with an AppArmor profile use Chromium's sandbox. Without one CEF falls back
-    to its ``chrome-sandbox`` and stops until root owns it with mode 4755, the error has its path:
+.. code:: sh
 
-    .. code:: sh
-
-        sudo chown root:root path/to/cef/chrome-sandbox
-        sudo chmod 4755 path/to/cef/chrome-sandbox
+    sudo chown root:root path/to/cef/chrome-sandbox
+    sudo chmod 4755 path/to/cef/chrome-sandbox
 
 Building
 --------
 
-.. note::
-
-    Requires `uv <https://docs.astral.sh/uv/>`_ and a C++ compiler: the Visual Studio Build Tools with the C++
-    workload on Windows, GCC on Linux.
+Needs `uv <https://docs.astral.sh/uv/>`_ and a C++ compiler (Visual Studio Build Tools on Windows, GCC on Linux).
 
 .. code:: sh
 
     uv sync
     uv run python -m examples.cefsimple
-
-The wheels for PyPI leave CEF out:
-
-.. code:: sh
-
-    uvx cibuildwheel --platform windows
-    uvx cibuildwheel --platform linux
-
-.. note::
-
-    Linux's wheels are built in the manylinux image, which needs Docker.
