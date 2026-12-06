@@ -53,7 +53,7 @@ public:
     void
     Finish()
     {
-        target_.Set(pybind11::cast(value_));
+        target_.value = pybind11::cast(value_);
     }
 
 private:

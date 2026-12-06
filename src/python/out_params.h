@@ -4,11 +4,9 @@
 #pragma once
 
 #include <pybind11/pybind11.h>
-#include <pybind11/gil_safe_call_once.h>
 
 #include <cstdint>
 #include <type_traits>
-#include <utility>
 
 #include "include/cef_base.h"
 #include "python/type_casters.h"
@@ -40,17 +38,10 @@ namespace pybind11::detail
 template <class T>
 struct CefPyCType
 {
-    static pybind11::handle
+    static pybind11::object
     Type()
     {
-        PYBIND11_CONSTINIT static pybind11::gil_safe_call_once_and_store<pybind11::object> storage;
-
-        return storage
-            .call_once_and_store_result([]() -> pybind11::object
-            {
-                return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
-            })
-            .get_stored();
+        return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
     }
 
     operator T&() const
@@ -69,12 +60,6 @@ struct CefPyCType
 // A CefString& out-parameter, Python sets |value| and CEF gets it back.
 struct CefPyString
 {
-    CefPyString() = default;
-
-    explicit CefPyString(const CefString& value) : string(value)
-    {
-    }
-
     operator CefString&()
     {
         return string;
@@ -84,37 +69,16 @@ struct CefPyString
 };
 
 // A CefRefPtr<T>& out-parameter, Python sets |value| and CEF gets it back.
-class CefPyRefPtr
+struct CefPyRefPtr
 {
-public:
-    CefPyRefPtr() = default;
-
-    explicit CefPyRefPtr(pybind11::object value) : value_(std::move(value))
-    {
-    }
-
-    pybind11::object
-    Get() const
-    {
-        return value_ ? value_ : pybind11::none();
-    }
-
-    void
-    Set(pybind11::handle value)
-    {
-        value_ = pybind11::reinterpret_borrow<pybind11::object>(value);
-    }
-
     template <class T>
     CefRefPtr<T>
     As() const
     {
-        pybind11::object value = Get();
         return value.is_none() ? nullptr : value.cast<CefRefPtr<T>>();
     }
 
-private:
-    pybind11::object value_;
+    pybind11::object value = pybind11::none();
 };
 
 template <class T>
@@ -138,9 +102,9 @@ public:
         if constexpr (std::is_arithmetic_v<T>)
             return CefPyCType<T>::Type()(target_);
         else if constexpr (std::is_same_v<T, CefString>)
-            return pybind11::cast(CefPyString(target_));
+            return pybind11::cast(CefPyString{target_});
         else if constexpr (kIsCefRefPtr<T>)
-            return pybind11::cast(CefPyRefPtr(pybind11::cast(target_)));
+            return pybind11::cast(CefPyRefPtr{pybind11::cast(target_)});
         else
             return pybind11::cast(target_, pybind11::return_value_policy::copy);
     }
