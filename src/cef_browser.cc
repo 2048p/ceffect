@@ -21,9 +21,18 @@ class CefNavigationEntryVisitorPyToCpp : public CefPyToCppRefCounted<CefNavigati
 {
 public:
     bool
-    Visit(CefRefPtr<CefNavigationEntry> entry, bool current, int index, int total) override
+    Visit(CefRefPtr<CefNavigationEntry> entry,
+          bool                          current,
+          int                           index,
+          int                           total) override
     {
-        return Override<bool>("Visit", entry, current, index, total).value_or(false);
+        return Override<bool>(
+            "Visit",
+            entry,
+            current,
+            index,
+            total)
+            .value_or(false);
     }
 };
 
@@ -41,7 +50,9 @@ class CefDownloadImageCallbackPyToCpp : public CefPyToCppRefCounted<CefDownloadI
 {
 public:
     void
-    OnDownloadImageFinished(const CefString& image_url, int http_status_code, CefRefPtr<CefImage> image) override
+    OnDownloadImageFinished(const CefString&    image_url,
+                            int                 http_status_code,
+                            CefRefPtr<CefImage> image) override
     {
         Override("OnDownloadImageFinished", image_url, http_status_code, image);
     }
@@ -50,21 +61,33 @@ public:
 void
 BindCefBrowser(py::module_& m)
 {
-    py::class_<CefRunFileDialogCallback, CefRunFileDialogCallbackPyToCpp, CefRefPtr<CefRunFileDialogCallback>>(
+    py::class_<
+        CefRunFileDialogCallback,
+        CefRunFileDialogCallbackPyToCpp,
+        CefRefPtr<CefRunFileDialogCallback>>(
         m, "CefRunFileDialogCallback")
         .def(py::init<>())
         .def("OnFileDialogDismissed", &CefRunFileDialogCallback::OnFileDialogDismissed);
 
-    py::class_<CefNavigationEntryVisitor, CefNavigationEntryVisitorPyToCpp, CefRefPtr<CefNavigationEntryVisitor>>(
+    py::class_<
+        CefNavigationEntryVisitor,
+        CefNavigationEntryVisitorPyToCpp,
+        CefRefPtr<CefNavigationEntryVisitor>>(
         m, "CefNavigationEntryVisitor")
         .def(py::init<>())
         .def("Visit", &CefNavigationEntryVisitor::Visit);
 
-    py::class_<CefPdfPrintCallback, CefPdfPrintCallbackPyToCpp, CefRefPtr<CefPdfPrintCallback>>(m, "CefPdfPrintCallback")
+    py::class_<
+        CefPdfPrintCallback,
+        CefPdfPrintCallbackPyToCpp,
+        CefRefPtr<CefPdfPrintCallback>>(m, "CefPdfPrintCallback")
         .def(py::init<>())
         .def("OnPdfPrintFinished", &CefPdfPrintCallback::OnPdfPrintFinished);
 
-    py::class_<CefDownloadImageCallback, CefDownloadImageCallbackPyToCpp, CefRefPtr<CefDownloadImageCallback>>(
+    py::class_<
+        CefDownloadImageCallback,
+        CefDownloadImageCallbackPyToCpp,
+        CefRefPtr<CefDownloadImageCallback>>(
         m, "CefDownloadImageCallback")
         .def(py::init<>())
         .def("OnDownloadImageFinished", &CefDownloadImageCallback::OnDownloadImageFinished);
