@@ -59,7 +59,7 @@ main(int argc, char* argv[])
     if (!python)
     {
         cef_main_args_t main_args{argc, argv};
-        return RunCefSubprocess(&main_args);
+        return RunCefSubprocess(&main_args, nullptr);
     }
 
     return RunMainScript(python, argc, argv);

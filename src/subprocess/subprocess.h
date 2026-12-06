@@ -14,4 +14,4 @@ GetLibcefFunction(void* libcef, const char* name);
 
 // CEF's own subprocess, through libcef's C API like CefExecuteProcess.
 int
-RunCefSubprocess(cef_main_args_t* main_args);
+RunCefSubprocess(cef_main_args_t* main_args, void* windows_sandbox_info);

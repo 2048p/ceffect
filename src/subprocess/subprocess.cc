@@ -8,7 +8,7 @@
 
 // The zygote's children return through here with a stack canary of their own.
 NO_STACK_PROTECTOR int
-RunCefSubprocess(cef_main_args_t* main_args)
+RunCefSubprocess(cef_main_args_t* main_args, void* windows_sandbox_info)
 {
     void* libcef = LoadLibcef();
 
@@ -21,5 +21,5 @@ RunCefSubprocess(cef_main_args_t* main_args)
 
     api_hash(CEF_API_VERSION, 0);
 
-    return execute_process(main_args, nullptr, nullptr);
+    return execute_process(main_args, nullptr, windows_sandbox_info);
 }

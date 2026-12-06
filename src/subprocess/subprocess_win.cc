@@ -4,25 +4,66 @@
 #include "subprocess.h"
 
 #include <windows.h>
+#include <shellapi.h>
 
-#include <Python.h>
+#include <pybind11/embed.h>
 
+#include <cstdint>
 #include <string>
 #include <vector>
+
+#include "include/cef_sandbox_win.h"
+
+namespace py = pybind11;
+
+// The browser process's Python: its DLL, executable and what it runs, a script or "-m <module>".
+struct Python
+{
+    std::wstring dll;
+    std::wstring executable;
+    std::wstring main;
+};
+
+static Python
+GetPython(const wchar_t* variable)
+{
+    std::wstring value(32768, L'\0');
+    value.resize(GetEnvironmentVariableW(variable, value.data(), static_cast<DWORD>(value.size())));
+
+    size_t first  = value.find(L'|');
+    size_t second = value.find(L'|', first + 1);
+
+    if (second == std::wstring::npos)
+        return {};
+
+    return {value.substr(0, first), value.substr(first + 1, second - first - 1), value.substr(second + 1)};
+}
+
+// bootstrap.exe's, this DLL has no __wargv of its own.
+static std::vector<std::wstring>
+GetArguments()
+{
+    int     count     = 0;
+    LPWSTR* arguments = CommandLineToArgvW(GetCommandLineW(), &count);
+
+    std::vector<std::wstring> result(arguments, arguments + count);
+    LocalFree(arguments);
+    return result;
+}
 
 void*
 LoadLibcef()
 {
     std::wstring_view argument = L"--libcef-path=";
-    const wchar_t*    path     = nullptr;
+    std::wstring      path;
 
-    for (int i = 1; i < __argc; ++i)
+    for (const std::wstring& value : GetArguments())
     {
-        if (std::wstring_view(__wargv[i]).starts_with(argument))
-            path = __wargv[i] + argument.size();
+        if (value.starts_with(argument))
+            path = value.substr(argument.size());
     }
 
-    return path ? LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH) : LoadLibraryW(L"libcef.dll");
+    return path.empty() ? LoadLibraryW(L"libcef.dll") : LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 }
 
 void*
@@ -31,17 +72,12 @@ GetLibcefFunction(void* libcef, const char* name)
     return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(libcef), name));
 }
 
-static int
-RunMainScript(const std::wstring& python)
+// Python with this process's arguments, "main" first. Loaded by its full path so the delay load finds it.
+static bool
+StartPython(const Python& python, bool run_main)
 {
-    size_t       first      = python.find(L'|');
-    size_t       second     = python.find(L'|', first + 1);
-    std::wstring executable = python.substr(first + 1, second - first - 1);
-    std::wstring script     = python.substr(second + 1);
-
-    // Loaded by its full path so the delay load finds it.
-    if (!LoadLibraryExW(python.substr(0, first).c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH))
-        return 1;
+    if (!LoadLibraryExW(python.dll.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH))
+        return false;
 
     PyConfig config;
     PyConfig_InitPythonConfig(&config);
@@ -51,15 +87,20 @@ RunMainScript(const std::wstring& python)
     if (!GetStdHandle(STD_ERROR_HANDLE))
         config.faulthandler = 0;
 
-    std::vector<wchar_t*> argv{script.data()};
-    argv.insert(argv.end(), __wargv + 1, __wargv + __argc);
+    std::vector<std::wstring> arguments = GetArguments();
+    std::vector<wchar_t*>     argv;
 
-    PyConfig_SetString(&config, &config.executable, executable.c_str());
+    arguments[0] = python.main;
 
-    if (script.starts_with(L"-m "))
-        PyConfig_SetString(&config, &config.run_module, script.substr(3).c_str());
-    else
-        PyConfig_SetString(&config, &config.run_filename, script.c_str());
+    for (std::wstring& argument : arguments)
+        argv.push_back(argument.data());
+
+    PyConfig_SetString(&config, &config.executable, python.executable.c_str());
+
+    if (run_main && python.main.starts_with(L"-m "))
+        PyConfig_SetString(&config, &config.run_module, python.main.substr(3).c_str());
+    else if (run_main)
+        PyConfig_SetString(&config, &config.run_filename, python.main.c_str());
 
     PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
 
@@ -69,20 +110,81 @@ RunMainScript(const std::wstring& python)
     if (PyStatus_Exception(status))
         Py_ExitStatusException(status);
 
+    return true;
+}
+
+// The browser process runs in python.exe, here its main script runs again like C++ runs the same executable.
+static int
+RunMainScript(const Python& python)
+{
+    if (!StartPython(python, true))
+        return 1;
+
     return Py_RunMain();
 }
 
-int APIENTRY
-wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
+static py::object
+CreateVersionInfo(const cef_version_info_t* version_info)
 {
-    std::wstring python(32768, L'\0');
-    python.resize(GetEnvironmentVariableW(L"CEFFECT_SUBPROCESS", python.data(), static_cast<DWORD>(python.size())));
+    py::object info = py::module_::import("cef").attr("cef_version_info_t")();
 
-    if (python.empty())
+    info.attr("size")                 = version_info->size;
+    info.attr("cef_version_major")    = version_info->cef_version_major;
+    info.attr("cef_version_minor")    = version_info->cef_version_minor;
+    info.attr("cef_version_patch")    = version_info->cef_version_patch;
+    info.attr("cef_commit_number")    = version_info->cef_commit_number;
+    info.attr("chrome_version_major") = version_info->chrome_version_major;
+    info.attr("chrome_version_minor") = version_info->chrome_version_minor;
+    info.attr("chrome_version_build") = version_info->chrome_version_build;
+    info.attr("chrome_version_patch") = version_info->chrome_version_patch;
+    info.attr("sandbox_compat_hash")  = version_info->sandbox_compat_hash;
+    return info;
+}
+
+// The browser process runs here too, like bootstrap.exe calls a C++ app's DLL the module's RunWinMain runs.
+static int
+RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, int nCmdShow, void* sandbox_info,
+                 cef_version_info_t* version_info)
+{
+    if (!StartPython(python, false))
+        return 1;
+
+    int exit_code = 1;
+
+    try
     {
-        cef_main_args_t main_args{instance};
-        return RunCefSubprocess(&main_args);
+        py::object module = py::module_::import(py::str(python.main));
+        py::object result = module.attr("RunWinMain")(reinterpret_cast<std::uintptr_t>(hInstance), lpCmdLine, nCmdShow,
+                                                      py::capsule(sandbox_info), CreateVersionInfo(version_info));
+        exit_code = result.cast<int>();
+    }
+    catch (py::error_already_set& error)
+    {
+        // SystemExit exits here.
+        error.restore();
+        PyErr_Print();
     }
 
-    return RunMainScript(python);
+    if (Py_FinalizeEx() < 0)
+        return 120;
+
+    return exit_code;
+}
+
+// Entry point called by bootstrap.exe, CEF's executable for this DLL.
+int
+RunWinMain(HINSTANCE hInstance, LPTSTR lpCmdLine, int nCmdShow, void* sandbox_info, cef_version_info_t* version_info)
+{
+    Python module = GetPython(L"CEFFECT_BOOTSTRAP");
+
+    if (!module.main.empty())
+        return RunModuleWinMain(module, hInstance, lpCmdLine, nCmdShow, sandbox_info, version_info);
+
+    Python script = GetPython(L"CEFFECT_SUBPROCESS");
+
+    if (!script.main.empty())
+        return RunMainScript(script);
+
+    cef_main_args_t main_args{hInstance};
+    return RunCefSubprocess(&main_args, sandbox_info);
 }

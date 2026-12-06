@@ -277,13 +277,14 @@ BindCefV8(py::module_& m)
 
             return py::memoryview(self);
         })
-        .def("GetFunctionName",          &CefV8Value::GetFunctionName)
-        .def("GetFunctionHandler",       &CefV8Value::GetFunctionHandler)
-        .def("ExecuteFunction",          &CefV8Value::ExecuteFunction, py::call_guard<py::gil_scoped_release>())
-        .def("ExecuteFunctionWithContext", &CefV8Value::ExecuteFunctionWithContext,
-             py::call_guard<py::gil_scoped_release>())
-        .def("ResolvePromise",           &CefV8Value::ResolvePromise)
-        .def("RejectPromise",            &CefV8Value::RejectPromise);
+        .def("GetFunctionName",                          &CefV8Value::GetFunctionName)
+        .def("GetFunctionHandler",                       &CefV8Value::GetFunctionHandler)
+        .def("ExecuteFunction",                          &CefV8Value::ExecuteFunction,
+                                                         py::call_guard<py::gil_scoped_release>())
+        .def("ExecuteFunctionWithContext",               &CefV8Value::ExecuteFunctionWithContext,
+                                                         py::call_guard<py::gil_scoped_release>())
+        .def("ResolvePromise",                           &CefV8Value::ResolvePromise)
+        .def("RejectPromise",                            &CefV8Value::RejectPromise);
 
     value.attr("PropertyAttribute") = m.attr("cef_v8_propertyattribute_t");
 
