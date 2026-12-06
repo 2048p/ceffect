@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import tarfile
 from pathlib import Path
+from tarfile import TarFile, TarInfo
 
 from .build import Build
 from .folders import Folder
@@ -52,10 +53,16 @@ class Download:
         :class:`pathlib.Path`
             The file downloaded.
         """
-        # Here, every process of every app imports cef but only python -m cef install downloads.
+        # Every process of every app imports cef, only
+        # python -m cef install downloads.
         import pooch
 
-        path = pooch.retrieve(self.url, 'sha1:' + self.sha1, path=folder.path, progressbar=True)
+        path = pooch.retrieve(
+            self.url,
+            f'sha1:{self.sha1}',
+            path=folder.path,
+            progressbar=True,
+        )
         return Path(path)
 
 
@@ -65,21 +72,32 @@ class ArchiveDownload(Download):
     __slots__ = ()
 
     def extract_into(self, folder: Folder) -> None:
-        """Downloads the archive into ``folder``, extracts it there and deletes it."""
+        """Downloads the archive into ``folder``, extracts it and deletes it."""
         archive = self.save_into(folder)
 
         with tarfile.open(archive) as tar:
-            # tarfile got its filters in 3.10.12 and 3.11.4, python.org's last 3.10 for Windows is 3.10.11.
+            # tarfile got its filters in 3.10.12 and 3.11.4, python.org's
+            # last 3.10 for Windows is 3.10.11.
             if hasattr(tarfile, 'data_filter'):
                 tar.extractall(folder.path, filter=self.member_to_extract)
             else:
-                path = str(folder.path)
-                tar.extractall(folder.path, [m for t in tar if (m := self.member_to_extract(t, path)) is not None])
+                tar.extractall(folder.path, self.members(tar, str(folder.path)))
 
         archive.unlink()
 
-    def member_to_extract(self, member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
-        """Returns ``member`` as it's extracted to ``path``, ``None`` leaves it out."""
+    def members(self, tar: TarFile, path: str) -> list[TarInfo]:
+        """Returns the members of ``tar`` to extract to ``path``.
+
+        Each as :meth:`member_to_extract` returns it, without the ones it
+        leaves out.
+        """
+        return list(filter(None, (self.member_to_extract(m, path) for m in tar)))
+
+    def member_to_extract(self, member: TarInfo, path: str) -> TarInfo | None:
+        """Returns ``member`` as it's extracted to ``path``.
+
+        ``None`` leaves it out.
+        """
         if hasattr(tarfile, 'data_filter'):
             return tarfile.data_filter(member, path)
 
@@ -87,7 +105,10 @@ class ArchiveDownload(Download):
 
 
 class BuildDownload(ArchiveDownload):
-    """Represents a build's archive to download, laid out the way CEF's own samples copy it next to their executable.
+    """Represents a build's archive to download.
+
+    It's laid out the way CEF's own samples copy it next to their
+    executable.
 
     Parameters
     -----------
@@ -106,15 +127,20 @@ class BuildDownload(ArchiveDownload):
         super().__init__(build.url, build.sha1)
         self.files = build.files
 
-    def member_to_extract(self, member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
-        """Extracts the build's files from Release and Resources side by side, leaves the rest out.
+    def member_to_extract(self, member: TarInfo, path: str) -> TarInfo | None:
+        """Extracts the build's files from Release and Resources side by side.
+
+        Leaves the rest out.
 
         ``cef_binary_<...>/Release/libcef.dll`` is extracted as ``libcef.dll``, and
         ``cef_binary_<...>/Resources/locales/en-US.pak`` as ``locales/en-US.pak``.
         """
         parts = member.name.split('/')
 
-        if len(parts) < 3 or parts[1] not in ('Release', 'Resources') or parts[2] not in self.files:
+        if len(parts) < 3 or parts[1] not in ('Release', 'Resources'):
+            return None
+
+        if parts[2] not in self.files:
             return None
 
         member = copy.copy(member)

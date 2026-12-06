@@ -30,7 +30,7 @@ class Folder:
         self.path = path
 
     def path_of(self, name: str) -> Path:
-        """Returns the path of the file or folder named ``name`` in this folder."""
+        """Returns the path of the file or folder ``name`` in this folder."""
         return self.path / name
 
     def files_named(self, names: Iterable[str]) -> list[Path]:
@@ -46,20 +46,25 @@ class Folder:
         List[:class:`pathlib.Path`]
             The files found, names that aren't in this folder are skipped.
         """
-        files: list[Path] = []
+        return [file for name in names for file in self.files_of(name)]
 
-        for name in names:
-            path = self.path_of(name)
+    def files_of(self, name: str) -> list[Path]:
+        """Returns the file ``name``, or the files inside the folder ``name``.
 
-            if path.is_dir():
-                files.extend(inside for inside in path.rglob('*') if inside.is_file())
-            elif path.is_file():
-                files.append(path)
+        Empty when neither is in this folder.
+        """
+        path = self.path_of(name)
 
-        return files
+        if path.is_dir():
+            return [file for file in path.rglob('*') if file.is_file()]
+
+        return [path] if path.is_file() else []
 
     def move_in(self, other: Folder) -> None:
-        """Moves every file and folder of ``other`` into this folder, replacing the ones with their names."""
+        """Moves every file and folder of ``other`` into this folder.
+
+        The ones already here with their names are replaced.
+        """
         for path in other.path.iterdir():
             self.delete(path.name)
             path.replace(self.path_of(path.name))
@@ -83,5 +88,6 @@ class PackageFolder(Folder):
     __slots__ = ()
 
     def __init__(self) -> None:
-        # Where _cef_binary.py is installed with _cef, an editable install runs this file from the repository.
+        # Where _cef_binary.py is installed with _cef, an editable
+        # install runs this file from the repository.
         super().__init__(Path(_cef_binary.__file__).absolute().parent.parent)

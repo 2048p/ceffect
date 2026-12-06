@@ -10,7 +10,9 @@ __all__ = ('Build',)
 
 @dataclass(frozen=True, slots=True)
 class Build:
-    """Represents a CEF binary distribution from https://cef-builds.spotifycdn.com.
+    """Represents a CEF binary distribution.
+
+    From https://cef-builds.spotifycdn.com.
 
     Attributes
     -----------
@@ -21,7 +23,8 @@ class Build:
     sha1: :class:`str`
         The SHA1 of its archive.
     files: Tuple[:class:`str`, ...]
-        The files a CEF app needs next to it, CEF's binaries and resources as CEF's CMake lists them.
+        The files a CEF app needs next to it, CEF's binaries and
+        resources as CEF's CMake lists them.
     """
 
     name: str
