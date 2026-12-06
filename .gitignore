@@ -109,5 +109,25 @@ GEMINI.md
 .github/prompts/
 .github/chatmodes/
 
+# Editors
+.vscode/
+.vs/
+.idea/
+.fleet/
+.zed/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+
 # ceffect
 tools/
+
+# CEF installed into the source tree, scikit-build-core would put it in the wheels.
+/cef/*.*
+!/cef/*.py
+!/cef/py.typed
+/cef/locales/
+/cef/chrome-sandbox
+/cef/cef_subprocess

@@ -2,17 +2,20 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 import ctypes
-from types import CapsuleType
+from typing import TYPE_CHECKING
 
 import cef
 
 from .simple_app import SimpleApp
 
+if TYPE_CHECKING:
+    from types import CapsuleType
+
 kernel32 = ctypes.WinDLL('kernel32')
 kernel32.GetCommandLineW.restype = ctypes.c_wchar_p
 
 
-def RunMain(hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: CapsuleType | None) -> int:
+def RunMain(hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: 'CapsuleType | None') -> int:
     exit_code: int
 
     # Provide CEF with command-line arguments.
@@ -59,6 +62,6 @@ def RunMain(hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: Capsule
 
 # Entry point called by bootstrap.exe when built as a DLL.
 def RunWinMain(
-    hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: CapsuleType | None, version_info: cef.cef_version_info_t
+    hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: 'CapsuleType | None', version_info: cef.cef_version_info_t
 ) -> int:
     return RunMain(hInstance, lpCmdLine, nCmdShow, sandbox_info)

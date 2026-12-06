@@ -135,7 +135,6 @@ StartPython(const Python& python, bool run_main)
     PyConfig config;
     PyConfig_InitPythonConfig(&config);
     config.parse_argv = 0;
-    config.safe_path  = 1;
 
     // Without stdio faulthandler can't start, and neither can Python.
     if (!GetStdHandle(STD_ERROR_HANDLE))
@@ -145,6 +144,14 @@ StartPython(const Python& python, bool run_main)
     std::vector<wchar_t*>     argv;
 
     arguments[0] = python.main;
+
+    // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in sys.path[0].
+#if PY_VERSION_HEX >= 0x030B0000
+    config.safe_path = 1;
+#else
+    if (python.main.starts_with(L"-m "))
+        arguments[0] = python.directory + L"\\" + python.main;
+#endif
 
     for (std::wstring& argument : arguments)
         argv.push_back(argument.data());
@@ -228,10 +235,9 @@ RunModuleWinMain(const Python& python, HINSTANCE hInstance, LPWSTR lpCmdLine, in
     if (!StartPython(python, false))
         return 1;
 
-    PyObject* none    = Py_GetConstantBorrowed(Py_CONSTANT_NONE);
     PyObject* name    = PyUnicode_FromWideChar(python.main.c_str(), -1);
     PyObject* module  = name ? PyImport_Import(name) : nullptr;
-    PyObject* sandbox = sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_NewRef(none);
+    PyObject* sandbox = sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_BuildValue("");
     PyObject* info    = module && sandbox && SetMainFile(module) ? CreateVersionInfo(version_info) : nullptr;
     PyObject* result  = info ? PyObject_CallMethod(module, "RunWinMain", "NuiOO", PyLong_FromVoidPtr(hInstance),
                                                    lpCmdLine, nCmdShow, sandbox, info)

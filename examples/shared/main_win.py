@@ -1,16 +1,19 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-from types import CapsuleType
+from typing import TYPE_CHECKING
 
 import cef
 from examples.shared import app_factory
 from examples.shared.client_manager import ClientManager
 from examples.shared.main_util import CreateCommandLine, GetProcessType, ProcessType
 
+if TYPE_CHECKING:
+    from types import CapsuleType
+
 
 # Entry point function for all processes.
-def wWinMain(hInstance: int, sandbox_info: CapsuleType | None) -> int:
+def wWinMain(hInstance: int, sandbox_info: 'CapsuleType | None') -> int:
     # Provide CEF with command-line arguments.
     main_args = cef.CefMainArgs(hInstance)
 

@@ -2,8 +2,8 @@
 # governed by an MIT license that can be found in the LICENSE file.
 
 import sys
-from types import CapsuleType
 import urllib.parse
+from typing import TYPE_CHECKING
 
 import cef
 from examples.shared import app_factory
@@ -12,9 +12,12 @@ from examples.shared.main_util import CreateCommandLine, GetProcessType, Process
 from .app_browser_page_capture import BrowserApp
 from .client_page_capture import Client
 
+if TYPE_CHECKING:
+    from types import CapsuleType
+
 
 # Everything after the platform's entry point, |main_args| has the command line.
-def RunMain(main_args: cef.CefMainArgs, sandbox_info: CapsuleType | None) -> int:
+def RunMain(main_args: cef.CefMainArgs, sandbox_info: 'CapsuleType | None') -> int:
     # Create a temporary CommandLine object. CEF's global one only exists once
     # it's initialized.
     command_line = CreateCommandLine(main_args)
@@ -60,7 +63,11 @@ def RunMain(main_args: cef.CefMainArgs, sandbox_info: CapsuleType | None) -> int
 if sys.platform == 'win32':
     # Entry point called by bootstrap.exe when built as a DLL.
     def RunWinMain(
-        hInstance: int, lpCmdLine: str, nCmdShow: int, sandbox_info: CapsuleType | None, version_info: cef.cef_version_info_t
+        hInstance: int,
+        lpCmdLine: str,
+        nCmdShow: int,
+        sandbox_info: 'CapsuleType | None',
+        version_info: cef.cef_version_info_t,
     ) -> int:
         # Provide CEF with command-line arguments.
         return RunMain(cef.CefMainArgs(hInstance), sandbox_info)
