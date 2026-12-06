@@ -32,6 +32,7 @@ Example
     import cef
 
 
+    # Quits when the window is closed.
     class Client(cef.CefClient, cef.CefLifeSpanHandler):
         def __init__(self):
             cef.CefClient.__init__(self)
@@ -44,6 +45,7 @@ Example
             cef.CefQuitMessageLoop()
 
 
+    # Opens the window once CEF is ready.
     class App(cef.CefApp, cef.CefBrowserProcessHandler):
         def __init__(self):
             cef.CefApp.__init__(self)
@@ -53,24 +55,30 @@ Example
             return self
 
         def OnContextInitialized(self):
-            cef.CefBrowserHost.CreateBrowser(
-                cef.CefWindowInfo(), Client(), 'https://www.python.org', cef.CefBrowserSettings(), None, None
-            )
+            window = cef.CefWindowInfo()
+            settings = cef.CefBrowserSettings()
+            url = 'https://www.python.org'
+
+            cef.CefBrowserHost.CreateBrowser(window, Client(), url, settings, None, None)
 
 
     def main(main_args, sandbox_info):
+        # CEF runs this script again for each of its helper processes. They stop here.
         exit_code = cef.CefExecuteProcess(main_args, None, sandbox_info)
         if exit_code >= 0:
             return exit_code
 
+        # Start CEF.
         if not cef.CefInitialize(main_args, cef.CefSettings(), App(), sandbox_info):
             return cef.CefGetExitCode()
 
+        # Run until the window closes, then stop CEF.
         cef.CefRunMessageLoop()
         cef.CefShutdown()
         return 0
 
 
+    # On Windows, CEF's bootstrap.exe starts the script and calls RunWinMain.
     if sys.platform == 'win32':
         from cef.bootstrap import Bootstrap
 
@@ -78,6 +86,7 @@ Example
             return main(cef.CefMainArgs(hInstance), sandbox_info)
 
         if __name__ == '__main__':
+            # 'example' is this file's name: example.py
             sys.exit(Bootstrap('example').run())
     else:
         sys.exit(main(cef.CefMainArgs(len(sys.argv), sys.argv), None))
