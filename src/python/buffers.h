@@ -27,10 +27,7 @@ struct CefPyMemory
     pybind11::object
     ToPython() const
     {
-        if (!data)
-            return pybind11::none();
-
-        return CefPyLendMemory(data, size, readonly);
+        return data ? CefPyLendMemory(data, size, readonly) : pybind11::none();
     }
 
     void

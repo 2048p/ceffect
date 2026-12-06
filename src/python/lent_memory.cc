@@ -43,22 +43,12 @@ ReleaseBuffer(PyObject* self, Py_buffer*)
     --reinterpret_cast<CefPyLentMemory*>(self)->views;
 }
 
-static void
-Deallocate(PyObject* self)
-{
-    PyTypeObject* type = Py_TYPE(self);
-
-    type->tp_free(self);
-    Py_DECREF(type);
-}
-
 static PyTypeObject*
 GetLentMemoryType()
 {
     static PyType_Slot slots[] = {
         {Py_bf_getbuffer,     reinterpret_cast<void*>(GetBuffer)},
         {Py_bf_releasebuffer, reinterpret_cast<void*>(ReleaseBuffer)},
-        {Py_tp_dealloc,       reinterpret_cast<void*>(Deallocate)},
         {0,                   nullptr},
     };
 
@@ -85,24 +75,16 @@ py::object
 CefPyLendMemory(const void* data, size_t size, bool readonly)
 {
     PyTypeObject* type   = GetLentMemoryType();
-    PyObject*     memory = type->tp_alloc(type, 0);
+    auto          memory = py::reinterpret_steal<py::object>(type->tp_alloc(type, 0));
 
     if (!memory)
         throw py::error_already_set();
 
-    py::object owner = py::reinterpret_steal<py::object>(memory);
-    auto*      lent  = reinterpret_cast<CefPyLentMemory*>(memory);
-
+    auto* lent     = reinterpret_cast<CefPyLentMemory*>(memory.ptr());
     lent->data     = const_cast<void*>(data);
     lent->size     = static_cast<Py_ssize_t>(size);
     lent->readonly = readonly;
-
-    PyObject* view = PyMemoryView_FromObject(memory);
-
-    if (!view)
-        throw py::error_already_set();
-
-    return py::reinterpret_steal<py::object>(view);
+    return py::memoryview(memory);
 }
 
 bool
