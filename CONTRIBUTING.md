@@ -34,7 +34,8 @@ uv run ruff check
 uvx pyright
 ```
 
-The tests check that each function the stubs declare is bound, on the installed CEF:
+The tests check that each function the stubs declare is bound and that each example
+starts, on the installed CEF:
 
 ```sh
 uv run python -m cef install
