@@ -20,10 +20,13 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
 
     def OnContextInitialized(self) -> None:
         assert self.client
-        browser_view = cef.CefBrowserView.CreateBrowserView(
-            self.client, 'about:blank', cef.CefBrowserSettings(), None, None, None
+        cef.CefWindow.CreateTopLevelWindow(
+            WindowDelegate(
+                cef.CefBrowserView.CreateBrowserView(
+                    self.client, 'about:blank', cef.CefBrowserSettings(), None, None, None
+                )
+            )
         )
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
 
 
 def CreateBrowserProcessApp() -> cef.CefApp | None:
