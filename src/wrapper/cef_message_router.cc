@@ -77,7 +77,9 @@ BindCefMessageRouter(py::module_& m)
         .def_readwrite("js_cancel_function",     &CefMessageRouterConfig::js_cancel_function)
         .def_readwrite("message_size_threshold", &CefMessageRouterConfig::message_size_threshold);
 
-    py::class_<CefBinaryBuffer, CefRefPtr<CefBinaryBuffer>>(m, "CefBinaryBuffer", py::buffer_protocol())
+    py::class_<
+        CefBinaryBuffer,
+        CefRefPtr<CefBinaryBuffer>>(m, "CefBinaryBuffer", py::buffer_protocol())
         .def_buffer([](CefBinaryBuffer& self)
         {
             return py::buffer_info(
