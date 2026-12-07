@@ -441,27 +441,34 @@ RunWinMain(
     void*               sandbox_info,
     cef_version_info_t* version_info)
 {
-    if (GetEnvironment(kBootstrapVariable).empty() && GetEnvironment(kSubprocessVariable).empty())
+    if (GetEnvironment(kBootstrapVariable).empty() &&
+        GetEnvironment(kSubprocessVariable).empty())
         LoadSharedEnvironment();
 
-    Python module = GetPython(kBootstrapVariable);
+    Python bootstrap_python = GetPython(kBootstrapVariable);
 
-    if (!module.main.empty())
+    if (!bootstrap_python.main.empty())
         return RunModuleWinMain(
-            module,
+            bootstrap_python,
             hInstance,
             lpCmdLine,
             nCmdShow,
             sandbox_info,
             version_info);
 
-    Python script = GetPython(kSubprocessVariable);
+    Python subprocess_python = GetPython(kSubprocessVariable);
+
+    if (subprocess_python.main.empty())
+    {
+        cef_main_args_t main_args{hInstance};
+
+        return RunCefSubprocess(&main_args, sandbox_info);
+    }
 
     // The browser process runs in python.exe, its main script runs again here,
     // like C++ runs the same executable.
-    if (!script.main.empty())
-        return StartPython(script, true) ? Py_RunMain() : 1;
+    if (!StartPython(subprocess_python, true))
+        return 1;
 
-    cef_main_args_t main_args{hInstance};
-    return RunCefSubprocess(&main_args, sandbox_info);
+    return Py_RunMain();
 }
