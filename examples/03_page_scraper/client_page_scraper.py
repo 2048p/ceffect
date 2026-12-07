@@ -7,9 +7,6 @@ from collections.abc import Callable
 
 import cef
 
-# Seconds a page gets to finish loading, some never do.
-TIMEOUT = 20
-
 
 class PageParser(html.parser.HTMLParser):
     def __init__(self, base: str) -> None:
@@ -22,22 +19,43 @@ class PageParser(html.parser.HTMLParser):
         self.inside: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ('h1', 'h2'):
+            self.headings.append('')
+
         if tag in ('title', 'h1', 'h2'):
             self.inside = tag
-            if tag != 'title':
-                self.headings.append('')
-        elif tag == 'a' and (href := dict(attrs).get('href')) and not href.startswith(('#', 'javascript:')):
-            self.links.append(href)
+
+            return
+
+        if tag != 'a':
+            return
+
+        href = dict(attrs).get('href')
+
+        if not href:
+            return
+
+        if href.startswith(('#', 'javascript:')):
+            return
+
+        self.links.append(href)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == self.inside:
-            self.inside = None
+        if tag != self.inside:
+            return
+
+        self.inside = None
 
     def handle_data(self, data: str) -> None:
+        if not self.inside:
+            return
+
         if self.inside == 'title':
             self.title += data
-        elif self.inside:
-            self.headings[-1] += data
+
+            return
+
+        self.headings[-1] += data
 
 
 # CefStringVisitor that hands the string to a Python callable.
@@ -71,10 +89,12 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler):
 
     def OnAfterCreated(self, browser: cef.CefBrowser) -> None:
         self.browser = browser
+
         self.Watch()
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         self.browser = None
+
         cef.CefQuitMessageLoop()
 
     def OnLoadError(
@@ -85,46 +105,78 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler):
         errorText: str,
         failedUrl: str,
     ) -> None:
-        if frame.IsMain() and errorCode != cef.ERR_ABORTED:
-            self.error = errorText
+        if not frame.IsMain():
+            return
+
+        if errorCode == cef.ERR_ABORTED:
+            return
+
+        self.error = errorText
 
     # Called once the page and all its frames stopped loading.
-    def OnLoadingStateChange(self, browser: cef.CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool) -> None:
-        if not isLoading and self.scraping and (frame := browser.GetMainFrame()):
-            self.scraping = False
-            self.Scrape(frame)
+    def OnLoadingStateChange(
+        self, browser: cef.CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool
+    ) -> None:
+        if isLoading:
+            return
+
+        if not self.scraping:
+            return
+
+        frame = browser.GetMainFrame()
+
+        if not frame:
+            return
+
+        self.scraping = False
+
+        self.Scrape(frame)
 
     def Load(self) -> None:
         assert self.browser
+
         if self.index == len(self.urls):
             self.browser.GetHost().CloseBrowser(True)
             return
 
         self.scraping = True
         self.error = None
+
         if frame := self.browser.GetMainFrame():
             frame.LoadURL(self.urls[self.index])
+
         self.Watch()
 
     def Watch(self) -> None:
-        # Stopping it ends the load, what's there by then gets scraped.
-        index = self.index
-        cef.CefPostDelayedTask(cef.TID_UI, lambda: self.Timeout(index), TIMEOUT * 1000)
+        # A page gets 20 seconds to finish loading, some never do. Stopping it
+        # ends the load, what's there by then gets scraped.
+        watched_index = self.index
+
+        cef.CefPostDelayedTask(cef.TID_UI, lambda: self.Timeout(watched_index), 20 * 1000)
 
     def Timeout(self, index: int) -> None:
-        if self.browser and self.scraping and self.index == index:
-            self.browser.StopLoad()
+        if not self.browser:
+            return
+
+        if not self.scraping:
+            return
+
+        if self.index != index:
+            return
+
+        self.browser.StopLoad()
 
     def Scrape(self, frame: cef.CefFrame) -> None:
-        url = frame.GetURL()
-
         if self.error:
             self.Print({'url': self.urls[self.index], 'error': self.error})
             return
 
+        url = frame.GetURL()
+
         # Both arrive asynchronously, from the renderer.
         def OnSource(source: str) -> None:
             parser = PageParser(url)
+
             parser.feed(source)
 
             def OnText(text: str) -> None:
@@ -132,7 +184,9 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler):
                     {
                         'url': url,
                         'title': parser.title.strip(),
-                        'headings': [heading.strip() for heading in parser.headings if heading.strip()],
+                        'headings': [
+                            heading.strip() for heading in parser.headings if heading.strip()
+                        ],
                         'links': len(parser.links),
                         'words': len(text.split()),
                     }
@@ -144,5 +198,7 @@ class Client(cef.CefClient, cef.CefLifeSpanHandler, cef.CefLoadHandler):
 
     def Print(self, result: dict[str, object]) -> None:
         print(json.dumps(result, ensure_ascii=False), flush=True)
+
         self.index += 1
+
         self.Load()
