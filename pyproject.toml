@@ -60,7 +60,29 @@ archs = ["x86_64"]
 repair-wheel-command = "auditwheel repair --exclude libcef.so -w {dest_dir} {wheel}"
 
 [tool.ruff]
-line-length = 125
+line-length = 100
+# Not reformatted to the new line length yet.
+extend-exclude = [
+    "cef/_cef/*.pyi",
+    "cef/_cef/internal/*",
+    "cef/_cef/views/*",
+    "cef/_cef/wrapper/*",
+    "examples/01_html_window/*",
+    "examples/02_python_backend/*",
+    "examples/03_page_scraper/*",
+    "examples/04_request_interceptor/*",
+    "examples/05_javascript_api/*",
+    "examples/06_download_manager/*",
+    "examples/07_page_capture/*",
+    "examples/08_tkinter_browser/*",
+    "examples/09_desktop_widget/*",
+    "examples/cefsimple/*",
+    "examples/message_router/*",
+    "examples/minimal/*",
+    "examples/resource_manager/*",
+    "examples/scheme_handler/*",
+    "examples/shared/*",
+]
 
 [tool.ruff.lint]
 # `x as x` re-exports, the examples forward any error to JavaScript, bootstrap.exe's exit code is the app's.

@@ -87,7 +87,6 @@ class Installation:
 
         Nothing goes in place until its SHA1 matched.
         """
-        # Made in the folder itself, so moving the files in is a rename.
         with tempfile.TemporaryDirectory(dir=self.folder.path) as temporary:
             downloaded = Folder(Path(temporary))
             BuildDownload(self.build).extract_into(downloaded)
@@ -114,13 +113,21 @@ class Installation:
 
         So uninstalling ceffect deletes them too.
         """
-        if record := Record.of(__title__):
-            record.list_paths(self.files)
+        record = Record.of(__title__)
+
+        if not record:
+            return
+
+        record.list_paths(self.files)
 
     def unrecord_files(self) -> None:
         """Takes the build's files out of ceffect's RECORD."""
-        if record := Record.of(__title__):
-            record.unlist_paths(self.files)
+        record = Record.of(__title__)
+
+        if not record:
+            return
+
+        record.unlist_paths(self.files)
 
 
 class WindowsInstallation(Installation):
@@ -143,14 +150,17 @@ class LinuxInstallation(Installation):
 
         The bundled build strips it too.
         """
-        if strip := shutil.which('strip'):
-            subprocess.run(
-                [strip, '--strip-unneeded', folder.path_of(self.libcef)],
-                check=True,
-            )
+        strip = shutil.which('strip')
+
+        if not strip:
+            return
+
+        subprocess.run(
+            [strip, '--strip-unneeded', folder.path_of(self.libcef)],
+            check=True,
+        )
 
 
-# The installation of this platform's build.
 if sys.platform == 'win32':
     PlatformInstallation: type[Installation] = WindowsInstallation
 else:

@@ -20,7 +20,6 @@ from typing import Literal, NamedTuple
 
 from . import build
 
-# python -m cef installs and removes CEF, it doesn't load it.
 if sys.argv[0] != '-m':
     build.PlatformInstallation.current().check()
     from ._cef import *

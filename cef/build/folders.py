@@ -88,6 +88,4 @@ class PackageFolder(Folder):
     __slots__ = ()
 
     def __init__(self) -> None:
-        # Where _cef_binary.py is installed with _cef, an editable
-        # install runs this file from the repository.
         super().__init__(Path(_cef_binary.__file__).absolute().parent.parent)
