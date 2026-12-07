@@ -8,9 +8,12 @@ import cef
 
 def PartialMatch(data: bytes | bytearray, marker: bytes) -> int:
     # Length of the longest end of |data| that's the start of |marker|.
-    for size in range(min(len(marker) - 1, len(data)), 0, -1):
-        if data.endswith(marker[:size]):
-            return size
+    for match_length in range(min(len(marker) - 1, len(data)), 0, -1):
+        if not data.endswith(marker[:match_length]):
+            continue
+
+        return match_length
+
     return 0
 
 
@@ -43,23 +46,46 @@ class InsertFilter(cef.CefResponseFilter):
     ) -> cef.cef_response_filter_status_t:
         if data_in is not None:
             data_in_read.value = data_in_size
-            data = self.held + data_in
+            chunk = self.held + data_in
+
             self.held.clear()
 
-            if not self.inserted and (index := data.find(self.marker)) >= 0:
-                data[index:index] = self.insert
-                self.inserted = True
-            elif not self.inserted and (size := PartialMatch(data, self.marker)):
-                # The marker may continue in the next chunk. The input doesn't say
-                # when it ends, a document that ends this way loses these bytes.
-                self.held = data[-size:]
-                del data[-size:]
+            self.pending += self.Rewrite(chunk)
 
-            self.pending += data
+        written_size = min(len(self.pending), data_out_size)
 
-        written = min(len(self.pending), data_out_size)
-        data_out[:written] = self.pending[:written]
-        del self.pending[:written]
-        data_out_written.value = written
+        data_out[:written_size] = self.pending[:written_size]
 
-        return cef.RESPONSE_FILTER_NEED_MORE_DATA if self.pending else cef.RESPONSE_FILTER_DONE
+        del self.pending[:written_size]
+
+        data_out_written.value = written_size
+
+        if self.pending:
+            return cef.RESPONSE_FILTER_NEED_MORE_DATA
+
+        return cef.RESPONSE_FILTER_DONE
+
+    def Rewrite(self, chunk: bytearray) -> bytearray:
+        if self.inserted:
+            return chunk
+
+        marker_index = chunk.find(self.marker)
+
+        if marker_index >= 0:
+            chunk[marker_index:marker_index] = self.insert
+            self.inserted = True
+
+            return chunk
+
+        match_length = PartialMatch(chunk, self.marker)
+
+        if not match_length:
+            return chunk
+
+        # The marker may continue in the next chunk. The input doesn't say
+        # when it ends, a document that ends this way loses these bytes.
+        self.held = chunk[-match_length:]
+
+        del chunk[-match_length:]
+
+        return chunk

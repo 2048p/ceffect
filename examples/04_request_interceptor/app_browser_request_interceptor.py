@@ -16,9 +16,19 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
         return self
 
     def OnContextInitialized(self) -> None:
-        url = cef.CefCommandLine.GetGlobalCommandLine().GetSwitchValue('url') or 'https://edition.cnn.com'
-        browser_view = cef.CefBrowserView.CreateBrowserView(Client(), url, cef.CefBrowserSettings(), None, None, None)
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
+        cef.CefWindow.CreateTopLevelWindow(
+            WindowDelegate(
+                cef.CefBrowserView.CreateBrowserView(
+                    Client(),
+                    cef.CefCommandLine.GetGlobalCommandLine().GetSwitchValue('url')
+                    or 'https://edition.cnn.com',
+                    cef.CefBrowserSettings(),
+                    None,
+                    None,
+                    None,
+                )
+            )
+        )
 
 
 def CreateBrowserProcessApp() -> cef.CefApp | None:
