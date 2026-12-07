@@ -5,7 +5,11 @@ from typing import TypeAlias
 
 from ..cef_browser import CefBrowser
 from ..cef_client import CefClient
-from ..internal.cef_types import CefBrowserSettings, cef_chrome_toolbar_type_t, cef_gesture_command_t
+from ..internal.cef_types import (
+    CefBrowserSettings,
+    cef_chrome_toolbar_type_t,
+    cef_gesture_command_t,
+)
 from ..internal.cef_types_runtime import cef_runtime_style_t
 from ..views.cef_browser_view import CefBrowserView
 from ..views.cef_view_delegate import CefViewDelegate
@@ -37,7 +41,12 @@ class CefBrowserViewDelegate(CefViewDelegate):
         """
 
     def GetDelegateForPopupBrowserView(
-        self, browser_view: CefBrowserView, settings: CefBrowserSettings, client: CefClient | None, is_devtools: bool, /
+        self,
+        browser_view: CefBrowserView,
+        settings: CefBrowserSettings,
+        client: CefClient | None,
+        is_devtools: bool,
+        /,
     ) -> CefBrowserViewDelegate | None:
         """
         Called before a new popup BrowserView is created. The popup originated
@@ -86,7 +95,9 @@ class CefBrowserViewDelegate(CefViewDelegate):
         user activation. Default is false (user activation required).
         """
 
-    def OnGestureCommand(self, browser_view: CefBrowserView, gesture_command: cef_gesture_command_t, /) -> bool:
+    def OnGestureCommand(
+        self, browser_view: CefBrowserView, gesture_command: cef_gesture_command_t, /
+    ) -> bool:
         """
         Called when |browser_view| receives a gesture command. Return true to
         handle (or disable) a |gesture_command| or false to propagate the gesture

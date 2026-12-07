@@ -189,7 +189,9 @@ class CefMessageRouterBrowserSide:
         thread.
         """
 
-    def CancelPending(self, browser: CefBrowser | None, handler: CefMessageRouterBrowserSide.Handler | None, /) -> None:
+    def CancelPending(
+        self, browser: CefBrowser | None, handler: CefMessageRouterBrowserSide.Handler | None, /
+    ) -> None:
         """
         Cancel all pending queries associated with either |browser| or |handler|.
         If both |browser| and |handler| are NULL all pending queries will be
@@ -198,7 +200,9 @@ class CefMessageRouterBrowserSide:
         code of -1.
         """
 
-    def GetPendingCount(self, browser: CefBrowser | None, handler: CefMessageRouterBrowserSide.Handler | None, /) -> int:
+    def GetPendingCount(
+        self, browser: CefBrowser | None, handler: CefMessageRouterBrowserSide.Handler | None, /
+    ) -> int:
         """
         Returns the number of queries currently pending for the specified
         |browser| and/or |handler|. Either or both values may be empty. Must be
@@ -231,7 +235,12 @@ class CefMessageRouterBrowserSide:
         """
 
     def OnProcessMessageReceived(
-        self, browser: CefBrowser, frame: CefFrame, source_process: cef_process_id_t, message: CefProcessMessage, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        source_process: cef_process_id_t,
+        message: CefProcessMessage,
+        /,
     ) -> bool:
         """
         Call from CefClient::OnProcessMessageReceived. Returns true if the message
@@ -256,13 +265,17 @@ class CefMessageRouterRendererSide:
         |browser| and/or |context|. Either or both values may be empty.
         """
 
-    def OnContextCreated(self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /) -> None:
+    def OnContextCreated(
+        self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /
+    ) -> None:
         """
         Call from CefRenderProcessHandler::OnContextCreated. Registers the
         JavaScripts functions with the new context.
         """
 
-    def OnContextReleased(self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /) -> None:
+    def OnContextReleased(
+        self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /
+    ) -> None:
         """
         Call from CefRenderProcessHandler::OnContextReleased. Any pending queries
         associated with the released context will be canceled and
@@ -270,7 +283,12 @@ class CefMessageRouterRendererSide:
         """
 
     def OnProcessMessageReceived(
-        self, browser: CefBrowser, frame: CefFrame, source_process: cef_process_id_t, message: CefProcessMessage, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        source_process: cef_process_id_t,
+        message: CefProcessMessage,
+        /,
     ) -> bool:
         """
         Call from CefRenderProcessHandler::OnProcessMessageReceived. Returns true

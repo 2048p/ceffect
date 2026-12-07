@@ -107,7 +107,9 @@ class CefResourceManager:
             """
 
     def __init__(self, /) -> None: ...
-    def AddContentProvider(self, url: str, content: str, mime_type: str, order: int, identifier: str, /) -> None:
+    def AddContentProvider(
+        self, url: str, content: str, mime_type: str, order: int, identifier: str, /
+    ) -> None:
         """
         Add a provider that maps requests for |url| to |content|. |url| should be
         fully qualified but not include a query or fragment component. If
@@ -115,7 +117,9 @@ class CefResourceManager:
         AddProvider for usage of the |order| and |identifier| parameters.
         """
 
-    def AddDirectoryProvider(self, url_path: str, directory_path: str, order: int, identifier: str, /) -> None:
+    def AddDirectoryProvider(
+        self, url_path: str, directory_path: str, order: int, identifier: str, /
+    ) -> None:
         """
         Add a provider that maps requests that start with |url_path| to files
         under |directory_path|. |url_path| should include an origin and optional
@@ -124,7 +128,9 @@ class CefResourceManager:
         |identifier| parameters.
         """
 
-    def AddArchiveProvider(self, url_path: str, archive_path: str, password: str, order: int, identifier: str, /) -> None:
+    def AddArchiveProvider(
+        self, url_path: str, archive_path: str, password: str, order: int, identifier: str, /
+    ) -> None:
         """
         Add a provider that maps requests that start with |url_path| to files
         stored in the archive file at |archive_path|. |url_path| should include an
@@ -133,7 +139,9 @@ class CefResourceManager:
         AddProvider for usage of the |order| and |identifier| parameters.
         """
 
-    def AddProvider(self, provider: CefResourceManager.Provider, order: int, identifier: str, /) -> None:
+    def AddProvider(
+        self, provider: CefResourceManager.Provider, order: int, identifier: str, /
+    ) -> None:
         """
         Add a provider. This object takes ownership of |provider|. Providers will
         be called in ascending order based on the |order| value. Multiple
@@ -170,7 +178,12 @@ class CefResourceManager:
         """
 
     def OnBeforeResourceLoad(
-        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, callback: CefCallback, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        callback: CefCallback,
+        /,
     ) -> cef_return_value_t:
         """
         Called from CefRequestHandler::OnBeforeResourceLoad on the browser process

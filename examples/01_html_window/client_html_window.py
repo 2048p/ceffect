@@ -18,14 +18,9 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler):
 
     # The page's <title> becomes the window's.
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        browser_view = cef.CefBrowserView.GetForBrowser(browser)
-
-        if not browser_view:
-            return
-
-        window = browser_view.GetWindow()
-
-        if not window:
+        if not (browser_view := cef.CefBrowserView.GetForBrowser(browser)) or not (
+            window := browser_view.GetWindow()
+        ):
             return
 
         window.SetTitle(title)
