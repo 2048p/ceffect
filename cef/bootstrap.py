@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .folders import PackageFolder
+from .binary import Package
 
 if sys.platform != 'win32':
     raise ImportError('cef.bootstrap only runs on Windows, where CEF has bootstrap.exe')
@@ -25,7 +25,7 @@ class Bootstrap:
 
     @property
     def executable(self) -> Path:
-        return PackageFolder().path_of('bootstrap.exe')
+        return Package.of_cef().path / 'bootstrap.exe'
 
     @staticmethod
     def python_dll() -> str:

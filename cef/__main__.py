@@ -1,7 +1,54 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-from .commands import CommandParser
-from .installations import PlatformInstallation
+from __future__ import annotations
 
-CommandParser(PlatformInstallation.in_package()).run()
+import argparse
+
+from . import __title__, __version__
+from .binary import Binary
+
+
+class Cli(argparse.ArgumentParser):
+    def __init__(self, binary: Binary) -> None:
+        super().__init__(prog='python -m cef', description='Tools for helping with ceffect.')
+
+        self.binary = binary
+
+        self.add_argument(
+            '-V',
+            '--version',
+            action='version',
+            version=f'{__title__} {__version__}, {binary.distribution.name}',
+        )
+
+        commands = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
+
+        commands.add_parser(
+            'install',
+            help='Downloads the CEF build ceffect was made with into the package.',
+        ).set_defaults(command=self.install)
+
+        commands.add_parser(
+            'uninstall',
+            help='Removes CEF from the package, ceffect stays.',
+        ).set_defaults(command=self.uninstall)
+
+    def run(self) -> None:
+        self.parse_args().command()
+
+    def install(self) -> None:
+        if not self.binary.is_downloaded:
+            self.binary.download()
+
+        self.print_state('is in')
+
+    def uninstall(self) -> None:
+        self.binary.delete()
+        self.print_state('was removed from')
+
+    def print_state(self, state: str) -> None:
+        print(f'{self.binary.distribution.name} {state} {self.binary.package.path}')
+
+
+Cli(Binary.for_this_platform()).run()
