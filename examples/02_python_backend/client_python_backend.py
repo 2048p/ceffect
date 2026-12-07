@@ -178,13 +178,23 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         self.message_router.OnRenderProcessTerminated(browser)
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
-            window.SetTitle(title)
+        browser_view = cef.CefBrowserView.GetForBrowser(browser)
+
+        if not browser_view:
+            return
+
+        window = browser_view.GetWindow()
+
+        if not window:
+            return
+
+        window.SetTitle(title)
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         if self.message_router:
             self.message_router.OnBeforeClose(browser)
             self.message_router.RemoveHandler(self.handler)
+
             self.message_router = None
 
         # Let calls still running finish, their answers go nowhere.
