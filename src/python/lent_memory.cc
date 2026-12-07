@@ -19,13 +19,13 @@ struct CefPyLentMemory
 };
 
 static int
-GetBuffer(PyObject* self, Py_buffer* view, int flags)
+GetBuffer(PyObject* self, Py_buffer* buffer_view, int flags)
 {
-    auto* memory = reinterpret_cast<CefPyLentMemory*>(self);
+    auto* lent_memory = reinterpret_cast<CefPyLentMemory*>(self);
 
-    if (!memory->data)
+    if (!lent_memory->data)
     {
-        view->obj = nullptr;
+        buffer_view->obj = nullptr;
         PyErr_SetString(
             PyExc_ValueError,
             "CEF only lends this memory during the call it was passed to");
@@ -33,15 +33,16 @@ GetBuffer(PyObject* self, Py_buffer* view, int flags)
     }
 
     if (PyBuffer_FillInfo(
-            view,
+            buffer_view,
             self,
-            memory->data,
-            memory->size,
-            memory->readonly,
+            lent_memory->data,
+            lent_memory->size,
+            lent_memory->readonly,
             flags) != 0)
         return -1;
 
-    ++memory->views;
+    ++lent_memory->views;
+
     return 0;
 }
 

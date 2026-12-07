@@ -12,17 +12,19 @@
 static std::uintptr_t
 GetStackCanary()
 {
-    std::uintptr_t canary;
-    asm volatile("mov %%fs:0x28, %0" : "=r"(canary));
-    return canary;
+    std::uintptr_t stack_canary;
+
+    asm volatile("mov %%fs:0x28, %0" : "=r"(stack_canary));
+
+    return stack_canary;
 }
 
 static void
 FlushPythonStreams()
 {
-    for (const char* name : {"stdout", "stderr"})
+    for (const char* stream_name : {"stdout", "stderr"})
     {
-        PyObject* stream = PySys_GetObject(name);
+        PyObject* stream = PySys_GetObject(stream_name);
 
         if (!stream || stream == Py_None)
             continue;
@@ -39,15 +41,15 @@ CefPyExecuteProcess(const CefMainArgs&  args,
                     CefRefPtr<CefApp>   application,
                     void*               windows_sandbox_info)
 {
-    pid_t          process = getpid();
-    std::uintptr_t canary  = GetStackCanary();
+    pid_t          calling_process = getpid();
+    std::uintptr_t stack_canary    = GetStackCanary();
     int            exit_code;
 
     Py_BEGIN_ALLOW_THREADS
     exit_code = CefExecuteProcess(args, application, windows_sandbox_info);
     Py_END_ALLOW_THREADS
 
-    if (getpid() != process || GetStackCanary() != canary)
+    if (getpid() != calling_process || GetStackCanary() != stack_canary)
     {
         FlushPythonStreams();
         _exit(exit_code);
