@@ -18,11 +18,22 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
 
     # CefBrowserProcessHandler methods:
     def OnContextInitialized(self) -> None:
-        encoded = resource_util.GetResourceString('javascript_api.html')
-        assert encoded
-        url = 'data:text/html;base64,' + cef.CefURIEncode(cef.CefBase64Encode(encoded, len(encoded)), False)
-        browser_view = cef.CefBrowserView.CreateBrowserView(Client(), url, cef.CefBrowserSettings(), None, None, None)
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
+        html_bytes = resource_util.GetResourceString('javascript_api.html')
+
+        assert html_bytes
+        cef.CefWindow.CreateTopLevelWindow(
+            WindowDelegate(
+                cef.CefBrowserView.CreateBrowserView(
+                    Client(),
+                    'data:text/html;base64,'
+                    + cef.CefURIEncode(cef.CefBase64Encode(html_bytes, len(html_bytes)), False),
+                    cef.CefBrowserSettings(),
+                    None,
+                    None,
+                    None,
+                )
+            )
+        )
 
 
 def CreateBrowserProcessApp() -> cef.CefApp | None:
