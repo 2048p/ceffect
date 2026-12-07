@@ -38,14 +38,19 @@ class ClientManager:
 
         assert self.thread_checker.CalledOnValidThread()
         assert not self.browser_list
+
         g_manager = None
 
     # Returns the singleton instance of this object.
     @staticmethod
     def GetInstance() -> 'ClientManager':
         assert cef.CefCurrentlyOn(cef.TID_UI)
-        manager = g_manager() if g_manager else None
+        assert g_manager
+
+        manager = g_manager()
+
         assert manager
+
         return manager
 
     # Called from CefLifeSpanHandler methods:
@@ -58,29 +63,32 @@ class ClientManager:
     def DoClose(self, browser: cef.CefBrowser) -> None:
         assert self.thread_checker.CalledOnValidThread()
 
-        if len(self.browser_list) == 1:
-            # The last browser window is closing.
-            self.is_closing = True
+        if len(self.browser_list) != 1:
+            return
+
+        # The last browser window is closing.
+        self.is_closing = True
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         assert self.thread_checker.CalledOnValidThread()
 
         # Remove from the list of existing browsers.
-        for item in self.browser_list:
-            if item.IsSame(browser):
-                self.browser_list.remove(item)
-                break
+        for existing_browser in self.browser_list:
+            if not existing_browser.IsSame(browser):
+                continue
 
-        if not self.browser_list:
-            # All browser windows have closed. Quit the application message loop.
-            cef.CefQuitMessageLoop()
+            self.browser_list.remove(existing_browser)
+            break
+
+        if self.browser_list:
+            return
+
+        # All browser windows have closed. Quit the application message loop.
+        cef.CefQuitMessageLoop()
 
     # Request that all existing browser windows close.
     def CloseAllBrowsers(self, force_close: bool) -> None:
         assert self.thread_checker.CalledOnValidThread()
-
-        if not self.browser_list:
-            return
 
         for browser in self.browser_list:
             browser.GetHost().CloseBrowser(force_close)
