@@ -79,10 +79,7 @@ class Cli(argparse.ArgumentParser):
         self.add_commands()
 
     def add_commands(self) -> None:
-        subparsers = self.add_subparsers(
-            required=True,
-            parser_class=argparse.ArgumentParser,
-        )
+        subparsers = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 
         for command_class in self.commands:
             subparsers.add_parser(

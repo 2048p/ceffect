@@ -16,9 +16,7 @@ def kill(example_process):
         os.killpg(example_process.pid, signal.SIGKILL)
         return
 
-    subprocess.run(
-        f'taskkill /T /F /PID {example_process.pid}',
-    )
+    subprocess.run(f'taskkill /T /F /PID {example_process.pid}')
 
 
 @pytest.mark.parametrize(

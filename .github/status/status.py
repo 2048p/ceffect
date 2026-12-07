@@ -128,10 +128,7 @@ class Status:
             },
         )
 
-        treemap.update_layout(
-            title=f'CEF API: {self.coverage}',
-            template='plotly_dark',
-        )
+        treemap.update_layout(title=f'CEF API: {self.coverage}', template='plotly_dark')
         treemap.write_html(path, include_plotlyjs='cdn')
 
 

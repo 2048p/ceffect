@@ -72,10 +72,7 @@ public:
     bool
     AllowMoveForPictureInPicture(CefRefPtr<CefBrowserView> browser_view) override
     {
-        return Override<bool>(
-            "AllowMoveForPictureInPicture",
-            browser_view)
-            .value_or(false);
+        return Override<bool>("AllowMoveForPictureInPicture", browser_view).value_or(false);
     }
 
     bool
@@ -91,11 +88,7 @@ public:
     OnGestureCommand(CefRefPtr<CefBrowserView> browser_view,
                      cef_gesture_command_t     gesture_command) override
     {
-        return Override<bool>(
-            "OnGestureCommand",
-            browser_view,
-            gesture_command)
-            .value_or(false);
+        return Override<bool>("OnGestureCommand", browser_view, gesture_command).value_or(false);
     }
 
     cef_runtime_style_t
