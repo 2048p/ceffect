@@ -14,9 +14,14 @@ libX11.XFlush.argtypes = [ctypes.c_void_p]
 # the resize is posted there. Chromium never flushes that display itself.
 def PlatformResize(browser: cef.CefBrowser, width: int, height: int) -> None:
     def Resize() -> None:
-        if window := browser.GetHost().GetWindowHandle():
-            display = cef.cef_get_xdisplay()
-            libX11.XResizeWindow(display, window, width, height)
-            libX11.XFlush(display)
+        window = browser.GetHost().GetWindowHandle()
+
+        if not window:
+            return
+
+        display = cef.cef_get_xdisplay()
+
+        libX11.XResizeWindow(display, window, width, height)
+        libX11.XFlush(display)
 
     cef.CefPostTask(cef.TID_UI, Resize)
