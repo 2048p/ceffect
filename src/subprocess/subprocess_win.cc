@@ -267,30 +267,82 @@ SetAttribute(PyObject* target, const char* name, PyObject* attribute_value)
 }
 
 static ScopedPyObject
-CreateVersionInfo(const cef_version_info_t* info)
+CreateVersionInfo(const cef_version_info_t* version_info)
 {
-    ScopedPyObject cef(PyImport_ImportModule("cef"));
+    ScopedPyObject cef_module(PyImport_ImportModule("cef"));
 
-    if (!cef)
+    if (!cef_module)
         return nullptr;
 
-    ScopedPyObject result(PyObject_CallMethod(cef.get(), "cef_version_info_t", nullptr));
-    PyObject*      self = result.get();
+    ScopedPyObject version_object(PyObject_CallMethod(
+        cef_module.get(),
+        "cef_version_info_t",
+        nullptr));
 
-    if (!self ||
-        !SetAttribute(self, "size",                 PyLong_FromSize_t(info->size)) ||
-        !SetAttribute(self, "cef_version_major",    PyLong_FromLong(info->cef_version_major)) ||
-        !SetAttribute(self, "cef_version_minor",    PyLong_FromLong(info->cef_version_minor)) ||
-        !SetAttribute(self, "cef_version_patch",    PyLong_FromLong(info->cef_version_patch)) ||
-        !SetAttribute(self, "cef_commit_number",    PyLong_FromLong(info->cef_commit_number)) ||
-        !SetAttribute(self, "chrome_version_major", PyLong_FromLong(info->chrome_version_major)) ||
-        !SetAttribute(self, "chrome_version_minor", PyLong_FromLong(info->chrome_version_minor)) ||
-        !SetAttribute(self, "chrome_version_build", PyLong_FromLong(info->chrome_version_build)) ||
-        !SetAttribute(self, "chrome_version_patch", PyLong_FromLong(info->chrome_version_patch)) ||
-        !SetAttribute(self, "sandbox_compat_hash",  PyUnicode_FromString(info->sandbox_compat_hash)))
+    if (!version_object)
         return nullptr;
 
-    return result;
+    if (!SetAttribute(
+            version_object.get(),
+            "size",
+            PyLong_FromSize_t(version_info->size)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "cef_version_major",
+            PyLong_FromLong(version_info->cef_version_major)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "cef_version_minor",
+            PyLong_FromLong(version_info->cef_version_minor)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "cef_version_patch",
+            PyLong_FromLong(version_info->cef_version_patch)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "cef_commit_number",
+            PyLong_FromLong(version_info->cef_commit_number)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "chrome_version_major",
+            PyLong_FromLong(version_info->chrome_version_major)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "chrome_version_minor",
+            PyLong_FromLong(version_info->chrome_version_minor)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "chrome_version_build",
+            PyLong_FromLong(version_info->chrome_version_build)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "chrome_version_patch",
+            PyLong_FromLong(version_info->chrome_version_patch)))
+        return nullptr;
+
+    if (!SetAttribute(
+            version_object.get(),
+            "sandbox_compat_hash",
+            PyUnicode_FromString(version_info->sandbox_compat_hash)))
+        return nullptr;
+
+    return version_object;
 }
 
 // SystemExit exits here.
@@ -304,42 +356,47 @@ PrintException()
 // The module's RunWinMain, called like bootstrap.exe calls a C++ app's.
 static int
 CallRunWinMain(
-    const Python&       python,
+    const Python&       browser_python,
     HINSTANCE           hInstance,
     LPWSTR              lpCmdLine,
     int                 nCmdShow,
     void*               sandbox_info,
     cef_version_info_t* version_info)
 {
-    ScopedPyObject module = ImportMain(python.main);
+    ScopedPyObject main_module = ImportMain(browser_python.main);
 
-    if (!module)
+    if (!main_module)
         return PrintException();
 
     // A capsule of CEF's sandbox info, None without the sandbox. Not Py_None,
     // data can't be delay loaded.
-    ScopedPyObject sandbox(
-        sandbox_info ? PyCapsule_New(sandbox_info, nullptr, nullptr) : Py_BuildValue(""));
+    ScopedPyObject sandbox_object(
+        sandbox_info
+            ? PyCapsule_New(sandbox_info, nullptr, nullptr)
+            : Py_BuildValue(""));
 
-    if (!sandbox)
+    if (!sandbox_object)
         return PrintException();
 
-    ScopedPyObject info = CreateVersionInfo(version_info);
+    ScopedPyObject version_object = CreateVersionInfo(version_info);
 
-    if (!info)
+    if (!version_object)
         return PrintException();
 
-    ScopedPyObject result(PyObject_CallMethod(
-        module.get(),
+    ScopedPyObject returned_object(PyObject_CallMethod(
+        main_module.get(),
         "RunWinMain",
         "NuiOO",
         PyLong_FromVoidPtr(hInstance),
         lpCmdLine,
         nCmdShow,
-        sandbox.get(),
-        info.get()));
+        sandbox_object.get(),
+        version_object.get()));
 
-    long exit_code = result ? PyLong_AsLong(result.get()) : 1;
+    if (!returned_object)
+        return PrintException();
+
+    long exit_code = PyLong_AsLong(returned_object.get());
 
     if (PyErr_Occurred())
         return PrintException();
@@ -351,25 +408,28 @@ CallRunWinMain(
 // the module's RunWinMain runs.
 static int
 RunModuleWinMain(
-    const Python&       python,
+    const Python&       browser_python,
     HINSTANCE           hInstance,
     LPWSTR              lpCmdLine,
     int                 nCmdShow,
     void*               sandbox_info,
     cef_version_info_t* version_info)
 {
-    if (!StartPython(python, false))
+    if (!StartPython(browser_python, false))
         return 1;
 
     int exit_code = CallRunWinMain(
-        python,
+        browser_python,
         hInstance,
         lpCmdLine,
         nCmdShow,
         sandbox_info,
         version_info);
 
-    return Py_FinalizeEx() < 0 ? 120 : exit_code;
+    if (Py_FinalizeEx() < 0)
+        return 120;
+
+    return exit_code;
 }
 
 // Entry point called by bootstrap.exe, CEF's executable for this DLL.
