@@ -58,9 +58,7 @@ public:
     CefPyClass&
     def_wrapped(const char* name, Field Struct::*field)
     {
-        static_assert(
-            std::is_base_of_v<Field, Wrapper> &&
-            sizeof(Wrapper) == sizeof(Field));
+        static_assert(std::is_base_of_v<Field, Wrapper> && sizeof(Wrapper) == sizeof(Field));
 
         this->def_property(
             name,

@@ -41,9 +41,6 @@ CefPyExportMainScript()
 
     setenv(
         kSubprocessVariable,
-        (py::module_::import("sys").attr("executable").cast<String>() +
-         "|" +
-         main_script)
-            .c_str(),
+        (py::module_::import("sys").attr("executable").cast<String>() + "|" + main_script).c_str(),
         1);
 }

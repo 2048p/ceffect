@@ -20,9 +20,7 @@ CefPyGetMainScript()
     py::object main_spec = py::getattr(main_module, "__spec__", py::none());
 
     if (main_spec.is_none())
-        return std::filesystem::absolute(
-                   main_module.attr("__file__").cast<String>())
-            .native();
+        return std::filesystem::absolute(main_module.attr("__file__").cast<String>()).native();
 
     return std::filesystem::path("-m ").native() + main_spec.attr("name").cast<String>();
 }

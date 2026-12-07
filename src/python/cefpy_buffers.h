@@ -66,10 +66,7 @@ struct CefPyBuffer
     CheckSize(size_t required_size) const
     {
         if (required_size > size)
-            throw pybind11::value_error(
-                "buffer must hold at least " +
-                std::to_string(required_size) +
-                " bytes");
+            throw pybind11::value_error("buffer must hold at least " + std::to_string(required_size) + " bytes");
     }
 
     T*              data = nullptr;
@@ -89,8 +86,7 @@ IsBufferSizeAt()
 {
     if constexpr (I < sizeof...(Args))
     {
-        using Arg = std::remove_cvref_t<
-            std::tuple_element_t<I, std::tuple<Args...>>>;
+        using Arg = std::remove_cvref_t<std::tuple_element_t<I, std::tuple<Args...>>>;
 
         return std::is_integral_v<Arg> && !std::is_same_v<Arg, bool>;
     }
@@ -170,9 +166,7 @@ namespace pybind11::detail
     template <class T>
     struct type_caster<CefPyBuffer<T>>
     {
-        PYBIND11_TYPE_CASTER(
-            CefPyBuffer<T>,
-            const_name("collections.abc.Buffer | None"));
+        PYBIND11_TYPE_CASTER(CefPyBuffer<T>, const_name("collections.abc.Buffer | None"));
 
         bool
         load(handle source, bool)
@@ -183,8 +177,7 @@ namespace pybind11::detail
             if (!PyObject_CheckBuffer(source.ptr()))
                 return false;
 
-            value.view = reinterpret_borrow<buffer>(source).request(
-                !std::is_const_v<T>);
+            value.view = reinterpret_borrow<buffer>(source).request(!std::is_const_v<T>);
 
             if (!PyBuffer_IsContiguous(value.view.view(), 'C'))
                 throw value_error("buffer must be contiguous");

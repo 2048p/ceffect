@@ -119,10 +119,7 @@ LoadLibcef()
     if (libcef_path.empty())
         return LoadLibraryW(L"libcef.dll");
 
-    return LoadLibraryExW(
-        libcef_path.c_str(),
-        nullptr,
-        LOAD_WITH_ALTERED_SEARCH_PATH);
+    return LoadLibraryExW(libcef_path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 }
 
 void*
@@ -203,21 +200,12 @@ StartPython(const Python& browser_python, bool run_main)
         argv.push_back(argument.data());
 
     PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
-    PyConfig_SetString(
-        &config,
-        &config.executable,
-        browser_python.executable.c_str());
+    PyConfig_SetString(&config, &config.executable, browser_python.executable.c_str());
 
     if (run_main && browser_python.main.starts_with(L"-m "))
-        PyConfig_SetString(
-            &config,
-            &config.run_module,
-            browser_python.main.substr(3).c_str());
+        PyConfig_SetString(&config, &config.run_module, browser_python.main.substr(3).c_str());
     else if (run_main)
-        PyConfig_SetString(
-            &config,
-            &config.run_filename,
-            browser_python.main.c_str());
+        PyConfig_SetString(&config, &config.run_filename, browser_python.main.c_str());
 
     PyStatus init_status = Py_InitializeFromConfig(&config);
 

@@ -20,10 +20,7 @@ namespace py = pybind11;
 static HANDLE
 DuplicateBrowserHandle(DWORD browser_process_id, HANDLE browser_handle)
 {
-    HANDLE browser_process = OpenProcess(
-        PROCESS_DUP_HANDLE,
-        FALSE,
-        browser_process_id);
+    HANDLE browser_process = OpenProcess(PROCESS_DUP_HANDLE, FALSE, browser_process_id);
 
     if (!browser_process)
         return nullptr;
@@ -46,9 +43,7 @@ DuplicateBrowserHandle(DWORD browser_process_id, HANDLE browser_handle)
 py::object
 CefPyGetBrowserStderr()
 {
-    std::vector<std::wstring> stderr_fields = Split(
-        GetEnvironment(kStderrVariable),
-        L'|');
+    std::vector<std::wstring> stderr_fields = Split(GetEnvironment(kStderrVariable), L'|');
 
     if (stderr_fields.size() != 2)
         return py::none();
@@ -60,9 +55,7 @@ CefPyGetBrowserStderr()
     if (!stderr_handle)
         return py::none();
 
-    int stderr_descriptor = _open_osfhandle(
-        reinterpret_cast<intptr_t>(stderr_handle),
-        _O_WRONLY);
+    int stderr_descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(stderr_handle), _O_WRONLY);
 
     if (stderr_descriptor < 0)
     {

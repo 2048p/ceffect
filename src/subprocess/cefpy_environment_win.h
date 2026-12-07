@@ -53,18 +53,14 @@ Split(const std::wstring& joined, wchar_t separator)
 inline std::wstring
 ToString(const Python& browser_python)
 {
-    return browser_python.dll + L"|" +
-           browser_python.executable + L"|" +
-           browser_python.directory + L"|" +
-           browser_python.main;
+    return browser_python.dll + L"|" + browser_python.executable + L"|" +
+           browser_python.directory + L"|" + browser_python.main;
 }
 
 inline Python
 GetPython(const wchar_t* variable_name)
 {
-    std::vector<std::wstring> fields = Split(
-        GetEnvironment(variable_name),
-        L'|');
+    std::vector<std::wstring> fields = Split(GetEnvironment(variable_name), L'|');
 
     if (fields.size() != 4)
         return {};

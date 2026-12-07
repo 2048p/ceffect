@@ -41,8 +41,7 @@ struct CefPyCType
     static pybind11::object
     Type()
     {
-        return pybind11::module_::import("ctypes").attr(
-            pybind11::detail::ctypes_name<T>().text);
+        return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
     }
 
     operator T&() const
@@ -122,8 +121,7 @@ public:
         else if constexpr (std::is_same_v<T, CefString>)
             target_ = out_object.cast<const CefPyString&>().string;
         else if constexpr (kIsCefRefPtr<T>)
-            target_ = out_object.cast<const CefPyRefPtr&>()
-                          .As<typename T::element_type>();
+            target_ = out_object.cast<const CefPyRefPtr&>().As<typename T::element_type>();
         else
             target_ = out_object.cast<const T&>();
     }

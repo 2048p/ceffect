@@ -109,9 +109,7 @@ CefPyCall(pybind11::handle function, const char* name, Args&&... call_arguments)
 {
     try
     {
-        CefPyCallArguments<std::remove_reference_t<Args>...> arguments(
-            name,
-            call_arguments...);
+        CefPyCallArguments<std::remove_reference_t<Args>...> arguments(name, call_arguments...);
 
         pybind11::object returned_object = arguments.Call(function);
 
