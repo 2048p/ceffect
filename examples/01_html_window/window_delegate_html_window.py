@@ -20,8 +20,15 @@ class WindowDelegate(cef.CefWindowDelegate):
 
     def CanClose(self, window: cef.CefWindow) -> bool:
         # The browser gets to run its unload handlers before the window goes away.
-        browser = self.browser_view.GetBrowser() if self.browser_view else None
-        return browser.GetHost().TryCloseBrowser() if browser else True
+        if not self.browser_view:
+            return True
+
+        browser = self.browser_view.GetBrowser()
+
+        if not browser:
+            return True
+
+        return browser.GetHost().TryCloseBrowser()
 
     def GetMinimumSize(self, view: cef.CefView) -> cef.CefSize:
         return cef.CefSize(400, 300)
