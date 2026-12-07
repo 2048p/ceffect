@@ -31,6 +31,11 @@ jobs:
       - name: Build the wheel
         run: uv build --wheel -C cmake.define.CEF_BUNDLE=OFF
 
+      # Ubuntu 24.04 blocks the user namespaces Chromium's sandbox runs in.
+      - name: Allow the sandbox
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       # On the installed wheel: Python doesn't look in the checkout, its cef/ has no _cef.
       - name: Test the bindings and examples
         shell: bash

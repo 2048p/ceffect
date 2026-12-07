@@ -1,10 +1,11 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
-"""Checks that every example starts and keeps running.
+"""Checks that every example runs.
 
 Each runs from a copy of examples/, away from the checkout's cef/, and
-passes when it's still running after 10 seconds.
+passes when it's still running after 10 seconds or exited with 0, like
+the page scraper once it's done.
 """
 
 import os
@@ -33,7 +34,7 @@ def kill(process: subprocess.Popen[bytes]) -> None:
 
 @pytest.mark.parametrize('name', examples())
 def test_runs(name: str, tmp_path: Path) -> None:
-    """Fails when the example exits within 10 seconds."""
+    """Fails when the example exits within 10 seconds with an error."""
     shutil.copytree(
         Path(__file__).parents[1] / 'examples',
         tmp_path / 'examples',
@@ -45,7 +46,7 @@ def test_runs(name: str, tmp_path: Path) -> None:
         start_new_session=True,
     )
 
-    with pytest.raises(subprocess.TimeoutExpired):
-        process.wait(10)
-
-    kill(process)
+    try:
+        assert process.wait(10) == 0
+    except subprocess.TimeoutExpired:
+        kill(process)
