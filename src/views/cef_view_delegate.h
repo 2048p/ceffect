@@ -15,35 +15,52 @@ public:
     CefSize
     GetPreferredSize(CefRefPtr<CefView> view) override
     {
-        return this->template Override<CefSize>("GetPreferredSize", view).value_or(CefSize());
+        return this->template Override<CefSize>(
+            "GetPreferredSize",
+            view)
+            .value_or(CefSize());
     }
 
     CefSize
     GetMinimumSize(CefRefPtr<CefView> view) override
     {
-        return this->template Override<CefSize>("GetMinimumSize", view).value_or(CefSize());
+        return this->template Override<CefSize>(
+            "GetMinimumSize",
+            view)
+            .value_or(CefSize());
     }
 
     CefSize
     GetMaximumSize(CefRefPtr<CefView> view) override
     {
-        return this->template Override<CefSize>("GetMaximumSize", view).value_or(CefSize());
+        return this->template Override<CefSize>(
+            "GetMaximumSize",
+            view)
+            .value_or(CefSize());
     }
 
     int
     GetHeightForWidth(CefRefPtr<CefView> view, int width) override
     {
-        return this->template Override<int>("GetHeightForWidth", view, width).value_or(0);
+        return this->template Override<int>(
+            "GetHeightForWidth",
+            view,
+            width)
+            .value_or(0);
     }
 
     void
-    OnParentViewChanged(CefRefPtr<CefView> view, bool added, CefRefPtr<CefView> parent) override
+    OnParentViewChanged(CefRefPtr<CefView> view,
+                        bool               added,
+                        CefRefPtr<CefView> parent) override
     {
         this->Override("OnParentViewChanged", view, added, parent);
     }
 
     void
-    OnChildViewChanged(CefRefPtr<CefView> view, bool added, CefRefPtr<CefView> child) override
+    OnChildViewChanged(CefRefPtr<CefView> view,
+                       bool               added,
+                       CefRefPtr<CefView> child) override
     {
         this->Override("OnChildViewChanged", view, added, child);
     }
