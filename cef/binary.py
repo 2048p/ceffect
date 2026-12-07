@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
 from tarfile import TarFile, TarInfo
 from typing import ClassVar
@@ -18,122 +18,82 @@ from . import __title__, _cef_binary
 
 __all__ = (
     'Binary',
-    'BinaryDistribution',
     'LinuxBinary',
-    'Package',
     'PackageRecord',
     'WindowsBinary',
 )
 
 
 class Binary:
-    __slots__ = ('distribution', 'package')
+    __slots__ = ('file_names', 'name', 'path', 'sha1', 'url')
 
     libcef_name: ClassVar[str]
 
-    def __init__(self, distribution: BinaryDistribution, package: Package) -> None:
-        self.distribution = distribution
-        self.package = package
+    def __init__(self) -> None:
+        self.name = _cef_binary.NAME
+        self.url = _cef_binary.URL
+        self.sha1 = _cef_binary.SHA1
+        self.file_names = _cef_binary.FILE_NAMES
+        self.path = Path(__file__).parent
 
     @staticmethod
     def for_this_platform() -> Binary:
         if sys.platform == 'win32':
-            return WindowsBinary(BinaryDistribution.built_with(), Package.of_cef())
+            return WindowsBinary()
 
-        return LinuxBinary(BinaryDistribution.built_with(), Package.of_cef())
+        return LinuxBinary()
 
     @property
     def is_downloaded(self) -> bool:
-        return self.package.has_file(self.libcef_name)
+        return (self.path / self.libcef_name).is_file()
+
+    @property
+    def file_paths(self) -> list[Path]:
+        file_paths: list[Path] = []
+
+        for file_name in self.file_names:
+            file_paths += self.file_paths_in(self.path / file_name)
+
+        return file_paths
 
     def raise_if_missing(self) -> None:
         if self.is_downloaded:
             return
 
-        raise ImportError(f"{self.distribution.name} isn't downloaded, run: python -m cef install")
+        raise ImportError(f"{self.name} isn't downloaded, run: python -m cef install")
 
     def download(self) -> None:
-        with tempfile.TemporaryDirectory(dir=self.package.path) as download_folder:
+        with tempfile.TemporaryDirectory(dir=self.path) as download_folder:
             self.download_files_into(Path(download_folder))
 
         self.record_files()
 
     def delete(self) -> None:
         self.unrecord_files()
-        self.delete_files()
+
+        for file_name in self.file_names:
+            self.delete_path(self.path / file_name)
 
     def download_files_into(self, download_path: Path) -> None:
-        self.distribution.extract_files_into(download_path)
+        with TarFile.open(self.download_archive_into(download_path)) as archive:
+            self.extract_files(archive, download_path)
+
         self.prepare_files_in(download_path)
-        self.package.move_files_from(download_path)
+        self.move_files_from(download_path)
 
-    def prepare_files_in(self, download_path: Path) -> None:
-        pass
-
-    def record_files(self) -> None:
-        self.package.record_files(self.distribution.file_names)
-
-    def unrecord_files(self) -> None:
-        self.package.unrecord_files(self.distribution.file_names)
-
-    def delete_files(self) -> None:
-        self.package.delete_files(self.distribution.file_names)
-
-
-class WindowsBinary(Binary):
-    __slots__ = ()
-
-    libcef_name = 'libcef.dll'
-
-
-class LinuxBinary(Binary):
-    __slots__ = ()
-
-    libcef_name = 'libcef.so'
-
-    def prepare_files_in(self, download_path: Path) -> None:
-        strip_path = shutil.which('strip')
-
-        if not strip_path:
-            return
-
-        subprocess.run([strip_path, '--strip-unneeded', download_path / self.libcef_name], check=True)
-
-
-class BinaryDistribution:
-    __slots__ = ('file_names', 'name', 'sha1', 'url')
-
-    def __init__(self, name: str, url: str, sha1: str, file_names: tuple[str, ...]) -> None:
-        self.name = name
-        self.url = url
-        self.sha1 = sha1
-        self.file_names = file_names
-
-    @classmethod
-    def built_with(cls) -> BinaryDistribution:
-        return cls(_cef_binary.NAME, _cef_binary.URL, _cef_binary.SHA1, tuple(_cef_binary.FILE_NAMES))
-
-    def extract_files_into(self, folder_path: Path) -> None:
-        archive_path = self.download_archive_into(folder_path)
-
-        with tarfile.open(archive_path) as archive:
-            self.extract_binary_members(archive, folder_path)
-
-        archive_path.unlink()
-
-    def download_archive_into(self, folder_path: Path) -> Path:
+    def download_archive_into(self, download_path: Path) -> str:
         import pooch
 
-        return Path(pooch.retrieve(self.url, f'sha1:{self.sha1}', path=folder_path, progressbar=True))
+        return pooch.retrieve(self.url, f'sha1:{self.sha1}', path=download_path, progressbar=True)
 
-    def extract_binary_members(self, archive: TarFile, folder_path: Path) -> None:
+    def extract_files(self, archive: TarFile, download_path: Path) -> None:
         if not hasattr(tarfile, 'data_filter'):
-            archive.extractall(folder_path, self.binary_members(archive))
+            archive.extractall(download_path, self.file_members(archive))
             return
 
-        archive.extractall(folder_path, self.binary_members(archive), filter='data')
+        archive.extractall(download_path, self.file_members(archive), filter='data')
 
-    def binary_members(self, archive: TarFile) -> Iterator[TarInfo]:
+    def file_members(self, archive: TarFile) -> Iterator[TarInfo]:
         for member in archive:
             if '..' in member.name:
                 continue
@@ -156,98 +116,97 @@ class BinaryDistribution:
 
             yield member
 
+    def prepare_files_in(self, download_path: Path) -> None:
+        pass
 
-class Package:
-    __slots__ = ('path',)
-
-    def __init__(self, path: Path) -> None:
-        self.path = path
-
-    @classmethod
-    def of_cef(cls) -> Package:
-        return cls(Path(__file__).parent)
-
-    def has_file(self, name: str) -> bool:
-        return (self.path / name).is_file()
-
-    def move_files_from(self, folder_path: Path) -> None:
-        for moved_path in folder_path.iterdir():
-            self.delete_files([moved_path.name])
-            moved_path.replace(self.path / moved_path.name)
-
-    def delete_files(self, names: Iterable[str]) -> None:
-        for name in names:
-            self.delete_path(self.path / name)
+    def move_files_from(self, download_path: Path) -> None:
+        for file_name in self.file_names:
+            self.delete_path(self.path / file_name)
+            (download_path / file_name).replace(self.path / file_name)
 
     def delete_path(self, path: Path) -> None:
-        if not path.is_dir():
-            path.unlink(missing_ok=True)
+        if path.is_dir():
+            shutil.rmtree(path)
             return
 
-        shutil.rmtree(path)
-
-    def file_paths(self, names: Iterable[str]) -> list[Path]:
-        file_paths: list[Path] = []
-
-        for name in names:
-            file_paths += self.file_paths_in(self.path / name)
-
-        return file_paths
+        path.unlink(missing_ok=True)
 
     def file_paths_in(self, path: Path) -> list[Path]:
-        if path.is_dir():
-            return [file_path for file_path in path.rglob('*') if file_path.is_file()]
+        if path.is_file():
+            return [path]
 
-        if not path.is_file():
-            return []
+        return [file_path for file_path in path.rglob('*') if file_path.is_file()]
 
-        return [path]
-
-    def record_files(self, names: Iterable[str]) -> None:
-        package_record = PackageRecord.of_package(self)
+    def record_files(self) -> None:
+        package_record = PackageRecord.next_to(self.path)
 
         if not package_record:
             return
 
-        package_record.add_files(self.file_paths(names))
+        for file_path in self.file_paths:
+            package_record.add(file_path)
 
-    def unrecord_files(self, names: Iterable[str]) -> None:
-        package_record = PackageRecord.of_package(self)
+        package_record.save()
+
+    def unrecord_files(self) -> None:
+        package_record = PackageRecord.next_to(self.path)
 
         if not package_record:
             return
 
-        package_record.remove_files(self.file_paths(names))
+        for file_path in self.file_paths:
+            package_record.remove(file_path)
+
+        package_record.save()
+
+
+class WindowsBinary(Binary):
+    __slots__ = ()
+
+    libcef_name = 'libcef.dll'
+
+
+class LinuxBinary(Binary):
+    __slots__ = ()
+
+    libcef_name = 'libcef.so'
+
+    def prepare_files_in(self, download_path: Path) -> None:
+        strip_path = shutil.which('strip')
+
+        if not strip_path:
+            return
+
+        subprocess.run([strip_path, '--strip-unneeded', download_path / self.libcef_name], check=True)
 
 
 class PackageRecord:
-    __slots__ = ('path',)
+    __slots__ = ('path', 'rows')
 
     def __init__(self, path: Path) -> None:
         self.path = path
 
+        with path.open(newline='') as record_file:
+            self.rows = {record_row[0]: record_row for record_row in csv.reader(record_file)}
+
     @classmethod
-    def of_package(cls, package: Package) -> PackageRecord | None:
-        for record_path in package.path.parent.glob(f'{__title__}-*.dist-info/RECORD'):
+    def next_to(cls, package_path: Path) -> PackageRecord | None:
+        for record_path in package_path.parent.glob(f'{__title__}-*.dist-info/RECORD'):
             return cls(record_path)
 
         return None
 
-    def add_files(self, file_paths: list[Path]) -> None:
-        self.write_rows(self.rows_without(file_paths) + [[self.name_of(file_path), '', ''] for file_path in file_paths])
+    def add(self, file_path: Path) -> None:
+        file_name = self.name_of(file_path)
 
-    def remove_files(self, file_paths: list[Path]) -> None:
-        self.write_rows(self.rows_without(file_paths))
+        self.rows[file_name] = [file_name, '', '']
+
+    def remove(self, file_path: Path) -> None:
+        self.rows.pop(self.name_of(file_path), None)
 
     def name_of(self, file_path: Path) -> str:
         return file_path.relative_to(self.path.parent.parent).as_posix()
 
-    def rows_without(self, file_paths: list[Path]) -> list[list[str]]:
-        file_names = {self.name_of(file_path) for file_path in file_paths}
-
-        with self.path.open(newline='') as record_file:
-            return [record_row for record_row in csv.reader(record_file) if record_row[0] not in file_names]
-
-    def write_rows(self, rows: list[list[str]]) -> None:
+    def save(self) -> None:
         with self.path.open('w', newline='') as record_file:
-            csv.writer(record_file, lineterminator='\n').writerows(rows)
+            csv.writer(record_file, lineterminator='\n').writerows(self.rows.values())

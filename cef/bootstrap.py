@@ -3,13 +3,11 @@
 
 from __future__ import annotations
 
-import ctypes
+import _winapi
 import os
 import subprocess
 import sys
 from pathlib import Path
-
-from .binary import Package
 
 if sys.platform != 'win32':
     raise ImportError('cef.bootstrap only runs on Windows, where CEF has bootstrap.exe')
@@ -24,28 +22,14 @@ class Bootstrap:
         self.module = module
 
     @property
-    def executable(self) -> Path:
-        return Package.of_cef().path / 'bootstrap.exe'
+    def executable_path(self) -> Path:
+        return Path(__file__).with_name('bootstrap.exe')
 
-    @staticmethod
-    def python_dll() -> str:
-        dll_path = ctypes.create_unicode_buffer(32768)
-
-        ctypes.windll.kernel32.GetModuleFileNameW(
-            ctypes.c_void_p(sys.dllhandle),
-            dll_path,
-            len(dll_path),
-        )
-
-        return dll_path.value
-
+    @property
     def environment(self) -> dict[str, str]:
-        return os.environ | {
-            'CEFFECT_BOOTSTRAP': f'{self.python_dll()}|{sys.executable}|{os.getcwd()}|{self.module}',
-        }
+        python_dll_path = _winapi.GetModuleFileName(sys.dllhandle)
+
+        return os.environ | {'CEFFECT_BOOTSTRAP': f'{python_dll_path}|{sys.executable}|{os.getcwd()}|{self.module}'}
 
     def run(self) -> int:
-        return subprocess.run(
-            [self.executable, '--module=ceffect', *sys.argv[1:]],
-            env=self.environment(),
-        ).returncode
+        return subprocess.run([self.executable_path, '--module=ceffect', *sys.argv[1:]], env=self.environment).returncode
