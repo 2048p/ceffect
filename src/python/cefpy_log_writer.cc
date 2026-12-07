@@ -6,7 +6,7 @@
 #include "include/base/cef_logging.h"
 
 size_t
-CefPyLogWriter::write(const std::string& text)
+CefPyLogWriter::write(std::string_view text)
 {
     buffer_ += text;
     return text.size();

@@ -57,6 +57,32 @@ struct CefPyMemory
 template <class T>
 struct CefPyBuffer
 {
+    CefPyBuffer() = default;
+
+    CefPyBuffer(CefPyBuffer&& other) noexcept
+    {
+        *this = std::move(other);
+    }
+
+    // The buffer it had goes to |other|, released with it.
+    CefPyBuffer&
+    operator=(CefPyBuffer&& other) noexcept
+    {
+        std::swap(data, other.data);
+        std::swap(size, other.size);
+        std::swap(view, other.view);
+
+        return *this;
+    }
+
+    ~CefPyBuffer()
+    {
+        if (!view.obj)
+            return;
+
+        PyBuffer_Release(&view);
+    }
+
     operator T*() const
     {
         return data;
@@ -69,9 +95,9 @@ struct CefPyBuffer
             throw pybind11::value_error("buffer must hold at least " + std::to_string(required_size) + " bytes");
     }
 
-    T*              data = nullptr;
-    size_t          size = 0;
-    pybind11::buffer_info view;
+    T*        data = nullptr;
+    size_t    size = 0;
+    Py_buffer view{};
 };
 
 template <class T>
@@ -168,6 +194,8 @@ namespace pybind11::detail
     {
         PYBIND11_TYPE_CASTER(CefPyBuffer<T>, const_name("collections.abc.Buffer | None"));
 
+        static constexpr int kFlags = std::is_const_v<T> ? PyBUF_SIMPLE : PyBUF_WRITABLE;
+
         bool
         load(handle source, bool)
         {
@@ -177,13 +205,12 @@ namespace pybind11::detail
             if (!PyObject_CheckBuffer(source.ptr()))
                 return false;
 
-            value.view = reinterpret_borrow<buffer>(source).request(!std::is_const_v<T>);
+            // One contiguous block of bytes, or a BufferError.
+            if (PyObject_GetBuffer(source.ptr(), &value.view, kFlags) != 0)
+                throw error_already_set();
 
-            if (!PyBuffer_IsContiguous(value.view.view(), 'C'))
-                throw value_error("buffer must be contiguous");
-
-            value.data = value.view.ptr;
-            value.size = static_cast<size_t>(value.view.view()->len);
+            value.data = static_cast<T*>(value.view.buf);
+            value.size = static_cast<size_t>(value.view.len);
 
             return true;
         }

@@ -84,7 +84,13 @@ public:
     Finish()
     {
         container_.attr("clear")();
-        container_.attr(kIsCefPyDict<T> ? "update" : "extend")(value_);
+
+        if constexpr (kIsCefPyDict<T>)
+            for (const auto& [key, item] : value_)
+                container_[pybind11::cast(key)] = item;
+        else
+            for (const auto& item : value_)
+                container_.append(item);
     }
 
 private:
