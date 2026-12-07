@@ -52,13 +52,7 @@ public:
         const CefRefPtr<CefV8Value> value,
         CefString&                  exception) override
     {
-        return Override<bool>(
-            "Set",
-            name,
-            object,
-            value,
-            CefPyOut(exception))
-            .value_or(false);
+        return Override<bool>("Set", name, object, value, CefPyOut(exception)).value_or(false);
     }
 };
 
@@ -101,13 +95,7 @@ public:
         const CefRefPtr<CefV8Value> value,
         CefString&                  exception) override
     {
-        return Override<bool>(
-            "Set",
-            name,
-            object,
-            value,
-            CefPyOut(exception))
-            .value_or(false);
+        return Override<bool>("Set", name, object, value, CefPyOut(exception)).value_or(false);
     }
 
     bool
@@ -116,13 +104,7 @@ public:
         const CefRefPtr<CefV8Value> value,
         CefString&                  exception) override
     {
-        return Override<bool>(
-            "Set",
-            index,
-            object,
-            value,
-            CefPyOut(exception))
-            .value_or(false);
+        return Override<bool>("Set", index, object, value, CefPyOut(exception)).value_or(false);
     }
 };
 
@@ -171,10 +153,7 @@ CreateArrayBuffer(std::optional<py::buffer>                  buffer,
                   CefRefPtr<CefV8ArrayBufferReleaseCallback> release_callback)
 {
     if (!buffer)
-        return CefV8Value::CreateArrayBuffer(
-            nullptr,
-            length,
-            release_callback);
+        return CefV8Value::CreateArrayBuffer(nullptr, length, release_callback);
 
     py::memoryview    buffer_view(*buffer);
     CefPyBuffer<void> buffer_data = buffer_view.cast<CefPyBuffer<void>>();
@@ -304,9 +283,7 @@ BindCefV8(py::module_& m)
 
     using PropertyAttribute = CefV8Value::PropertyAttribute;
 
-    py::class_<
-        CefV8Value,
-        CefRefPtr<CefV8Value>> v8_value(m, "CefV8Value", py::buffer_protocol());
+    py::class_<CefV8Value, CefRefPtr<CefV8Value>> v8_value(m, "CefV8Value", py::buffer_protocol());
 
     v8_value
         .def_buffer([](CefV8Value& self)
@@ -454,8 +431,7 @@ BindCefV8(py::module_& m)
         .def("IsEval",                   &CefV8StackFrame::IsEval)
         .def("IsConstructor",            &CefV8StackFrame::IsConstructor);
 
-    m.attr("CefV8ValueList") = py::module_::import("builtins")
-        .attr("list")[v8_value];
+    m.attr("CefV8ValueList") = py::module_::import("builtins").attr("list")[v8_value];
 
     m.def("CefRegisterExtension", &CefRegisterExtension);
 }

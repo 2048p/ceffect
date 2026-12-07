@@ -11,11 +11,7 @@ public:
     bool
     GetRootScreenRect(CefRefPtr<CefBrowser> browser, CefRect& rect) override
     {
-        return Override<bool>(
-            "GetRootScreenRect",
-            browser,
-            CefPyOut(rect))
-            .value_or(false);
+        return Override<bool>("GetRootScreenRect", browser, CefPyOut(rect)).value_or(false);
     }
 
     void
@@ -45,11 +41,7 @@ public:
     GetScreenInfo(CefRefPtr<CefBrowser> browser,
                   CefScreenInfo&        screen_info) override
     {
-        return Override<bool>(
-            "GetScreenInfo",
-            browser,
-            CefPyOut(screen_info))
-            .value_or(false);
+        return Override<bool>("GetScreenInfo", browser, CefPyOut(screen_info)).value_or(false);
     }
 
     void

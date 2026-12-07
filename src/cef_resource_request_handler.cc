@@ -56,13 +56,7 @@ public:
                        CefRefPtr<CefResponse> response,
                        CefString&             new_url) override
     {
-        Override(
-            "OnResourceRedirect",
-            browser,
-            frame,
-            request,
-            response,
-            CefPyOut(new_url));
+        Override("OnResourceRedirect", browser, frame, request, response, CefPyOut(new_url));
     }
 
     bool
@@ -119,12 +113,7 @@ public:
                         CefRefPtr<CefRequest> request,
                         bool&                 allow_os_execution) override
     {
-        Override(
-            "OnProtocolExecution",
-            browser,
-            frame,
-            request,
-            CefPyOut(allow_os_execution));
+        Override("OnProtocolExecution", browser, frame, request, CefPyOut(allow_os_execution));
     }
 };
 
@@ -137,13 +126,7 @@ public:
                   CefRefPtr<CefRequest> request,
                   const CefCookie&      cookie) override
     {
-        return Override<bool>(
-            "CanSendCookie",
-            browser,
-            frame,
-            request,
-            cookie)
-            .value_or(true);
+        return Override<bool>("CanSendCookie", browser, frame, request, cookie).value_or(true);
     }
 
     bool

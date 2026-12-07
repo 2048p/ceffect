@@ -130,9 +130,7 @@ BindCefStream(py::module_& m)
             // CEF copies it, it only needs to be readable.
             data.CheckSize(size);
 
-            return CefStreamReader::CreateForData(
-                const_cast<void*>(data.data),
-                size);
+            return CefStreamReader::CreateForData(const_cast<void*>(data.data), size);
         })
         .def_static("CreateForHandler", &CefStreamReader::CreateForHandler)
         .def("Read",                    ReadInto<CefStreamReader>())
