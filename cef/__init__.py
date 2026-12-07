@@ -33,12 +33,6 @@ class VersionInfo(NamedTuple):
     serial: int
 
 
-version_info: VersionInfo = VersionInfo(
-    major=0,
-    minor=1,
-    micro=0,
-    releaselevel='alpha',
-    serial=0,
-)
+version_info: VersionInfo = VersionInfo(major=0, minor=1, micro=0, releaselevel='alpha', serial=0)
 
 del sys, Literal, NamedTuple

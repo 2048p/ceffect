@@ -92,9 +92,7 @@ BindCefMessageRouter(py::module_& m)
         .def("GetData", [](py::object self) { return py::memoryview(self); })
         .def("GetSize", &CefBinaryBuffer::GetSize);
 
-    py::class_<BrowserSide, CefRefPtr<BrowserSide>> browser_side(
-        m,
-        "CefMessageRouterBrowserSide");
+    py::class_<BrowserSide, CefRefPtr<BrowserSide>> browser_side(m, "CefMessageRouterBrowserSide");
 
     py::class_<Callback, CefRefPtr<Callback>>(browser_side, "Callback")
         .def("Success", py::overload_cast<const CefString&>(&Callback::Success))
@@ -126,13 +124,7 @@ BindCefMessageRouter(py::module_& m)
                bool                       persistent,
                CefRefPtr<Callback>        callback)
             {
-                return self.OnQuery(
-                    browser,
-                    frame,
-                    query_id,
-                    request,
-                    persistent,
-                    callback);
+                return self.OnQuery(browser, frame, query_id, request, persistent, callback);
             })
         .def("OnQueryCanceled", &Handler::OnQueryCanceled);
 

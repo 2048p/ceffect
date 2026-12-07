@@ -28,19 +28,14 @@ public:
     void
     OnRequestCanceled(scoped_refptr<Request> request) override
     {
-        CefPyCallOverride(
-            static_cast<const Provider*>(this),
-            "OnRequestCanceled",
-            request);
+        CefPyCallOverride(static_cast<const Provider*>(this), "OnRequestCanceled", request);
     }
 };
 
 void
 BindCefResourceManager(py::module_& m)
 {
-    py::class_<CefResourceManager, CefRefPtr<CefResourceManager>> manager(
-        m,
-        "CefResourceManager");
+    py::class_<CefResourceManager, CefRefPtr<CefResourceManager>> manager(m, "CefResourceManager");
 
     py::class_<Request, CefRefPtr<Request>>(manager, "Request")
         .def("url",                &Request::url)

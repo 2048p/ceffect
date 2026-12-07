@@ -697,11 +697,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         if button_event.button in kWheel and not mouse_up:
             wheel_x, wheel_y = kWheel[button_event.button]
 
-            host.SendMouseWheelEvent(
-                mouse_event,
-                wheel_x * kScrollPixels,
-                wheel_y * kScrollPixels,
-            )
+            host.SendMouseWheelEvent(mouse_event, wheel_x * kScrollPixels, wheel_y * kScrollPixels)
             return
 
         if button_event.button not in kButtons:

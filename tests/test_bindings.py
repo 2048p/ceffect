@@ -20,26 +20,20 @@ def names(node, prefix=''):
         if not isinstance(child_node, ast.ClassDef):
             continue
 
-        yield from names(
-            child_node,
-            f'{prefix}{child_node.name}.',
-        )
+        yield from names(child_node, f'{prefix}{child_node.name}.')
 
 
 def functions():
-    for stub_path in Path(cef.__file__).parent.glob(
-        '_cef/**/*.pyi',
-    ):
-        if not stub_path.stem.endswith('_linux' if sys.platform == 'win32' else '_win'):
-            yield from names(
-                ast.parse(stub_path.read_text('utf-8')),
-            )
+    other_platform = '_linux' if sys.platform == 'win32' else '_win'
+
+    for stub_path in Path(cef.__file__).parent.glob('_cef/**/*.pyi'):
+        if stub_path.stem.endswith(other_platform):
+            continue
+
+        yield from names(ast.parse(stub_path.read_text('utf-8')))
 
 
-@pytest.mark.parametrize(
-    'name',
-    sorted(set(functions())),
-)
+@pytest.mark.parametrize('name', sorted(set(functions())))
 def test_bound(name):
     *owner_names, attribute_name = name.split('.')
 
