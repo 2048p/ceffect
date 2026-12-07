@@ -165,29 +165,47 @@ class Client(
         )
 
     def OnScreenshot(self, success: bool, result: dict[str, object]) -> None:
-        if success and isinstance(data := result.get('data'), str):
-            path = Path(f'{self.output}.png')
-            path.write_bytes(base64.b64decode(data))
-            print(path)
-        else:
-            print(f'Page.captureScreenshot failed: {result}', file=sys.stderr)
+        self.SaveScreenshot(success, result)
 
         assert self.browser
-        settings = cef.CefPdfPrintSettings()
-        settings.print_background = 1
-        self.browser.GetHost().PrintToPDF(f'{self.output}.pdf', settings, PdfPrintCallback(self))
+
+        pdf_settings = cef.CefPdfPrintSettings()
+
+        pdf_settings.print_background = 1
+
+        self.browser.GetHost().PrintToPDF(
+            f'{self.output}.pdf', pdf_settings, PdfPrintCallback(self)
+        )
+
+    def SaveScreenshot(self, success: bool, result: dict[str, object]) -> None:
+        png_base64 = result.get('data')
+
+        if not success or not isinstance(png_base64, str):
+            print(f'Page.captureScreenshot failed: {result}', file=sys.stderr)
+            return
+
+        png_path = Path(f'{self.output}.png')
+
+        png_path.write_bytes(base64.b64decode(png_base64))
+        print(png_path)
 
     def OnPdfPrinted(self, path: str, ok: bool) -> None:
-        if ok:
-            print(path)
-            self.exit_code = 0
-        else:
+        if not ok:
             print('PrintToPDF failed', file=sys.stderr)
+            self.Close()
+            return
+
+        print(path)
+
+        self.exit_code = 0
+
         self.Close()
 
     def Close(self) -> None:
-        if self.browser:
-            self.browser.GetHost().CloseBrowser(True)
+        if not self.browser:
+            return
+
+        self.browser.GetHost().CloseBrowser(True)
 
 
 class PdfPrintCallback(cef.CefPdfPrintCallback):
