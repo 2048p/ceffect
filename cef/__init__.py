@@ -15,12 +15,12 @@ __license__ = 'MIT'
 __copyright__ = 'Copyright 2026-present 2048p'
 __version__ = '0.1.0a'
 
-import sys
+from sys import argv
 from typing import Literal, NamedTuple
 
 from .binary import Binary
 
-if sys.argv[0] != '-m':
+if argv[0] != '-m':
     Binary.for_this_platform().raise_if_missing()
     from ._cef import *
 
@@ -35,4 +35,4 @@ class VersionInfo(NamedTuple):
 
 version_info: VersionInfo = VersionInfo(major=0, minor=1, micro=0, releaselevel='alpha', serial=0)
 
-del sys, Literal, NamedTuple
+del argv, Literal, NamedTuple
