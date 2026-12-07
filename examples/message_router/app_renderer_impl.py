@@ -20,15 +20,20 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
     # CefRenderProcessHandler methods:
     def OnWebKitInitialized(self) -> None:
         # Create the renderer-side router for query handling.
-        config = cef.CefMessageRouterConfig()
-        self.message_router = cef.CefMessageRouterRendererSide.Create(config)
+        self.message_router = cef.CefMessageRouterRendererSide.Create(cef.CefMessageRouterConfig())
 
-    def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
+    def OnContextCreated(
+        self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context
+    ) -> None:
         assert self.message_router
+
         self.message_router.OnContextCreated(browser, frame, context)
 
-    def OnContextReleased(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
+    def OnContextReleased(
+        self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context
+    ) -> None:
         assert self.message_router
+
         self.message_router.OnContextReleased(browser, frame, context)
 
     def OnProcessMessageReceived(
@@ -39,6 +44,7 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
         message: cef.CefProcessMessage,
     ) -> bool:
         assert self.message_router
+
         return self.message_router.OnProcessMessageReceived(browser, frame, source_process, message)
 
 
