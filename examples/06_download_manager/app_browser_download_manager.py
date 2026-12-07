@@ -21,11 +21,24 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
     # CefBrowserProcessHandler methods:
     def OnContextInitialized(self) -> None:
         html = resource_util.GetResourceString('download_manager.html')
+
         assert html
+
         html = html.replace(b'$FOLDER', json.dumps(str(GetDownloadDirectory())).encode())
-        url = 'data:text/html;base64,' + cef.CefURIEncode(cef.CefBase64Encode(html, len(html)), False)
-        browser_view = cef.CefBrowserView.CreateBrowserView(Client(), url, cef.CefBrowserSettings(), None, None, None)
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view))
+
+        cef.CefWindow.CreateTopLevelWindow(
+            WindowDelegate(
+                cef.CefBrowserView.CreateBrowserView(
+                    Client(),
+                    'data:text/html;base64,'
+                    + cef.CefURIEncode(cef.CefBase64Encode(html, len(html)), False),
+                    cef.CefBrowserSettings(),
+                    None,
+                    None,
+                    None,
+                )
+            )
+        )
 
 
 def CreateBrowserProcessApp() -> cef.CefApp | None:

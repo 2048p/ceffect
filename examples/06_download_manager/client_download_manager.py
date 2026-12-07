@@ -11,29 +11,39 @@ from .message_strings import kCommandMessage
 
 
 def GetDownloadDirectory() -> Path:
-    folder = cef.CefCommandLine.GetGlobalCommandLine().GetSwitchValue('download-dir')
-    return Path(folder) if folder else Path.home() / 'Downloads'
+    download_folder = cef.CefCommandLine.GetGlobalCommandLine().GetSwitchValue('download-dir')
+
+    if not download_folder:
+        return Path.home() / 'Downloads'
+
+    return Path(download_folder)
 
 
 def UniquePath(folder: Path, name: str) -> Path:
     # file.zip, file (1).zip, file (2).zip...
-    path = folder / name
-    number = 1
-    while path.exists():
-        path = folder / f'{Path(name).stem} ({number}){Path(name).suffix}'
-        number += 1
-    return path
+    unique_path = folder / name
+    copy_number = 1
+
+    while unique_path.exists():
+        unique_path = folder / f'{Path(name).stem} ({copy_number}){Path(name).suffix}'
+        copy_number += 1
+
+    return unique_path
 
 
 def Status(item: cef.CefDownloadItem) -> str:
     if item.IsComplete():
         return 'complete'
+
     if item.IsCanceled():
         return 'canceled'
+
     if item.IsInterrupted():
         return 'interrupted'
+
     if item.IsPaused():
         return 'paused'
+
     return 'downloading'
 
 
@@ -68,26 +78,52 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         source_process: cef.cef_process_id_t,
         message: cef.CefProcessMessage,
     ) -> bool:
-        arguments = message.GetArgumentList()
-        if message.GetName() != kCommandMessage or not arguments:
+        if message.GetName() != kCommandMessage:
             return False
 
-        command = json.loads(arguments.GetString(0))
-        action, id = command['action'], command.get('id')
+        message_arguments = message.GetArgumentList()
+
+        if not message_arguments:
+            return False
+
+        command = json.loads(message_arguments.GetString(0))
+        action, download_id = command['action'], command.get('id')
 
         if action == 'download':
             browser.GetHost().StartDownload(command['url'])
-        elif action == 'folder':
+            return True
+
+        if action == 'folder':
             subprocess.Popen(['explorer', str(self.folder)])
-        elif action == 'show' and id in self.paths:
-            subprocess.Popen(['explorer', '/select,', self.paths[id]])
-        elif (callback := self.callbacks.get(id)) and action in ('pause', 'resume', 'cancel'):
-            getattr(callback, action.capitalize())()
+            return True
+
+        if action == 'show' and download_id in self.paths:
+            subprocess.Popen(['explorer', '/select,', self.paths[download_id]])
+            return True
+
+        callback = self.callbacks.get(download_id)
+
+        if not callback:
+            return True
+
+        if action not in ('pause', 'resume', 'cancel'):
+            return True
+
+        getattr(callback, action.capitalize())()
         return True
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
-            window.SetTitle(title)
+        browser_view = cef.CefBrowserView.GetForBrowser(browser)
+
+        if not browser_view:
+            return
+
+        window = browser_view.GetWindow()
+
+        if not window:
+            return
+
+        window.SetTitle(title)
 
     def OnAfterCreated(self, browser: cef.CefBrowser) -> None:
         self.browser = browser
@@ -95,6 +131,7 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         # Unfinished downloads are canceled with the browser.
         self.browser = None
+
         self.callbacks.clear()
         cef.CefQuitMessageLoop()
 
