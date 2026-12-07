@@ -3,24 +3,33 @@
 
 from __future__ import annotations
 
-import argparse
+from argparse import ArgumentParser
 
 from . import __title__, __version__
 from .binary import Binary
 
 
-class Cli(argparse.ArgumentParser):
+class Cli(ArgumentParser):
     def __init__(self, binary: Binary) -> None:
         super().__init__(prog='python -m cef', description='Tools for helping with ceffect.')
 
         self.binary = binary
 
-        self.add_argument('-V', '--version', action='version', version=f'{__title__} {__version__}, {binary.name}')
+        self.add_argument(
+            '-V', '--version',
+            action='version',
+            version=f'{__title__} {__version__}, {binary.name}',
+        )
 
-        commands = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
+        commands = self.add_subparsers(required=True, parser_class=ArgumentParser)
 
-        commands.add_parser('install', help='Downloads CEF into the package.').set_defaults(command=self.install)
-        commands.add_parser('uninstall', help='Removes CEF from the package.').set_defaults(command=self.uninstall)
+        commands \
+            .add_parser('install', help='Downloads CEF into the package.') \
+            .set_defaults(command=self.install)
+
+        commands \
+            .add_parser('uninstall', help='Removes CEF from the package.') \
+            .set_defaults(command=self.uninstall)
 
     def run(self) -> None:
         self.parse_args().command()
