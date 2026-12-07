@@ -37,9 +37,11 @@ def extract_tar_folders(
     extract_path: Path,
 ) -> None:
     with tarfile.open(archive_path) as archive:
-        members = tar_folder_members(archive, folder_names, kept_names)
+        if not hasattr(tarfile, 'data_filter'):
+            archive.extractall(extract_path, tar_folder_members(archive, folder_names, kept_names))
+            return
 
-        extract_tar_members(archive, members, extract_path)
+        archive.extractall(extract_path, tar_folder_members(archive, folder_names, kept_names), filter='data')
 
 
 def tar_folder_members(archive: TarFile, folder_names: Collection[str], kept_names: Collection[str]) -> Iterator[TarInfo]:
@@ -64,14 +66,6 @@ def tar_folder_members(archive: TarFile, folder_names: Collection[str], kept_nam
         member.name = '/'.join(name_parts[2:])
 
         yield member
-
-
-def extract_tar_members(archive: TarFile, members: Iterator[TarInfo], extract_path: Path) -> None:
-    if not hasattr(tarfile, 'data_filter'):
-        archive.extractall(extract_path, members)
-        return
-
-    archive.extractall(extract_path, members, filter='data')
 
 
 def strip_symbols(file_path: Path) -> None:
