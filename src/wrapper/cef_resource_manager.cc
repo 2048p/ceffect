@@ -38,7 +38,9 @@ public:
 void
 BindCefResourceManager(py::module_& m)
 {
-    py::class_<CefResourceManager, CefRefPtr<CefResourceManager>> manager(m, "CefResourceManager");
+    py::class_<CefResourceManager, CefRefPtr<CefResourceManager>> manager(
+        m,
+        "CefResourceManager");
 
     py::class_<Request, CefRefPtr<Request>>(manager, "Request")
         .def("url",                &Request::url)
@@ -76,11 +78,11 @@ BindCefResourceManager(py::module_& m)
         .def("OnBeforeResourceLoad", &CefResourceManager::OnBeforeResourceLoad)
         .def("GetResourceHandler",   &CefResourceManager::GetResourceHandler);
 
-    py::object str = py::module_::import("builtins").attr("str");
+    py::object str_type = py::module_::import("builtins").attr("str");
 
     manager.attr("UrlFilter") = py::module_::import("collections.abc")
         .attr("Callable")[py::make_tuple(
-            py::list(py::make_tuple(str)),
-            str)];
+            py::list(py::make_tuple(str_type)),
+            str_type)];
     manager.attr("MimeTypeResolver") = manager.attr("UrlFilter");
 }
