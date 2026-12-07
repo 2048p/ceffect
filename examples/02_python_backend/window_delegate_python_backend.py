@@ -19,5 +19,12 @@ class WindowDelegate(cef.CefWindowDelegate):
         self.browser_view = None
 
     def CanClose(self, window: cef.CefWindow) -> bool:
-        browser = self.browser_view.GetBrowser() if self.browser_view else None
-        return browser.GetHost().TryCloseBrowser() if browser else True
+        if not self.browser_view:
+            return True
+
+        browser = self.browser_view.GetBrowser()
+
+        if not browser:
+            return True
+
+        return browser.GetHost().TryCloseBrowser()
