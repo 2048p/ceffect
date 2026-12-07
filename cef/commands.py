@@ -87,16 +87,16 @@ class Cli(argparse.ArgumentParser):
 
     def add_commands(self) -> None:
         """Adds :attr:`commands`, each called by its name."""
-        names = self.add_subparsers(
+        subparsers = self.add_subparsers(
             required=True,
             parser_class=argparse.ArgumentParser,
         )
 
-        for command in self.commands:
-            names.add_parser(
-                command.name(),
-                help=command.__doc__,
-            ).set_defaults(command=command())
+        for command_class in self.commands:
+            subparsers.add_parser(
+                command_class.name(),
+                help=command_class.__doc__,
+            ).set_defaults(command=command_class())
 
     def run(self, arguments: Sequence[str] | None = None) -> None:
         """Runs the command ``arguments`` names.

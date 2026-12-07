@@ -87,11 +87,12 @@ class Installation:
 
         Nothing goes in place until its SHA1 matched.
         """
-        with tempfile.TemporaryDirectory(dir=self.folder.path) as temporary:
-            downloaded = Folder(Path(temporary))
-            BuildDownload(self.build).extract_into(downloaded)
-            self.prepare(downloaded)
-            self.folder.move_in(downloaded)
+        with tempfile.TemporaryDirectory(dir=self.folder.path) as temporary_path:
+            download_folder = Folder(Path(temporary_path))
+
+            BuildDownload(self.build).extract_into(download_folder)
+            self.prepare(download_folder)
+            self.folder.move_in(download_folder)
 
         self.record_files()
 
@@ -105,29 +106,29 @@ class Installation:
         """Deletes the build from the folder."""
         self.unrecord_files()
 
-        for name in self.build.files:
-            self.folder.delete(name)
+        for file_name in self.build.files:
+            self.folder.delete(file_name)
 
     def record_files(self) -> None:
         """Lists the build's files in ceffect's RECORD.
 
         So uninstalling ceffect deletes them too.
         """
-        record = Record.of(__title__)
+        package_record = Record.of(__title__)
 
-        if not record:
+        if not package_record:
             return
 
-        record.list_paths(self.files)
+        package_record.list_paths(self.files)
 
     def unrecord_files(self) -> None:
         """Takes the build's files out of ceffect's RECORD."""
-        record = Record.of(__title__)
+        package_record = Record.of(__title__)
 
-        if not record:
+        if not package_record:
             return
 
-        record.unlist_paths(self.files)
+        package_record.unlist_paths(self.files)
 
 
 class WindowsInstallation(Installation):
@@ -150,13 +151,13 @@ class LinuxInstallation(Installation):
 
         The bundled build strips it too.
         """
-        strip = shutil.which('strip')
+        strip_path = shutil.which('strip')
 
-        if not strip:
+        if not strip_path:
             return
 
         subprocess.run(
-            [strip, '--strip-unneeded', folder.path_of(self.libcef)],
+            [strip_path, '--strip-unneeded', folder.path_of(self.libcef)],
             check=True,
         )
 

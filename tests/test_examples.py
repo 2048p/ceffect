@@ -11,13 +11,14 @@ from pathlib import Path
 import pytest
 
 
-def kill(process):
-    if sys.platform == 'win32':
-        subprocess.run(
-            f'taskkill /T /F /PID {process.pid}',
-        )
-    else:
-        os.killpg(process.pid, signal.SIGKILL)
+def kill(example_process):
+    if sys.platform != 'win32':
+        os.killpg(example_process.pid, signal.SIGKILL)
+        return
+
+    subprocess.run(
+        f'taskkill /T /F /PID {example_process.pid}',
+    )
 
 
 @pytest.mark.parametrize(
@@ -27,10 +28,11 @@ def kill(process):
 )
 def test_runs(main, tmp_path):
     shutil.copytree('examples', tmp_path / 'examples')
-    log = tmp_path / 'stderr.log'
 
-    with log.open('w') as stderr:
-        process = subprocess.Popen(
+    stderr_path = tmp_path / 'stderr.log'
+
+    with stderr_path.open('w') as stderr_file:
+        example_process = subprocess.Popen(
             [
                 sys.executable,
                 '-m',
@@ -41,13 +43,13 @@ def test_runs(main, tmp_path):
                 **os.environ,
                 'PYTHONPATH': str(tmp_path),
             },
-            stderr=stderr,
+            stderr_file=stderr_file,
             start_new_session=True,
         )
 
     try:
-        assert process.wait(10) == 0
+        assert example_process.wait(10) == 0
     except subprocess.TimeoutExpired:
-        kill(process)
+        kill(example_process)
 
-    assert b'Traceback' not in log.read_bytes()
+    assert b'Traceback' not in stderr_path.read_bytes()
