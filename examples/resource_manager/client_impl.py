@@ -14,20 +14,25 @@ class RequestDumpResourceProvider(cef.CefResourceManager.Provider):
         super().__init__()
 
         assert url
+
         self.url = url
 
     def OnRequest(self, request: cef.CefResourceManager.Request) -> bool:
         assert cef.CefCurrentlyOn(cef.TID_IO)
 
-        url = request.url()
-        if url != self.url:
+        if request.url() != self.url:
             # Not handled by this provider.
             return False
 
-        dump = client_util.DumpRequestContents(request.request())
-        str = ('<html><body bgcolor="white"><pre>' + dump + '</pre></body></html>').encode()
-        stream = cef.CefStreamReader.CreateForData(str, len(str))
+        dump_html = (
+            '<html><body bgcolor="white"><pre>'
+            + client_util.DumpRequestContents(request.request())
+            + '</pre></body></html>'
+        ).encode()
+        stream = cef.CefStreamReader.CreateForData(dump_html, len(dump_html))
+
         assert stream
+
         request.Continue(cef.CefStreamResourceHandler('text/html', stream))
         return True
 
@@ -47,13 +52,20 @@ def SetupResourceManager(resource_manager: cef.CefResourceManager) -> None:
     # Add the Provider for bundled resource files.
     # Read individual resource files from a directory on disk.
     resource_dir = resource_util.GetResourceDir()
-    if resource_dir:
-        resource_manager.AddDirectoryProvider(test_origin, resource_dir, 100, '')
+
+    if not resource_dir:
+        return
+
+    resource_manager.AddDirectoryProvider(test_origin, resource_dir, 100, '')
 
 
 # Implementation of client handlers.
 class Client(
-    cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.CefRequestHandler, cef.CefResourceRequestHandler
+    cef.CefClient,
+    cef.CefDisplayHandler,
+    cef.CefLifeSpanHandler,
+    cef.CefRequestHandler,
+    cef.CefResourceRequestHandler,
 ):
     def __init__(self) -> None:
         cef.CefClient.__init__(self)
@@ -64,6 +76,7 @@ class Client(
 
         # Manages the registration and delivery of resources.
         self.resource_manager = cef.CefResourceManager()
+
         SetupResourceManager(self.resource_manager)
 
     # CefClient methods:
@@ -106,6 +119,7 @@ class Client(
         disable_default_handling: ctypes.c_bool,
     ) -> cef.CefResourceRequestHandler:
         assert cef.CefCurrentlyOn(cef.TID_IO)
+
         return self
 
     # CefResourceRequestHandler methods:
