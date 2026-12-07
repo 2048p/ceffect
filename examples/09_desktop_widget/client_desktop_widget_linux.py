@@ -588,35 +588,71 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         return XInternAtom(self.display, name.encode(), False)
 
     def SetProperty(self, name: str, type: str | int, *values: int) -> None:
-        atom = self.Atom(type) if isinstance(type, str) else type
-        data = (ctypes.c_long * len(values))(*values)
-        XChangeProperty(self.display, self.window, self.Atom(name), atom, 32, PropModeReplace, data, len(values))
+        XChangeProperty(
+            self.display,
+            self.window,
+            self.Atom(name),
+            self.Atom(type) if isinstance(type, str) else type,
+            32,
+            PropModeReplace,
+            (ctypes.c_long * len(values))(*values),
+            len(values),
+        )
 
     # Top right corner of the desktop, past panels and docks.
     def WorkAreaCorner(self) -> tuple[int, int]:
-        actual_type, format, count, remaining = ctypes.c_ulong(), ctypes.c_int(), ctypes.c_ulong(), ctypes.c_ulong()
-        data = ctypes.POINTER(ctypes.c_long)()
-        workarea = self.Atom('_NET_WORKAREA')
-        XGetWindowProperty(
-            self.display, self.root, workarea, 0, 4, False, XA_CARDINAL, actual_type, format, count, remaining, data
+        actual_type, actual_format, item_count, bytes_after = (
+            ctypes.c_ulong(),
+            ctypes.c_int(),
+            ctypes.c_ulong(),
+            ctypes.c_ulong(),
         )
-        if count.value >= 4:
-            left, top, width = data[0], data[1], data[2]
+        work_area = ctypes.POINTER(ctypes.c_long)()
+
+        XGetWindowProperty(
+            self.display,
+            self.root,
+            self.Atom('_NET_WORKAREA'),
+            0,
+            4,
+            False,
+            XA_CARDINAL,
+            actual_type,
+            actual_format,
+            item_count,
+            bytes_after,
+            work_area,
+        )
+
+        if item_count.value >= 4:
+            left, top, width = work_area[0], work_area[1], work_area[2]
         else:
             left, top, width = 0, 0, XDisplayWidth(self.display, XDefaultScreen(self.display))
-        if data:
-            XFree(data)
-        return left + width - round((kWidth + kMargin) * self.scale), top + round(kMargin * self.scale)
+
+        if work_area:
+            XFree(work_area)
+
+        return left + width - round((kWidth + kMargin) * self.scale), top + round(
+            kMargin * self.scale
+        )
 
     # Asks the window manager to change the window, like any app's request.
     def SendToWindowManager(self, message_type: str, *data: int) -> None:
-        event = XEvent()
-        event.xclient.type = ClientMessage
-        event.xclient.window = self.window
-        event.xclient.message_type = self.Atom(message_type)
-        event.xclient.format = 32
-        event.xclient.data[: len(data)] = data
-        XSendEvent(self.display, self.root, False, SubstructureNotifyMask | SubstructureRedirectMask, event)
+        client_event = XEvent()
+
+        client_event.xclient.type = ClientMessage
+        client_event.xclient.window = self.window
+        client_event.xclient.message_type = self.Atom(message_type)
+        client_event.xclient.format = 32
+        client_event.xclient.data[: len(data)] = data
+
+        XSendEvent(
+            self.display,
+            self.root,
+            False,
+            SubstructureNotifyMask | SubstructureRedirectMask,
+            client_event,
+        )
         XFlush(self.display)
 
     def GetLifeSpanHandler(self) -> cef.CefLifeSpanHandler:
@@ -630,17 +666,21 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def MouseEvent(self, x: int, y: int, state: int) -> cef.CefMouseEvent:
         # The window has physical pixels, the browser wants DIPs.
-        event = cef.CefMouseEvent()
-        event.x = round(x / self.scale)
-        event.y = round(y / self.scale)
-        event.modifiers = Modifiers(state)
-        return event
+        mouse_event = cef.CefMouseEvent()
+
+        mouse_event.x = round(x / self.scale)
+        mouse_event.y = round(y / self.scale)
+        mouse_event.modifiers = Modifiers(state)
+
+        return mouse_event
 
     def OnXEvents(self, fd: int, condition: int, data: int | None) -> int:
-        event = XEvent()
+        x_event = XEvent()
+
         while self.source and XPending(self.display):
-            XNextEvent(self.display, event)
-            self.OnXEvent(event)
+            XNextEvent(self.display, x_event)
+            self.OnXEvent(x_event)
+
         return True
 
     def OnXEvent(self, event: XEvent) -> None:
