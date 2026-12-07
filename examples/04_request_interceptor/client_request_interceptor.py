@@ -43,11 +43,16 @@ addEventListener('DOMContentLoaded', () => {
 
 def IsBlocked(url: str) -> bool:
     host = urllib.parse.urlsplit(url).hostname or ''
+
     return any(host == blocked or host.endswith('.' + blocked) for blocked in BLOCKED)
 
 
 class Client(
-    cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.CefRequestHandler, cef.CefResourceRequestHandler
+    cef.CefClient,
+    cef.CefDisplayHandler,
+    cef.CefLifeSpanHandler,
+    cef.CefRequestHandler,
+    cef.CefResourceRequestHandler,
 ):
     def __init__(self) -> None:
         cef.CefClient.__init__(self)
@@ -73,11 +78,21 @@ class Client(
     # CefDisplayHandler methods:
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
         self.title = title
+
         self.UpdateTitle(browser)
 
     def UpdateTitle(self, browser: cef.CefBrowser) -> None:
-        if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
-            window.SetTitle(f'{self.title} - {self.blocked} blocked')
+        browser_view = cef.CefBrowserView.GetForBrowser(browser)
+
+        if not browser_view:
+            return
+
+        window = browser_view.GetWindow()
+
+        if not window:
+            return
+
+        window.SetTitle(f'{self.title} - {self.blocked} blocked')
 
     # CefLifeSpanHandler methods:
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
@@ -98,16 +113,23 @@ class Client(
 
     # CefResourceRequestHandler methods, on the IO thread:
     def OnBeforeResourceLoad(
-        self, browser: cef.CefBrowser | None, frame: cef.CefFrame | None, request: cef.CefRequest, callback: cef.CefCallback
+        self,
+        browser: cef.CefBrowser | None,
+        frame: cef.CefFrame | None,
+        request: cef.CefRequest,
+        callback: cef.CefCallback,
     ) -> cef.cef_return_value_t:
         if request.GetResourceType() == cef.RT_MAIN_FRAME:
             self.blocked = 0
 
         if IsBlocked(request.GetURL()):
             print('blocked', request.GetURL(), flush=True)
+
             self.blocked += 1
+
             if browser:
                 cef.CefPostTask(cef.TID_UI, lambda: self.UpdateTitle(browser))
+
             return cef.RV_CANCEL
 
         # Tell sites not to sell or share what they learn about the user.
@@ -121,6 +143,10 @@ class Client(
         request: cef.CefRequest,
         response: cef.CefResponse,
     ) -> cef.CefResponseFilter | None:
-        if request.GetResourceType() == cef.RT_MAIN_FRAME and response.GetMimeType() == 'text/html':
-            return InsertFilter(b'</head>', BANNER)
-        return None
+        if request.GetResourceType() != cef.RT_MAIN_FRAME:
+            return None
+
+        if response.GetMimeType() != 'text/html':
+            return None
+
+        return InsertFilter(b'</head>', BANNER)
