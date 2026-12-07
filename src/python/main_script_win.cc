@@ -48,26 +48,30 @@ GetPythonDll()
 String
 CefPyGetSubprocessPath()
 {
-    std::filesystem::path module  = py::module_::import("cef._cef").attr("__file__").cast<String>();
-    std::filesystem::path package = module.parent_path();
-    std::error_code       error;
+    std::filesystem::path package_directory = std::filesystem::path(
+        py::module_::import("cef._cef").attr("__file__").cast<String>())
+        .parent_path();
+    std::error_code       equivalent_error;
 
     // Run by bootstrap.exe already, CEF launches it again like it does a C++
     // app built with the sandbox.
-    if (std::filesystem::equivalent(GetModulePath(nullptr), package / "bootstrap.exe", error))
+    if (std::filesystem::equivalent(
+            GetModulePath(nullptr),
+            package_directory / "bootstrap.exe",
+            equivalent_error))
         return {};
 
     // bootstrap.exe under ceffect.dll's name, launched by python.exe it gets
     // no --module to find the DLL by.
-    return (package / "ceffect.exe").native();
+    return (package_directory / "ceffect.exe").native();
 }
 
 static void
 ExportPython()
 {
-    String script = CefPyGetMainScript();
+    String main_script = CefPyGetMainScript();
 
-    if (script.empty())
+    if (main_script.empty())
         return;
 
     SetEnvironmentVariableW(
@@ -76,10 +80,10 @@ ExportPython()
             GetPythonDll(),
             py::module_::import("sys").attr("executable").cast<String>(),
             // Python's sys.path[0], the executable runs in its own directory.
-            script.starts_with(L"-m ")
+            main_script.starts_with(L"-m ")
                 ? std::filesystem::current_path().native()
-                : std::filesystem::path(script).parent_path().native(),
-            script,
+                : std::filesystem::path(main_script).parent_path().native(),
+            main_script,
         }).c_str());
 }
 
@@ -87,7 +91,7 @@ ExportPython()
 static void
 ShareEnvironment()
 {
-    static HANDLE file = CreateFileW(
+    static HANDLE environment_file = CreateFileW(
         GetSharedEnvironmentPath(GetCurrentProcessId()).c_str(),
         GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_DELETE,
@@ -98,24 +102,27 @@ ShareEnvironment()
 
     std::wstring environment;
 
-    for (const wchar_t* name : {kBootstrapVariable, kSubprocessVariable, kStderrVariable})
+    for (const wchar_t* variable_name :
+         {kBootstrapVariable, kSubprocessVariable, kStderrVariable})
     {
-        std::wstring value = GetEnvironment(name);
+        std::wstring variable_value = GetEnvironment(variable_name);
 
-        if (!value.empty())
-            environment += name + (L"=" + value) + L'\0';
+        if (variable_value.empty())
+            continue;
+
+        environment += variable_name + (L"=" + variable_value) + L'\0';
     }
 
-    DWORD written = 0;
+    DWORD written_bytes = 0;
 
-    SetFilePointer(file, 0, nullptr, FILE_BEGIN);
+    SetFilePointer(environment_file, 0, nullptr, FILE_BEGIN);
     WriteFile(
-        file,
+        environment_file,
         environment.data(),
         static_cast<DWORD>(environment.size() * sizeof(wchar_t)),
-        &written,
+        &written_bytes,
         nullptr);
-    SetEndOfFile(file);
+    SetEndOfFile(environment_file);
 }
 
 void

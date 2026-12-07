@@ -41,7 +41,8 @@ struct CefPyCType
     static pybind11::object
     Type()
     {
-        return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
+        return pybind11::module_::import("ctypes").attr(
+            pybind11::detail::ctypes_name<T>().text);
     }
 
     operator T&() const
@@ -75,7 +76,10 @@ struct CefPyRefPtr
     CefRefPtr<T>
     As() const
     {
-        return value.is_none() ? nullptr : value.cast<CefRefPtr<T>>();
+        if (value.is_none())
+            return nullptr;
+
+        return value.cast<CefRefPtr<T>>();
     }
 
     pybind11::object value = pybind11::none();
@@ -87,7 +91,8 @@ constexpr bool kIsCefRefPtr = false;
 template <class T>
 constexpr bool kIsCefRefPtr<CefRefPtr<T>> = true;
 
-// A T& CEF passes to Python. Python gets a copy of its own, written to CEF's when the call returns.
+// A T& CEF passes to Python. Python gets a copy of its own, written to
+// CEF's when the call returns.
 template <class T>
 class CefPyOut
 {
@@ -110,16 +115,17 @@ public:
     }
 
     void
-    Finish(pybind11::handle object) const
+    Finish(pybind11::handle out_object) const
     {
         if constexpr (std::is_arithmetic_v<T>)
-            target_ = object.attr("value").cast<T>();
+            target_ = out_object.attr("value").cast<T>();
         else if constexpr (std::is_same_v<T, CefString>)
-            target_ = object.cast<const CefPyString&>().string;
+            target_ = out_object.cast<const CefPyString&>().string;
         else if constexpr (kIsCefRefPtr<T>)
-            target_ = object.cast<const CefPyRefPtr&>().As<typename T::element_type>();
+            target_ = out_object.cast<const CefPyRefPtr&>()
+                          .As<typename T::element_type>();
         else
-            target_ = object.cast<const T&>();
+            target_ = out_object.cast<const T&>();
     }
 
 private:
@@ -136,18 +142,27 @@ namespace pybind11::detail
         bool
         load(handle source, bool)
         {
-            Py_buffer view;
+            Py_buffer ctypes_buffer;
 
-            if (!isinstance(source, CefPyCType<T>::Type()) ||
-                PyObject_GetBuffer(source.ptr(), &view, PyBUF_WRITABLE) != 0)
+            if (!isinstance(source, CefPyCType<T>::Type()))
+            {
+                PyErr_Clear();
+                return false;
+            }
+
+            if (PyObject_GetBuffer(
+                    source.ptr(),
+                    &ctypes_buffer,
+                    PyBUF_WRITABLE) != 0)
             {
                 PyErr_Clear();
                 return false;
             }
 
             // The ctypes object outlives the call, Python holds it as an argument.
-            value.pointer = static_cast<T*>(view.buf);
-            PyBuffer_Release(&view);
+            value.pointer = static_cast<T*>(ctypes_buffer.buf);
+            PyBuffer_Release(&ctypes_buffer);
+
             return true;
         }
     };
