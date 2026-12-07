@@ -8,7 +8,10 @@
 void
 BindCefBrowserView(py::module_& m)
 {
-    py::class_<CefBrowserView, CefView, CefRefPtr<CefBrowserView>>(m, "CefBrowserView")
+    py::class_<
+        CefBrowserView,
+        CefView,
+        CefRefPtr<CefBrowserView>>(m, "CefBrowserView")
         .def_static("CreateBrowserView", &CefBrowserView::CreateBrowserView)
         .def_static("GetForBrowser",     &CefBrowserView::GetForBrowser)
         .def("GetBrowser",               &CefBrowserView::GetBrowser)
