@@ -23,7 +23,9 @@ class CefApp:
     """
 
     def __init__(self, /) -> None: ...
-    def OnBeforeCommandLineProcessing(self, process_type: str, command_line: CefCommandLine, /) -> None:
+    def OnBeforeCommandLineProcessing(
+        self, process_type: str, command_line: CefCommandLine, /
+    ) -> None:
         """
         Provides an opportunity to view and/or modify command-line arguments
         before processing by CEF and Chromium. The |process_type| value will be
@@ -57,7 +59,9 @@ class CefApp:
         method is called on the render process main thread.
         """
 
-def CefExecuteProcess(args: CefMainArgs, application: CefApp | None, windows_sandbox_info: CapsuleType | None, /) -> int:
+def CefExecuteProcess(
+    args: CefMainArgs, application: CefApp | None, windows_sandbox_info: CapsuleType | None, /
+) -> int:
     """
     This function should be called from the application entry point function to
     execute a secondary process. It can be used to run secondary processes from
@@ -72,7 +76,11 @@ def CefExecuteProcess(args: CefMainArgs, application: CefApp | None, windows_san
     """
 
 def CefInitialize(
-    args: CefMainArgs, settings: CefSettings, application: CefApp | None, windows_sandbox_info: CapsuleType | None, /
+    args: CefMainArgs,
+    settings: CefSettings,
+    application: CefApp | None,
+    windows_sandbox_info: CapsuleType | None,
+    /,
 ) -> bool:
     """
     This function should be called on the main application thread to initialize

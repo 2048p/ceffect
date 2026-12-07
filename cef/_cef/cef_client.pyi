@@ -116,7 +116,12 @@ class CefClient:
         """
 
     def OnProcessMessageReceived(
-        self, browser: CefBrowser, frame: CefFrame, source_process: cef_process_id_t, message: CefProcessMessage, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        source_process: cef_process_id_t,
+        message: CefProcessMessage,
+        /,
     ) -> bool:
         """
         Called when a new message is received from a different process. Return

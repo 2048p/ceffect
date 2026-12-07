@@ -30,7 +30,9 @@ class CefCookieManager:
         cannot be accessed.
         """
 
-    def VisitUrlCookies(self, url: str, includeHttpOnly: bool, visitor: CefCookieVisitor, /) -> bool:
+    def VisitUrlCookies(
+        self, url: str, includeHttpOnly: bool, visitor: CefCookieVisitor, /
+    ) -> bool:
         """
         Visit a subset of cookies on the UI thread. The results are filtered by
         the given url scheme, host, domain and path. If |includeHttpOnly| is true
@@ -39,7 +41,9 @@ class CefCookieManager:
         Returns false if cookies cannot be accessed.
         """
 
-    def SetCookie(self, url: str, cookie: CefCookie, callback: CefSetCookieCallback | None, /) -> bool:
+    def SetCookie(
+        self, url: str, cookie: CefCookie, callback: CefSetCookieCallback | None, /
+    ) -> bool:
         """
         Sets a cookie given a valid URL and explicit user-provided cookie
         attributes. This function expects each attribute to be well-formed. It
@@ -50,7 +54,9 @@ class CefCookieManager:
         false if an invalid URL is specified or if cookies cannot be accessed.
         """
 
-    def DeleteCookies(self, url: str, cookie_name: str, callback: CefDeleteCookiesCallback | None, /) -> bool:
+    def DeleteCookies(
+        self, url: str, cookie_name: str, callback: CefDeleteCookiesCallback | None, /
+    ) -> bool:
         """
         Delete all cookies that match the specified parameters. If both |url| and
         |cookie_name| values are specified all host and domain cookies matching
@@ -77,7 +83,9 @@ class CefCookieVisitor:
     """
 
     def __init__(self, /) -> None: ...
-    def Visit(self, cookie: CefCookie, count: int, total: int, deleteCookie: ctypes.c_bool, /) -> bool:
+    def Visit(
+        self, cookie: CefCookie, count: int, total: int, deleteCookie: ctypes.c_bool, /
+    ) -> bool:
         """
         Method that will be called once for each cookie. |count| is the 0-based
         index for the current cookie. |total| is the total number of cookies.

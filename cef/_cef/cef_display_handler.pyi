@@ -59,7 +59,13 @@ class CefDisplayHandler:
         """
 
     def OnConsoleMessage(
-        self, browser: CefBrowser, level: cef_log_severity_t, message: str, source: str, line: int, /
+        self,
+        browser: CefBrowser,
+        level: cef_log_severity_t,
+        message: str,
+        source: str,
+        line: int,
+        /,
     ) -> bool:
         """
         Called to display a console message. Return true to stop the message from
@@ -80,7 +86,9 @@ class CefDisplayHandler:
         ranges from 0.0 to 1.0.
         """
 
-    def OnMediaAccessChange(self, browser: CefBrowser, has_video_access: bool, has_audio_access: bool, /) -> None:
+    def OnMediaAccessChange(
+        self, browser: CefBrowser, has_video_access: bool, has_audio_access: bool, /
+    ) -> None:
         """
         Called when the browser's access to an audio and/or video source has
         changed.
@@ -117,7 +125,12 @@ class CefDisplayHandler:
         """
 
     def OnCursorChange(
-        self, browser: CefBrowser, cursor: int | None, type: cef_cursor_type_t, custom_cursor_info: CefCursorInfo, /
+        self,
+        browser: CefBrowser,
+        cursor: int | None,
+        type: cef_cursor_type_t,
+        custom_cursor_info: CefCursorInfo,
+        /,
     ) -> bool:
         """
         Called when the browser's cursor has changed. If |type| is CT_CUSTOM then

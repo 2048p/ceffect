@@ -3,7 +3,11 @@
 
 from typing import TypeAlias
 
-from .internal.cef_types import cef_dom_document_type_t, cef_dom_form_control_type_t, cef_dom_node_type_t
+from .internal.cef_types import (
+    cef_dom_document_type_t,
+    cef_dom_form_control_type_t,
+    cef_dom_node_type_t,
+)
 from .internal.cef_types_wrappers import CefRect
 
 class CefDOMVisitor:
