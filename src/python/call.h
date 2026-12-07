@@ -13,7 +13,10 @@
 
 // What Python returned, nothing when it raised or didn't override the method.
 template <class Return>
-using CefPyResult = std::conditional_t<std::is_void_v<Return>, void, std::optional<Return>>;
+using CefPyResult = std::conditional_t<
+    std::is_void_v<Return>,
+    void,
+    std::optional<Return>>;
 
 // An exception can't go back through CEF, it's reported as unraisable.
 inline void
@@ -45,8 +48,10 @@ template <class... Args>
 class CefPyCallArguments
 {
 public:
-    explicit CefPyCallArguments(const char* name, Args&... args)
-        : objects_{CefPyToPython(args)...}, name_(name), arguments_(args...)
+    explicit CefPyCallArguments(const char* name, Args&... call_arguments)
+        : objects_{CefPyToPython(call_arguments)...},
+          name_(name),
+          arguments_(call_arguments...)
     {
     }
 
@@ -77,13 +82,13 @@ public:
 private:
     template <class T>
     void
-    Finish(T& argument, pybind11::handle object) const
+    Finish(T& argument, pybind11::handle argument_object) const
     {
-        if constexpr (requires { argument.Finish(object); })
+        if constexpr (requires { argument.Finish(argument_object); })
         {
             try
             {
-                argument.Finish(object);
+                argument.Finish(argument_object);
             }
             catch (...)
             {
@@ -100,18 +105,22 @@ private:
 // Nothing comes back when the call raised.
 template <class Return = void, class... Args>
 CefPyResult<Return>
-CefPyCall(pybind11::handle function, const char* name, Args&&... args)
+CefPyCall(pybind11::handle function, const char* name, Args&&... call_arguments)
 {
     try
     {
-        CefPyCallArguments<std::remove_reference_t<Args>...> arguments(name, args...);
+        CefPyCallArguments<std::remove_reference_t<Args>...> arguments(
+            name,
+            call_arguments...);
 
-        pybind11::object result = arguments.Call(function);
+        pybind11::object returned_object = arguments.Call(function);
 
         if constexpr (!std::is_void_v<Return>)
         {
-            if (result)
-                return result.template cast<Return>();
+            if (!returned_object)
+                return std::nullopt;
+
+            return returned_object.template cast<Return>();
         }
     }
     catch (...)

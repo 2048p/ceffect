@@ -29,14 +29,22 @@ struct CefPyMemory
     pybind11::object
     ToPython() const
     {
-        return data ? CefPyLendMemory(data, size, readonly) : pybind11::none();
+        if (!data)
+            return pybind11::none();
+
+        return CefPyLendMemory(data, size, readonly);
     }
 
     void
-    Finish(pybind11::handle view) const
+    Finish(pybind11::handle lent_view) const
     {
-        if (!view.is_none() && CefPyReturnMemory(view))
-            CefPyThrowMemoryOutlived();
+        if (lent_view.is_none())
+            return;
+
+        if (!CefPyReturnMemory(lent_view))
+            return;
+
+        CefPyThrowMemoryOutlived();
     }
 
     const void* data;
@@ -55,11 +63,13 @@ struct CefPyBuffer
     }
 
     void
-    CheckSize(size_t required) const
+    CheckSize(size_t required_size) const
     {
-        if (required > size)
+        if (required_size > size)
             throw pybind11::value_error(
-                "buffer must hold at least " + std::to_string(required) + " bytes");
+                "buffer must hold at least " +
+                std::to_string(required_size) +
+                " bytes");
     }
 
     T*              data = nullptr;
@@ -79,27 +89,29 @@ IsBufferSizeAt()
 {
     if constexpr (I < sizeof...(Args))
     {
-        using Arg = std::remove_cvref_t<std::tuple_element_t<I, std::tuple<Args...>>>;
+        using Arg = std::remove_cvref_t<
+            std::tuple_element_t<I, std::tuple<Args...>>>;
+
         return std::is_integral_v<Arg> && !std::is_same_v<Arg, bool>;
     }
-    else
-    {
-        return false;
-    }
+
+    return false;
 }
 
 // A buffer holds as many bytes as the size next to it says, the one after it
 // or before it when it's last.
 template <size_t I, class... Args>
 void
-CheckBufferSizeAt(const std::tuple<const Args&...>& args)
+CheckBufferSizeAt(const std::tuple<const Args&...>& call_arguments)
 {
     if constexpr (kIsCefPyBuffer<std::tuple_element_t<I, std::tuple<Args...>>>)
     {
         if constexpr (IsBufferSizeAt<I + 1, Args...>())
-            std::get<I>(args).CheckSize(static_cast<size_t>(std::get<I + 1>(args)));
+            std::get<I>(call_arguments).CheckSize(
+                static_cast<size_t>(std::get<I + 1>(call_arguments)));
         else if constexpr (IsBufferSizeAt<I - 1, Args...>())
-            std::get<I>(args).CheckSize(static_cast<size_t>(std::get<I - 1>(args)));
+            std::get<I>(call_arguments).CheckSize(
+                static_cast<size_t>(std::get<I - 1>(call_arguments)));
     }
 }
 
@@ -107,43 +119,46 @@ CheckBufferSizeAt(const std::tuple<const Args&...>& args)
 // next to it.
 template <class... Args>
 void
-CefPyCheckBufferSizes(const Args&... args)
+CefPyCheckBufferSizes(const Args&... call_arguments)
 {
     [&]<size_t... I>(std::index_sequence<I...>)
     {
-        (CheckBufferSizeAt<I, Args...>(std::tie(args...)), ...);
+        (CheckBufferSizeAt<I, Args...>(std::tie(call_arguments...)), ...);
     }(std::index_sequence_for<Args...>());
 }
 
 // The buffer protocol of a CEF object that hands out its memory through
-// |data| and |size|.
+// |data_method| and |size_method|.
 template <class Class, class Data, class Size>
 auto
-CefPyBufferOf(Data (Class::*data)(), Size (Class::*size)(), bool readonly, const char* invalid)
+CefPyBufferOf(Data (Class::*data_method)(),
+              Size (Class::*size_method)(),
+              bool        readonly,
+              const char* invalid_error)
 {
     return [=](Class& self)
     {
-        if (!(self.*data)())
-            throw pybind11::buffer_error(invalid);
+        if (!(self.*data_method)())
+            throw pybind11::buffer_error(invalid_error);
 
         return pybind11::buffer_info(
-            (self.*data)(),
+            (self.*data_method)(),
             1,
             "B",
-            static_cast<pybind11::ssize_t>((self.*size)()),
+            static_cast<pybind11::ssize_t>((self.*size_method)()),
             readonly);
     };
 }
 
-// That object's |data| method: a memoryview of the object, None when it has
+// That object's |data_method|: a memoryview of the object, None when it has
 // no memory.
 template <class Class, class Data>
 auto
-CefPyMemoryOf(Data (Class::*data)())
+CefPyMemoryOf(Data (Class::*data_method)())
 {
     return [=](pybind11::object self) -> pybind11::object
     {
-        if (!(self.cast<Class&>().*data)())
+        if (!(self.cast<Class&>().*data_method)())
             return pybind11::none();
 
         return pybind11::memoryview(self);
@@ -155,7 +170,9 @@ namespace pybind11::detail
     template <class T>
     struct type_caster<CefPyBuffer<T>>
     {
-        PYBIND11_TYPE_CASTER(CefPyBuffer<T>, const_name("collections.abc.Buffer | None"));
+        PYBIND11_TYPE_CASTER(
+            CefPyBuffer<T>,
+            const_name("collections.abc.Buffer | None"));
 
         bool
         load(handle source, bool)
@@ -166,13 +183,15 @@ namespace pybind11::detail
             if (!PyObject_CheckBuffer(source.ptr()))
                 return false;
 
-            value.view = reinterpret_borrow<buffer>(source).request(!std::is_const_v<T>);
+            value.view = reinterpret_borrow<buffer>(source).request(
+                !std::is_const_v<T>);
 
             if (!PyBuffer_IsContiguous(value.view.view(), 'C'))
                 throw value_error("buffer must be contiguous");
 
             value.data = value.view.ptr;
             value.size = static_cast<size_t>(value.view.view()->len);
+
             return true;
         }
     };
