@@ -87,7 +87,9 @@ class CefDownloadImageCallback:
     """
 
     def __init__(self, /) -> None: ...
-    def OnDownloadImageFinished(self, image_url: str, http_status_code: int, image: CefImage | None, /) -> None:
+    def OnDownloadImageFinished(
+        self, image_url: str, http_status_code: int, image: CefImage | None, /
+    ) -> None:
         """
         Method that will be executed when the image download has completed.
         |image_url| is the URL that was downloaded and |http_status_code| is the
@@ -471,7 +473,9 @@ class CefBrowserHost:
         Print the current browser contents.
         """
 
-    def PrintToPDF(self, path: str, settings: CefPdfPrintSettings, callback: CefPdfPrintCallback | None, /) -> None:
+    def PrintToPDF(
+        self, path: str, settings: CefPdfPrintSettings, callback: CefPdfPrintCallback | None, /
+    ) -> None:
         """
         Print the current browser contents to the PDF file specified by |path| and
         execute |callback| on completion. The caller is responsible for deleting
@@ -558,7 +562,9 @@ class CefBrowserHost:
         `--devtools-protocol-log-file=<path>` command-line flag.
         """
 
-    def ExecuteDevToolsMethod(self, message_id: int, method: str, params: CefDictionaryValue | None, /) -> int:
+    def ExecuteDevToolsMethod(
+        self, message_id: int, method: str, params: CefDictionaryValue | None, /
+    ) -> int:
         """
         Execute a method call over the DevTools protocol. This is a more
         structured version of SendDevToolsMessage. |message_id| is an incremental
@@ -572,7 +578,9 @@ class CefBrowserHost:
         the SendDevToolsMessage documentation for additional usage information.
         """
 
-    def AddDevToolsMessageObserver(self, observer: CefDevToolsMessageObserver | None, /) -> CefRegistration | None:
+    def AddDevToolsMessageObserver(
+        self, observer: CefDevToolsMessageObserver | None, /
+    ) -> CefRegistration | None:
         """
         Add an observer for DevTools protocol messages (method results and
         events). The observer will remain registered until the returned
@@ -580,7 +588,9 @@ class CefBrowserHost:
         documentation for additional usage information.
         """
 
-    def GetNavigationEntries(self, visitor: CefNavigationEntryVisitor, current_only: bool, /) -> None:
+    def GetNavigationEntries(
+        self, visitor: CefNavigationEntryVisitor, current_only: bool, /
+    ) -> None:
         """
         Retrieve a snapshot of current navigation entries as values sent to the
         specified visitor. If |current_only| is true only the current navigation
@@ -728,7 +738,11 @@ class CefBrowserHost:
         """
 
     def DragTargetDragEnter(
-        self, drag_data: CefDragData, event: CefMouseEvent, allowed_ops: cef_drag_operations_mask_t, /
+        self,
+        drag_data: CefDragData,
+        event: CefMouseEvent,
+        allowed_ops: cef_drag_operations_mask_t,
+        /,
     ) -> None:
         """
         Call this method when the user drags the mouse into the web view (before
@@ -740,7 +754,9 @@ class CefBrowserHost:
         window rendering is disabled.
         """
 
-    def DragTargetDragOver(self, event: CefMouseEvent, allowed_ops: cef_drag_operations_mask_t, /) -> None:
+    def DragTargetDragOver(
+        self, event: CefMouseEvent, allowed_ops: cef_drag_operations_mask_t, /
+    ) -> None:
         """
         Call this method each time the mouse is moved across the web view during
         a drag operation (after calling DragTargetDragEnter and before calling
@@ -862,7 +878,9 @@ class CefBrowserHost:
         used with Chrome style.
         """
 
-    def ExecuteChromeCommand(self, command_id: int, disposition: cef_window_open_disposition_t, /) -> None:
+    def ExecuteChromeCommand(
+        self, command_id: int, disposition: cef_window_open_disposition_t, /
+    ) -> None:
         """
         Execute a Chrome command. Use the cef_id_for_command_id_name()
         function for version-safe mapping of command IDC names from

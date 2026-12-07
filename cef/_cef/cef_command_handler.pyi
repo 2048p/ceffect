@@ -15,7 +15,9 @@ class CefCommandHandler:
     """
 
     def __init__(self, /) -> None: ...
-    def OnChromeCommand(self, browser: CefBrowser, command_id: int, disposition: cef_window_open_disposition_t, /) -> bool:
+    def OnChromeCommand(
+        self, browser: CefBrowser, command_id: int, disposition: cef_window_open_disposition_t, /
+    ) -> bool:
         """
         Called to execute a Chrome command triggered via menu selection or
         keyboard shortcut. Use the cef_id_for_command_id_name()
@@ -45,14 +47,18 @@ class CefCommandHandler:
         default. Only used with Chrome style.
         """
 
-    def IsChromePageActionIconVisible(self, icon_type: cef_chrome_page_action_icon_type_t, /) -> bool:
+    def IsChromePageActionIconVisible(
+        self, icon_type: cef_chrome_page_action_icon_type_t, /
+    ) -> bool:
         """
         Called during browser creation to check if a Chrome page action icon
         should be visible. Only called for icons that would be visible by default.
         Only used with Chrome style.
         """
 
-    def IsChromeToolbarButtonVisible(self, button_type: cef_chrome_toolbar_button_type_t, /) -> bool:
+    def IsChromeToolbarButtonVisible(
+        self, button_type: cef_chrome_toolbar_button_type_t, /
+    ) -> bool:
         """
         Called during browser creation to check if a Chrome toolbar button
         should be visible. Only called for buttons that would be visible by

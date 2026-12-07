@@ -59,7 +59,12 @@ class CefContextMenuHandler:
 
     def __init__(self, /) -> None: ...
     def OnBeforeContextMenu(
-        self, browser: CefBrowser, frame: CefFrame, params: CefContextMenuParams, model: CefMenuModel, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        params: CefContextMenuParams,
+        model: CefMenuModel,
+        /,
     ) -> None:
         """
         Called before a context menu is displayed. |params| provides information
@@ -132,7 +137,12 @@ class CefContextMenuHandler:
         """
 
     def OnQuickMenuCommand(
-        self, browser: CefBrowser, frame: CefFrame, command_id: int, event_flags: cef_event_flags_t, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        command_id: int,
+        event_flags: cef_event_flags_t,
+        /,
     ) -> bool:
         """
         Called to execute a command selected from the quick menu for a windowless

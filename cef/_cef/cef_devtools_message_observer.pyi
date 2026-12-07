@@ -10,7 +10,9 @@ class CefDevToolsMessageObserver:
     """
 
     def __init__(self, /) -> None: ...
-    def OnDevToolsMessage(self, browser: CefBrowser, message: memoryview, message_size: int, /) -> bool:
+    def OnDevToolsMessage(
+        self, browser: CefBrowser, message: memoryview, message_size: int, /
+    ) -> bool:
         """
         Method that will be called on receipt of a DevTools protocol message.
         |browser| is the originating browser instance. |message| is a UTF8-encoded
@@ -35,7 +37,13 @@ class CefDevToolsMessageObserver:
         """
 
     def OnDevToolsMethodResult(
-        self, browser: CefBrowser, message_id: int, success: bool, result: memoryview | None, result_size: int, /
+        self,
+        browser: CefBrowser,
+        message_id: int,
+        success: bool,
+        result: memoryview | None,
+        result_size: int,
+        /,
     ) -> None:
         """
         Method that will be called after attempted execution of a DevTools
@@ -50,7 +58,9 @@ class CefDevToolsMessageObserver:
         contents.
         """
 
-    def OnDevToolsEvent(self, browser: CefBrowser, method: str, params: memoryview | None, params_size: int, /) -> None:
+    def OnDevToolsEvent(
+        self, browser: CefBrowser, method: str, params: memoryview | None, params_size: int, /
+    ) -> None:
         """
         Method that will be called on receipt of a DevTools protocol event.
         |browser| is the originating browser instance. |method| is the "method"
