@@ -22,17 +22,19 @@ public:
 
     template <class... Args>
     CefPyClass&
-    def(Args&&... args)
+    def(Args&&... def_arguments)
     {
-        Base::def(std::forward<Args>(args)...);
+        Base::def(std::forward<Args>(def_arguments)...);
+
         return *this;
     }
 
     template <class... Args>
     CefPyClass&
-    def_readwrite(Args&&... args)
+    def_readwrite(Args&&... def_arguments)
     {
-        Base::def_readwrite(std::forward<Args>(args)...);
+        Base::def_readwrite(std::forward<Args>(def_arguments)...);
+
         return *this;
     }
 
@@ -43,8 +45,11 @@ public:
         this->def_property(
             name,
             [field](const T& self) { return CefString(&(self.*field)); },
-            [field](T& self, const CefString& value) { CefString(&(self.*field)) = value; }
-        );
+            [field](T& self, const CefString& new_string)
+            {
+                CefString(&(self.*field)) = new_string;
+            });
+
         return *this;
     }
 
@@ -53,15 +58,20 @@ public:
     CefPyClass&
     def_wrapped(const char* name, Field Struct::*field)
     {
-        static_assert(std::is_base_of_v<Field, Wrapper> && sizeof(Wrapper) == sizeof(Field));
+        static_assert(
+            std::is_base_of_v<Field, Wrapper> &&
+            sizeof(Wrapper) == sizeof(Field));
 
         this->def_property(
             name,
             pybind11::cpp_function(
-                [field](T& self) -> Wrapper& { return static_cast<Wrapper&>(self.*field); },
+                [field](T& self) -> Wrapper&
+                {
+                    return static_cast<Wrapper&>(self.*field);
+                },
                 pybind11::return_value_policy::reference_internal),
-            [field](T& self, const Wrapper& value) { self.*field = value; }
-        );
+            [field](T& self, const Wrapper& new_field) { self.*field = new_field; });
+
         return *this;
     }
 };

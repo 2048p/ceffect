@@ -14,15 +14,18 @@
 // Calls Python's override of |name|, nothing when Python doesn't override it.
 template <class Return = void, class Self, class... Args>
 CefPyResult<Return>
-CefPyCallOverride(const Self* self, const char* name, Args&&... args)
+CefPyCallOverride(const Self* self, const char* name, Args&&... call_arguments)
 {
     pybind11::gil_scoped_acquire gil;
+    pybind11::function           python_override = pybind11::get_override(self, name);
 
-    if (pybind11::function override = pybind11::get_override(self, name))
-        return CefPyCall<Return>(override, name, std::forward<Args>(args)...);
+    if (!python_override)
+        return CefPyResult<Return>();
 
-    if constexpr (!std::is_void_v<Return>)
-        return std::nullopt;
+    return CefPyCall<Return>(
+        python_override,
+        name,
+        std::forward<Args>(call_arguments)...);
 }
 
 // A CEF class implemented in Python, CEF's references keep its Python object alive.
