@@ -155,8 +155,12 @@ class BrowserWindow:
         self.OnBrowser(lambda browser: browser.GetHost().NotifyMoveOrResizeStarted())
 
     def OnClose(self) -> None:
-        if self.closing or not self.browser:
-            # Tearing tkinter's window down destroys the browser's with it.
+        # Tearing tkinter's window down destroys the browser's with it.
+        if self.closing:
+            self.root.destroy()
+            return
+
+        if not self.browser:
             self.root.destroy()
             return
 
