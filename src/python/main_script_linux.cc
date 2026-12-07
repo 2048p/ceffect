@@ -29,17 +29,21 @@ CefPyExportMainScript()
 {
     // Windows gets --libcef-path from CEF.
     Dl_info libcef;
+
     dladdr(reinterpret_cast<void*>(&cef_api_hash), &libcef);
 
     setenv(kLibcefVariable, std::filesystem::absolute(libcef.dli_fname).c_str(), 1);
 
-    String script = CefPyGetMainScript();
+    String main_script = CefPyGetMainScript();
 
-    if (script.empty())
+    if (main_script.empty())
         return;
 
     setenv(
         kSubprocessVariable,
-        (py::module_::import("sys").attr("executable").cast<String>() + "|" + script).c_str(),
+        (py::module_::import("sys").attr("executable").cast<String>() +
+         "|" +
+         main_script)
+            .c_str(),
         1);
 }

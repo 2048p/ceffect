@@ -17,8 +17,9 @@ CefPyLogWriter::flush()
 {
     buffer_.erase(buffer_.find_last_not_of('\n') + 1);
 
-    if (!buffer_.empty())
-        cef_log("python", 0, cef::logging::LOG_ERROR, buffer_.c_str());
+    if (buffer_.empty())
+        return;
 
+    cef_log("python", 0, cef::logging::LOG_ERROR, buffer_.c_str());
     buffer_.clear();
 }

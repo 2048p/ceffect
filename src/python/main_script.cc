@@ -12,15 +12,17 @@ using String = std::filesystem::path::string_type;
 String
 CefPyGetMainScript()
 {
-    py::object main = py::module_::import("__main__");
+    py::object main_module = py::module_::import("__main__");
 
-    if (!py::hasattr(main, "__file__"))
+    if (!py::hasattr(main_module, "__file__"))
         return {};
 
-    py::object spec = py::getattr(main, "__spec__", py::none());
+    py::object main_spec = py::getattr(main_module, "__spec__", py::none());
 
-    if (spec.is_none())
-        return std::filesystem::absolute(main.attr("__file__").cast<String>()).native();
+    if (main_spec.is_none())
+        return std::filesystem::absolute(
+                   main_module.attr("__file__").cast<String>())
+            .native();
 
-    return std::filesystem::path("-m ").native() + spec.attr("name").cast<String>();
+    return std::filesystem::path("-m ").native() + main_spec.attr("name").cast<String>();
 }
