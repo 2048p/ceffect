@@ -11,7 +11,10 @@ import cef
 
 
 def sha256(arguments: list[cef.CefV8Value]) -> cef.CefV8Value | None:
-    if len(arguments) != 1 or not arguments[0].IsString():
+    if len(arguments) != 1:
+        raise TypeError('sha256() takes a string')
+
+    if not arguments[0].IsString():
         raise TypeError('sha256() takes a string')
 
     return cef.CefV8Value.CreateString(
@@ -20,7 +23,10 @@ def sha256(arguments: list[cef.CefV8Value]) -> cef.CefV8Value | None:
 
 
 def grayscale(arguments: list[cef.CefV8Value]) -> cef.CefV8Value | None:
-    if len(arguments) != 1 or not arguments[0].IsArrayBuffer():
+    if len(arguments) != 1:
+        raise TypeError('grayscale() takes the ArrayBuffer of an ImageData')
+
+    if not arguments[0].IsArrayBuffer():
         raise TypeError('grayscale() takes the ArrayBuffer of an ImageData')
 
     # The page's own memory, RGBA pixels. Writing to it changes them in place.
@@ -77,13 +83,17 @@ def Work(number: int, limit: int) -> None:
 
 
 def primes(arguments: list[cef.CefV8Value]) -> cef.CefV8Value | None:
-    if len(arguments) != 1 or not arguments[0].IsInt():
+    if len(arguments) != 1:
+        raise TypeError('primes() takes an integer')
+
+    if not arguments[0].IsInt():
         raise TypeError('primes() takes an integer')
 
     promise = cef.CefV8Value.CreatePromise()
     context = cef.CefV8Context.GetCurrentContext()
 
-    assert promise and context
+    assert promise
+    assert context
 
     thread_number = next(numbers)
 
@@ -148,7 +158,8 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
         native = cef.CefV8Value.CreateObject(Accessor(), None)
         global_object = context.GetGlobal()
 
-        assert native and global_object
+        assert native
+        assert global_object
 
         native.SetValue('version', cef.V8_PROPERTY_ATTRIBUTE_READONLY)
 
