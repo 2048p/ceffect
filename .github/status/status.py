@@ -44,7 +44,10 @@ class Header:
     @property
     def area(self) -> str:
         """:class:`str`: ``Views`` for the views headers, else ``Browser``."""
-        return 'Views' if self.path.parent.name == 'views' else 'Browser'
+        if self.path.parent.name == 'views':
+            return 'Views'
+
+        return 'Browser'
 
     @property
     def methods(self) -> list[str]:
@@ -61,21 +64,21 @@ class Header:
             return set()
 
         return {
-            node.name
-            for node in ast.walk(ast.parse(self.stub.read_text('utf-8')))
-            if isinstance(node, ast.FunctionDef)
+            stub_node.name
+            for stub_node in ast.walk(ast.parse(self.stub.read_text('utf-8')))
+            if isinstance(stub_node, ast.FunctionDef)
         }
 
     def rows(self) -> DataFrame:
         """Returns a row per method: its area, header, name and if it's bound."""
-        methods, bound = self.methods, self.bound
+        header_methods, bound_methods = self.methods, self.bound
 
         return DataFrame(
             {
                 'area': self.area,
                 'header': self.path.stem,
-                'method': methods,
-                'bound': [method in bound for method in methods],
+                'method': header_methods,
+                'bound': [method_name in bound_methods for method_name in header_methods],
             }
         )
 
@@ -93,8 +96,8 @@ class Status:
 
     def __init__(self, include: Path, stubs: Path) -> None:
         self.rows = concat(
-            Header(path.relative_to(include), include, stubs).rows()
-            for path in [
+            Header(header_path.relative_to(include), include, stubs).rows()
+            for header_path in [
                 *include.glob('cef_*.h'),
                 *include.glob('views/cef_*.h'),
             ]
@@ -114,7 +117,7 @@ class Status:
 
         A tile per header and a cell per method, green when it's bound.
         """
-        figure = px.treemap(
+        treemap = px.treemap(
             self.rows,
             path=['area', 'header', 'method'],
             color=self.rows.bound.map({True: 'bound', False: 'missing'}),
@@ -124,11 +127,12 @@ class Status:
                 '(?)': '#30363d',
             },
         )
-        figure.update_layout(
+
+        treemap.update_layout(
             title=f'CEF API: {self.coverage}',
             template='plotly_dark',
         )
-        figure.write_html(path, include_plotlyjs='cdn')
+        treemap.write_html(path, include_plotlyjs='cdn')
 
 
 def write_badge(path: Path, label: str, message: str) -> None:
@@ -136,7 +140,7 @@ def write_badge(path: Path, label: str, message: str) -> None:
 
     ``label`` shows on its left and ``message`` on its right.
     """
-    with path.open('w') as file:
+    with path.open('w') as badge_file:
         json.dump(
             {
                 'schemaVersion': 1,
@@ -144,7 +148,7 @@ def write_badge(path: Path, label: str, message: str) -> None:
                 'message': message,
                 'color': 'blue',
             },
-            file,
+            badge_file,
         )
 
 
@@ -153,12 +157,17 @@ def main(include: Path, stubs: Path, old: Path, output: Path) -> None:
 
     ``old`` holds the stubs of 7 days ago, badges/added.json counts from them.
     """
-    now, before = Status(include, stubs), Status(include, old)
+    current_status = Status(include, stubs)
+
     (output / 'badges').mkdir(parents=True, exist_ok=True)
 
-    now.write_treemap(output / 'index.html')
-    write_badge(output / 'badges/api.json', 'CEF API', now.coverage)
-    write_badge(output / 'badges/added.json', 'last 7 days', now.added_since(before))
+    current_status.write_treemap(output / 'index.html')
+    write_badge(output / 'badges/api.json', 'CEF API', current_status.coverage)
+    write_badge(
+        output / 'badges/added.json',
+        'last 7 days',
+        current_status.added_since(Status(include, old)),
+    )
 
 
 if __name__ == '__main__':

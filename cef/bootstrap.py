@@ -41,13 +41,14 @@ class Bootstrap:
     @staticmethod
     def python_dll() -> str:
         """Returns the path of this Python's DLL, ceffect.dll runs it."""
-        path = ctypes.create_unicode_buffer(32768)
+        dll_path = ctypes.create_unicode_buffer(32768)
+
         ctypes.windll.kernel32.GetModuleFileNameW(
             ctypes.c_void_p(sys.dllhandle),
-            path,
-            len(path),
+            dll_path,
+            len(dll_path),
         )
-        return path.value
+        return dll_path.value
 
     def environment(self) -> dict[str, str]:
         """Returns this process's environment, with what ceffect.dll runs.
