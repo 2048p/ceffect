@@ -37,23 +37,27 @@ class Record:
         ``None`` when it isn't installed.
         """
         try:
-            installed = distribution(name)
+            package = distribution(name)
         except PackageNotFoundError:
             return None
 
-        base = Path(str(installed.locate_file('')))
+        site_packages = Path(str(package.locate_file('')))
 
-        for file in installed.files or []:
-            if file.name == 'RECORD':
-                return cls(base / file, base)
+        for package_file in package.files or []:
+            if package_file.name != 'RECORD':
+                continue
+
+            return cls(site_packages / package_file, site_packages)
 
         return None
 
     def list_paths(self, paths: Iterable[Path]) -> None:
         """Lists ``paths``, without a hash since they weren't in the wheel."""
-        names = self.names_of(paths)
+        record_names = self.names_of(paths)
+
         self.write_rows(
-            self.rows_without(names) + [[name, '', ''] for name in sorted(names)],
+            self.rows_without(record_names)
+            + [[record_name, '', ''] for record_name in sorted(record_names)],
         )
 
     def unlist_paths(self, paths: Iterable[Path]) -> None:
@@ -65,14 +69,16 @@ class Record:
 
         Relative to :attr:`base` and with forward slashes.
         """
-        return {path.relative_to(self.base).as_posix() for path in paths}
+        return {file_path.relative_to(self.base).as_posix() for file_path in paths}
 
     def rows_without(self, names: set[str]) -> list[list[str]]:
         """Returns the rows of every path listed, except the ones in ``names``."""
-        with self.path.open(newline='') as stream:
-            return [row for row in csv.reader(stream) if row[0] not in names]
+        with self.path.open(newline='') as record_file:
+            return [
+                record_row for record_row in csv.reader(record_file) if record_row[0] not in names
+            ]
 
     def write_rows(self, rows: list[list[str]]) -> None:
         """Replaces the RECORD's rows with ``rows``."""
-        with self.path.open('w', newline='') as stream:
-            csv.writer(stream, lineterminator='\n').writerows(rows)
+        with self.path.open('w', newline='') as record_file:
+            csv.writer(record_file, lineterminator='\n').writerows(rows)
