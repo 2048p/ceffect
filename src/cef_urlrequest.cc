@@ -65,7 +65,9 @@ public:
 void
 BindCefURLRequest(py::module_& m)
 {
-    py::class_<CefURLRequest, CefRefPtr<CefURLRequest>> request(m, "CefURLRequest");
+    py::class_<
+        CefURLRequest,
+        CefRefPtr<CefURLRequest>> request(m, "CefURLRequest");
 
     request
         .def_static("Create",     &CefURLRequest::Create)

@@ -90,6 +90,7 @@ ReadInto()
     return [](Class& self, CefPyBuffer<void> ptr, size_t size, size_t n)
     {
         ptr.CheckSize(size * n);
+
         return self.Read(ptr, size, n);
     };
 }
@@ -101,6 +102,7 @@ WriteFrom()
     return [](Class& self, CefPyBuffer<const void> ptr, size_t size, size_t n)
     {
         ptr.CheckSize(size * n);
+
         return self.Write(ptr, size, n);
     };
 }
@@ -119,13 +121,18 @@ BindCefStream(py::module_& m)
         .def("Eof",      &CefReadHandler::Eof)
         .def("MayBlock", &CefReadHandler::MayBlock);
 
-    py::class_<CefStreamReader, CefRefPtr<CefStreamReader>>(m, "CefStreamReader")
+    py::class_<
+        CefStreamReader,
+        CefRefPtr<CefStreamReader>>(m, "CefStreamReader")
         .def_static("CreateForFile",    &CefStreamReader::CreateForFile)
         .def_static("CreateForData",    [](CefPyBuffer<const void> data, size_t size)
         {
             // CEF copies it, it only needs to be readable.
             data.CheckSize(size);
-            return CefStreamReader::CreateForData(const_cast<void*>(data.data), size);
+
+            return CefStreamReader::CreateForData(
+                const_cast<void*>(data.data),
+                size);
         })
         .def_static("CreateForHandler", &CefStreamReader::CreateForHandler)
         .def("Read",                    ReadInto<CefStreamReader>())
@@ -145,7 +152,9 @@ BindCefStream(py::module_& m)
         .def("Flush",    &CefWriteHandler::Flush)
         .def("MayBlock", &CefWriteHandler::MayBlock);
 
-    py::class_<CefStreamWriter, CefRefPtr<CefStreamWriter>>(m, "CefStreamWriter")
+    py::class_<
+        CefStreamWriter,
+        CefRefPtr<CefStreamWriter>>(m, "CefStreamWriter")
         .def_static("CreateForFile",    &CefStreamWriter::CreateForFile)
         .def_static("CreateForHandler", &CefStreamWriter::CreateForHandler)
         .def("Write",                   WriteFrom<CefStreamWriter>())

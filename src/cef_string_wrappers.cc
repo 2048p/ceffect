@@ -52,5 +52,8 @@ BindCefStringWrappers(py::module_& m)
         .def_property(
             "value",
             [](const CefPyString& self) { return self.string; },
-            [](CefPyString& self, const CefString& value) { self.string = value; });
+            [](CefPyString& self, const CefString& new_string)
+            {
+                self.string = new_string;
+            });
 }

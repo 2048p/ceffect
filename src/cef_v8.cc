@@ -136,26 +136,26 @@ public:
     {
         py::gil_scoped_acquire gil;
 
-        py::object view;
+        auto held_view = views_.find(buffer);
 
-        if (auto found = views_.find(buffer); found != views_.end())
+        if (held_view == views_.end())
         {
-            view = std::move(found->second);
-            views_.erase(found);
+            Override("ReleaseBuffer", py::none());
+            return;
         }
 
-        Override("ReleaseBuffer", view ? view.attr("obj") : py::none());
+        py::object buffer_view = std::move(held_view->second);
 
-        if (!view)
-            return;
+        views_.erase(held_view);
 
-        view.attr("release")();
+        Override("ReleaseBuffer", buffer_view.attr("obj"));
+        buffer_view.attr("release")();
     }
 
     void
-    Hold(void* buffer, py::object view)
+    Hold(void* buffer, py::object buffer_view)
     {
-        views_.emplace(buffer, std::move(view));
+        views_.emplace(buffer, std::move(buffer_view));
     }
 
 private:
@@ -171,24 +171,35 @@ CreateArrayBuffer(std::optional<py::buffer>                  buffer,
                   CefRefPtr<CefV8ArrayBufferReleaseCallback> release_callback)
 {
     if (!buffer)
-        return CefV8Value::CreateArrayBuffer(nullptr, length, release_callback);
+        return CefV8Value::CreateArrayBuffer(
+            nullptr,
+            length,
+            release_callback);
 
-    py::memoryview    view(*buffer);
-    CefPyBuffer<void> data = view.cast<CefPyBuffer<void>>();
-    data.CheckSize(length);
+    py::memoryview    buffer_view(*buffer);
+    CefPyBuffer<void> buffer_data = buffer_view.cast<CefPyBuffer<void>>();
 
-    CefRefPtr<CefV8Value> value = CefV8Value::CreateArrayBuffer(
-        data,
+    buffer_data.CheckSize(length);
+
+    CefRefPtr<CefV8Value> array_buffer = CefV8Value::CreateArrayBuffer(
+        buffer_data,
         length,
         release_callback);
 
-    if (value && release_callback)
-        static_cast<CefV8ArrayBufferReleaseCallbackPyToCpp*>(release_callback.get())
-            ->Hold(data, view);
-    else if (value)
-        view.release();
+    if (!array_buffer)
+        return nullptr;
 
-    return value;
+    if (!release_callback)
+    {
+        buffer_view.release();
+        return array_buffer;
+    }
+
+    static_cast<CefV8ArrayBufferReleaseCallbackPyToCpp*>(
+        release_callback.get())
+        ->Hold(buffer_data, buffer_view);
+
+    return array_buffer;
 }
 
 void
@@ -270,13 +281,17 @@ BindCefV8(py::module_& m)
     py::class_<
         CefV8ArrayBufferReleaseCallback,
         CefV8ArrayBufferReleaseCallbackPyToCpp,
-        CefRefPtr<CefV8ArrayBufferReleaseCallback>>(m, "CefV8ArrayBufferReleaseCallback")
+        CefRefPtr<CefV8ArrayBufferReleaseCallback>>(
+        m, "CefV8ArrayBufferReleaseCallback")
         .def(py::init<>())
-        .def("ReleaseBuffer", CefPyWrap(&CefV8ArrayBufferReleaseCallback::ReleaseBuffer));
+        .def(
+            "ReleaseBuffer",
+            CefPyWrap(&CefV8ArrayBufferReleaseCallback::ReleaseBuffer));
 
     py::class_<
         CefV8BackingStore,
-        CefRefPtr<CefV8BackingStore>>(m, "CefV8BackingStore", py::buffer_protocol())
+        CefRefPtr<CefV8BackingStore>>(
+        m, "CefV8BackingStore", py::buffer_protocol())
         .def_buffer(CefPyBufferOf(
             &CefV8BackingStore::Data,
             &CefV8BackingStore::ByteLength,
@@ -291,12 +306,15 @@ BindCefV8(py::module_& m)
 
     py::class_<
         CefV8Value,
-        CefRefPtr<CefV8Value>> value(m, "CefV8Value", py::buffer_protocol());
+        CefRefPtr<CefV8Value>> v8_value(m, "CefV8Value", py::buffer_protocol());
 
-    value
+    v8_value
         .def_buffer([](CefV8Value& self)
         {
-            if (!self.IsArrayBuffer() || !self.GetArrayBufferData())
+            if (!self.IsArrayBuffer())
+                throw py::buffer_error("not an ArrayBuffer with data");
+
+            if (!self.GetArrayBufferData())
                 throw py::buffer_error("not an ArrayBuffer with data");
 
             return py::buffer_info(
@@ -366,6 +384,7 @@ BindCefV8(py::module_& m)
             [](CefPyBuffer<const void> buffer, size_t length)
             {
                 buffer.CheckSize(length);
+
                 return CefV8Value::CreateArrayBufferWithCopy(
                     const_cast<void*>(buffer.data),
                     length);
@@ -396,10 +415,14 @@ BindCefV8(py::module_& m)
                 PropertyAttribute>(&CefV8Value::SetValue))
         .def(
             "SetValue",
-            py::overload_cast<int, CefRefPtr<CefV8Value>>(&CefV8Value::SetValue))
+            py::overload_cast<
+                int,
+                CefRefPtr<CefV8Value>>(&CefV8Value::SetValue))
         .def(
             "SetValue",
-            py::overload_cast<const CefString&, PropertyAttribute>(&CefV8Value::SetValue))
+            py::overload_cast<
+                const CefString&,
+                PropertyAttribute>(&CefV8Value::SetValue))
         .def(
             "ExecuteFunction",
             &CefV8Value::ExecuteFunction,
@@ -409,15 +432,19 @@ BindCefV8(py::module_& m)
             &CefV8Value::ExecuteFunctionWithContext,
             py::call_guard<py::gil_scoped_release>());
 
-    value.attr("PropertyAttribute") = m.attr("cef_v8_propertyattribute_t");
+    v8_value.attr("PropertyAttribute") = m.attr("cef_v8_propertyattribute_t");
 
-    py::class_<CefV8StackTrace, CefRefPtr<CefV8StackTrace>>(m, "CefV8StackTrace")
+    py::class_<
+        CefV8StackTrace,
+        CefRefPtr<CefV8StackTrace>>(m, "CefV8StackTrace")
         .def_static("GetCurrent", &CefV8StackTrace::GetCurrent)
         .def("IsValid",           &CefV8StackTrace::IsValid)
         .def("GetFrameCount",     &CefV8StackTrace::GetFrameCount)
         .def("GetFrame",          &CefV8StackTrace::GetFrame);
 
-    py::class_<CefV8StackFrame, CefRefPtr<CefV8StackFrame>>(m, "CefV8StackFrame")
+    py::class_<
+        CefV8StackFrame,
+        CefRefPtr<CefV8StackFrame>>(m, "CefV8StackFrame")
         .def("IsValid",                  &CefV8StackFrame::IsValid)
         .def("GetScriptName",            &CefV8StackFrame::GetScriptName)
         .def("GetScriptNameOrSourceURL", &CefV8StackFrame::GetScriptNameOrSourceURL)
@@ -427,7 +454,8 @@ BindCefV8(py::module_& m)
         .def("IsEval",                   &CefV8StackFrame::IsEval)
         .def("IsConstructor",            &CefV8StackFrame::IsConstructor);
 
-    m.attr("CefV8ValueList") = py::module_::import("builtins").attr("list")[value];
+    m.attr("CefV8ValueList") = py::module_::import("builtins")
+        .attr("list")[v8_value];
 
     m.def("CefRegisterExtension", &CefRegisterExtension);
 }
