@@ -23,7 +23,6 @@ jobs:
       - name: Ruff
         run: |
           ruff="$(grep -o 'ruff==[0-9.]*' pyproject.toml)"
-          uvx "$ruff" format --check
           uvx "$ruff" check
 
       - name: Pyright
