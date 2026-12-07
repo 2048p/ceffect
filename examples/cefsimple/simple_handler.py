@@ -75,11 +75,18 @@ class SimpleHandler(
         if browser_view:
             # Set the title of the window using the Views framework.
             window = browser_view.GetWindow()
-            if window:
-                window.SetTitle(title)
-        elif self.is_alloy_style:
-            # Set the title of the window using platform APIs.
-            self.PlatformTitleChange(browser, title)
+
+            if not window:
+                return
+
+            window.SetTitle(title)
+            return
+
+        if not self.is_alloy_style:
+            return
+
+        # Set the title of the window using platform APIs.
+        self.PlatformTitleChange(browser, title)
 
     # CefLifeSpanHandler methods:
     def OnAfterCreated(self, browser: cef.CefBrowser) -> None:
@@ -105,14 +112,18 @@ class SimpleHandler(
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         # Remove from the list of existing browsers.
-        for item in self.browser_list:
-            if item.IsSame(browser):
-                self.browser_list.remove(item)
-                break
+        for existing_browser in self.browser_list:
+            if not existing_browser.IsSame(browser):
+                continue
 
-        if not self.browser_list:
-            # All browser windows have closed. Quit the application message loop.
-            cef.CefQuitMessageLoop()
+            self.browser_list.remove(existing_browser)
+            break
+
+        if self.browser_list:
+            return
+
+        # All browser windows have closed. Quit the application message loop.
+        cef.CefQuitMessageLoop()
 
     # CefLoadHandler methods:
     def OnLoadError(
@@ -131,13 +142,13 @@ class SimpleHandler(
         if errorCode == cef.ERR_ABORTED:
             return
 
-        # Display a load error message using a data: URI.
-        html = (
-            '<html><body bgcolor="white">'
-            f'<h2>Failed to load URL {failedUrl} with error {errorText} ({int(errorCode)}).</h2></body></html>'
+        frame.LoadURL(
+            GetDataURI(
+                '<html><body bgcolor="white">'
+                f'<h2>Failed to load URL {failedUrl} with error {errorText} ({int(errorCode)}).</h2></body></html>',
+                'text/html',
+            )
         )
-
-        frame.LoadURL(GetDataURI(html, 'text/html'))
 
     def ShowMainWindow(self) -> None:
         if not cef.CefCurrentlyOn(cef.TID_UI):
@@ -149,13 +160,22 @@ class SimpleHandler(
             return
 
         main_browser = self.browser_list[0]
+        browser_view = cef.CefBrowserView.GetForBrowser(main_browser)
 
-        if browser_view := cef.CefBrowserView.GetForBrowser(main_browser):
+        if browser_view:
             # Show the window using the Views framework.
-            if window := browser_view.GetWindow():
-                window.Show()
-        elif self.is_alloy_style:
-            self.PlatformShowWindow(main_browser)
+            window = browser_view.GetWindow()
+
+            if not window:
+                return
+
+            window.Show()
+            return
+
+        if not self.is_alloy_style:
+            return
+
+        self.PlatformShowWindow(main_browser)
 
     # Request that all existing browser windows close.
     def CloseAllBrowsers(self, force_close: bool) -> None:
