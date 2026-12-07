@@ -382,9 +382,6 @@ kButtons = {1: cef.MBT_LEFT, 2: cef.MBT_MIDDLE, 3: cef.MBT_RIGHT}
 kWheel = {4: (0, 1), 5: (0, -1), 6: (1, 0), 7: (-1, 0)}
 kScrollPixels = 40
 
-# The longest two clicks of a double click are apart, GTK's default.
-kDoubleClickTime = 400
-
 # X keysyms the browser knows by another key code, letters and digits are the same.
 kKeyboardCodes = {
     0xFF08: 0x08,  # BackSpace
@@ -897,8 +894,10 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         g_source_remove(self.source)
 
         self.source = 0
+
         if self.image:
             XFree(self.image)
+
         XFreeGC(self.display, self.gc)
         XDestroyWindow(self.display, self.window)
         XFreeColormap(self.display, self.colormap)
@@ -907,7 +906,11 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     # CefDisplayHandler methods:
     def OnCursorChange(
-        self, browser: cef.CefBrowser, cursor: int | None, type: cef.cef_cursor_type_t, custom_cursor_info: cef.CefCursorInfo
+        self,
+        browser: cef.CefBrowser,
+        cursor: int | None,
+        type: cef.cef_cursor_type_t,
+        custom_cursor_info: cef.CefCursorInfo,
     ) -> bool:
         XDefineCursor(self.display, self.window, cursor or 0)
         XFlush(self.display)
@@ -919,15 +922,32 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def GetScreenInfo(self, browser: cef.CefBrowser, screen_info: cef.CefScreenInfo) -> bool:
         screen_info.device_scale_factor = self.scale
+
         return True
 
     def GetScreenPoint(
-        self, browser: cef.CefBrowser, viewX: int, viewY: int, screenX: ctypes.c_int, screenY: ctypes.c_int
+        self,
+        browser: cef.CefBrowser,
+        viewX: int,
+        viewY: int,
+        screenX: ctypes.c_int,
+        screenY: ctypes.c_int,
     ) -> bool:
-        x, y, child = ctypes.c_int(), ctypes.c_int(), Window()
-        x_view, y_view = round(viewX * self.scale), round(viewY * self.scale)
-        XTranslateCoordinates(self.display, self.window, self.root, x_view, y_view, x, y, child)
-        screenX.value, screenY.value = x.value, y.value
+        root_x, root_y, child_window = ctypes.c_int(), ctypes.c_int(), Window()
+
+        XTranslateCoordinates(
+            self.display,
+            self.window,
+            self.root,
+            round(viewX * self.scale),
+            round(viewY * self.scale),
+            root_x,
+            root_y,
+            child_window,
+        )
+
+        screenX.value, screenY.value = root_x.value, root_y.value
+
         return True
 
     def OnPaint(
@@ -946,17 +966,33 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         if len(self.pixels) != len(buffer):
             if self.image:
                 XFree(self.image)
+
             self.pixels = (ctypes.c_ubyte * len(buffer))()
-            self.image = XCreateImage(self.display, self.visual.visual, 32, ZPixmap, 0, self.pixels, width, height, 32, 0)
+            self.image = XCreateImage(
+                self.display, self.visual.visual, 32, ZPixmap, 0, self.pixels, width, height, 32, 0
+            )
+
             if self.size != (width, height):
                 self.size = (width, height)
+
                 XResizeWindow(self.display, self.window, width, height)
 
         # The window takes premultiplied ARGB, the bytes of which are the
         # browser's BGRA. Only what changed goes to the X server.
         memoryview(self.pixels).cast('B')[:] = buffer
-        for rect in dirtyRects:
+
+        for dirty_rect in dirtyRects:
             XPutImage(
-                self.display, self.window, self.gc, self.image, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height
+                self.display,
+                self.window,
+                self.gc,
+                self.image,
+                dirty_rect.x,
+                dirty_rect.y,
+                dirty_rect.x,
+                dirty_rect.y,
+                dirty_rect.width,
+                dirty_rect.height,
             )
+
         XFlush(self.display)
