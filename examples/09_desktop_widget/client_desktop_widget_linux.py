@@ -780,54 +780,51 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             return
 
         if event.type in (ButtonPress, ButtonRelease):
-            button = event.xbutton
-            mouse_event = self.MouseEvent(button.x, button.y, button.state)
-            mouse_up = event.type == ButtonRelease
-            if button.button in kWheel and not mouse_up:
-                x, y = kWheel[button.button]
-                host.SendMouseWheelEvent(mouse_event, x * kScrollPixels, y * kScrollPixels)
-            elif button.button in kButtons:
-                # X has no double clicks, a second press soon after the first is one.
-                if not mouse_up:
-                    last_button, last_time = self.last_click
-                    double = self.click_count == 1 and button.button == last_button
-                    self.click_count = 2 if double and button.time - last_time < kDoubleClickTime else 1
-                    self.last_click = (button.button, button.time)
-                host.SendMouseClickEvent(mouse_event, kButtons[button.button], mouse_up, self.click_count)
-        elif event.type == MotionNotify:
-            motion = event.xmotion
-            host.SendMouseMoveEvent(self.MouseEvent(motion.x, motion.y, motion.state), False)
-        elif event.type == LeaveNotify and event.xcrossing.mode == NotifyNormal:
-            crossing = event.xcrossing
-            host.SendMouseMoveEvent(self.MouseEvent(crossing.x, crossing.y, crossing.state), True)
-        elif event.type in (KeyPress, KeyRelease):
-            key = event.xkey
-            keysym = ctypes.c_ulong()
-            XLookupString(key, ctypes.create_string_buffer(8), 8, keysym, None)
-            # Letters and symbols go by their unshifted key, the keypad by what Num Lock makes it.
-            unshifted = XLookupKeysym(key, 0)
-            key_event = cef.CefKeyEvent()
-            key_event.type = cef.KEYEVENT_RAWKEYDOWN if event.type == KeyPress else cef.KEYEVENT_KEYUP
-            key_event.windows_key_code = KeyboardCode(keysym.value if 0xFF80 <= keysym.value <= 0xFFB9 else unshifted)
-            key_event.native_key_code = key.keycode
-            key_event.modifiers = Modifiers(key.state)
-            key_event.unmodified_character = Character(keysym.value)
-            # With Ctrl held letters type control characters, like a terminal.
-            if key.state & ControlMask:
-                code = key_event.windows_key_code
-                key_event.character = code - ord('A') + 1 if ord('A') <= code <= ord('Z') else 0
-            else:
-                key_event.character = key_event.unmodified_character
-            host.SendKeyEvent(key_event)
-            if event.type == KeyPress and key_event.character:
-                key_event.type = cef.KEYEVENT_CHAR
-                host.SendKeyEvent(key_event)
-        elif event.type in (FocusIn, FocusOut):
+            self.OnButtonEvent(host, event.xbutton, event.type == ButtonRelease)
+            return
+
+        if event.type == MotionNotify:
+            self.OnMotionEvent(host, event.xmotion)
+            return
+
+        if event.type == LeaveNotify:
+            self.OnLeaveEvent(host, event.xcrossing)
+            return
+
+        if event.type in (KeyPress, KeyRelease):
+            self.OnKeyEvent(host, event.xkey, event.type == KeyPress)
+            return
+
+        if event.type in (FocusIn, FocusOut):
             host.SetFocus(event.type == FocusIn)
-        elif event.type == Expose and self.image:
-            XPutImage(self.display, self.window, self.gc, self.image, 0, 0, 0, 0, *self.size)
-        elif event.type == ClientMessage and event.xclient.data[0] == self.delete_window:
-            host.CloseBrowser(False)
+            return
+
+        if event.type == Expose:
+            self.OnExposeEvent()
+            return
+
+        if event.type != ClientMessage:
+            return
+
+        if event.xclient.data[0] != self.delete_window:
+            return
+
+        host.CloseBrowser(False)
+
+    def ClickCount(self, button_event: XButtonEvent) -> int:
+        last_button, last_time = self.last_click
+
+        if self.click_count != 1:
+            return 1
+
+        if button_event.button != last_button:
+            return 1
+
+        # The longest two clicks of a double click are apart, GTK's default.
+        if button_event.time - last_time >= 400:
+            return 1
+
+        return 2
 
     # Commands from the page, see WidgetHandler.
     def OnProcessMessageReceived(
@@ -838,22 +835,56 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         message: cef.CefProcessMessage,
     ) -> bool:
         command = message.GetName()
+
         if command == 'drag':
             # The window manager moves the window as if the clock was its title
             # bar, it takes the pointer from the window to do so.
-            root, child = Window(), Window()
-            x, y, window_x, window_y, mask = ctypes.c_int(), ctypes.c_int(), ctypes.c_int(), ctypes.c_int(), ctypes.c_uint()
-            XQueryPointer(self.display, self.window, root, child, x, y, window_x, window_y, mask)
+            pointer_root, pointer_child = Window(), Window()
+            root_x, root_y, window_x, window_y, button_mask = (
+                ctypes.c_int(),
+                ctypes.c_int(),
+                ctypes.c_int(),
+                ctypes.c_int(),
+                ctypes.c_uint(),
+            )
+
+            XQueryPointer(
+                self.display,
+                self.window,
+                pointer_root,
+                pointer_child,
+                root_x,
+                root_y,
+                window_x,
+                window_y,
+                button_mask,
+            )
             XUngrabPointer(self.display, CurrentTime)
-            self.SendToWindowManager('_NET_WM_MOVERESIZE', x.value, y.value, NET_WM_MOVERESIZE_MOVE, 1, 1)
+            self.SendToWindowManager(
+                '_NET_WM_MOVERESIZE', root_x.value, root_y.value, NET_WM_MOVERESIZE_MOVE, 1, 1
+            )
             browser.GetHost().SendCaptureLostEvent()
-        elif command == 'pin' and (arguments := message.GetArgumentList()):
-            action = NET_WM_STATE_ADD if arguments.GetBool(0) else NET_WM_STATE_REMOVE
-            self.SendToWindowManager('_NET_WM_STATE', action, self.Atom('_NET_WM_STATE_ABOVE'), 0, 1)
-        elif command == 'close':
+            return True
+
+        if command == 'close':
             browser.GetHost().CloseBrowser(False)
-        else:
+            return True
+
+        if command != 'pin':
             return False
+
+        pin_arguments = message.GetArgumentList()
+
+        if not pin_arguments:
+            return False
+
+        self.SendToWindowManager(
+            '_NET_WM_STATE',
+            NET_WM_STATE_ADD if pin_arguments.GetBool(0) else NET_WM_STATE_REMOVE,
+            self.Atom('_NET_WM_STATE_ABOVE'),
+            0,
+            1,
+        )
         return True
 
     # CefLifeSpanHandler methods:
@@ -862,7 +893,9 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         self.browser = None
+
         g_source_remove(self.source)
+
         self.source = 0
         if self.image:
             XFree(self.image)
