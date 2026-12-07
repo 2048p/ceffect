@@ -17,11 +17,8 @@ def wWinMain(hInstance: int, sandbox_info: 'CapsuleType | None') -> int:
     # Provide CEF with command-line arguments.
     main_args = cef.CefMainArgs(hInstance)
 
-    # Create a temporary CommandLine object.
-    command_line = CreateCommandLine(main_args)
-
     # Create a CefApp of the correct process type.
-    match GetProcessType(command_line):
+    match GetProcessType(CreateCommandLine(main_args)):
         case ProcessType.PROCESS_TYPE_BROWSER:
             app = app_factory.CreateBrowserProcessApp()
         case ProcessType.PROCESS_TYPE_RENDERER:
@@ -33,6 +30,7 @@ def wWinMain(hInstance: int, sandbox_info: 'CapsuleType | None') -> int:
     # that share the same executable. This function checks the command-line and,
     # if this is a sub-process, executes the appropriate logic.
     exit_code = cef.CefExecuteProcess(main_args, app, sandbox_info)
+
     if exit_code >= 0:
         # The sub-process has completed so return here.
         return exit_code

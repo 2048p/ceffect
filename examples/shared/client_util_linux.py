@@ -33,20 +33,26 @@ def PlatformTitleChange(browser: cef.CefBrowser, title: str) -> None:
 
     # Retrieve the X11 display shared with Chromium.
     display = cef.cef_get_xdisplay()
+
     assert display
 
     # Retrieve the X11 window handle for the browser.
     window = browser.GetHost().GetWindowHandle()
+
     assert window
 
     # Retrieve the atoms required by the below XChangeProperty call.
-    kAtoms = (ctypes.c_char_p * 2)(b'_NET_WM_NAME', b'UTF8_STRING')
     atoms = (ctypes.c_ulong * 2)()
-    result = libX11.XInternAtoms(display, kAtoms, 2, False, atoms)
-    assert result
+    atoms_interned = libX11.XInternAtoms(
+        display, (ctypes.c_char_p * 2)(b'_NET_WM_NAME', b'UTF8_STRING'), 2, False, atoms
+    )
+
+    assert atoms_interned
 
     # Set the window title.
-    libX11.XChangeProperty(display, window, atoms[0], atoms[1], 8, PropModeReplace, titleStr, len(titleStr))
+    libX11.XChangeProperty(
+        display, window, atoms[0], atoms[1], 8, PropModeReplace, titleStr, len(titleStr)
+    )
 
     # TODO(erg): This is technically wrong. So XStoreName and friends expect
     # this in Host Portable Character Encoding instead of UTF-8, which I believe

@@ -10,5 +10,4 @@ user32.SetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
 
 
 def PlatformTitleChange(browser: cef.CefBrowser, title: str) -> None:
-    hwnd = browser.GetHost().GetWindowHandle()
-    user32.SetWindowTextW(hwnd, title)
+    user32.SetWindowTextW(browser.GetHost().GetWindowHandle(), title)
