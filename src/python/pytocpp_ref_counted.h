@@ -45,16 +45,18 @@ public:
     bool
     Release() const override
     {
-        int count = count_.fetch_sub(1, std::memory_order_acq_rel);
+        int previous_count = count_.fetch_sub(1, std::memory_order_acq_rel);
 
-        if (count == 1)
+        if (previous_count == 1)
         {
             delete this;
             return true;
         }
 
-        if (count == 2)
-            KeepAlive();
+        if (previous_count != 2)
+            return false;
+
+        KeepAlive();
 
         return false;
     }
@@ -74,12 +76,12 @@ public:
 protected:
     template <class Return = void, class... Args>
     CefPyResult<Return>
-    Override(const char* name, Args&&... args) const
+    Override(const char* name, Args&&... call_arguments) const
     {
         return CefPyCallOverride<Return>(
             static_cast<const T*>(this),
             name,
-            std::forward<Args>(args)...);
+            std::forward<Args>(call_arguments)...);
     }
 
 private:
@@ -88,12 +90,21 @@ private:
     {
         pybind11::gil_scoped_acquire gil;
 
-        bool held = count_.load(std::memory_order_acquire) > 1;
+        bool held_by_cef = count_.load(std::memory_order_acquire) > 1;
 
-        if (held && !self_)
+        if (held_by_cef && !self_)
+        {
             self_ = pybind11::cast(static_cast<const T*>(this)).release().ptr();
-        else if (!held && self_)
-            Py_DECREF(std::exchange(self_, nullptr));
+            return;
+        }
+
+        if (held_by_cef)
+            return;
+
+        if (!self_)
+            return;
+
+        Py_DECREF(std::exchange(self_, nullptr));
     }
 
     mutable std::atomic<int> count_ = 0;

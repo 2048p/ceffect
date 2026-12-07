@@ -17,8 +17,10 @@ CefPyRedirectStderr(py::module_& m)
 
     py::module_ sys = py::module_::import("sys");
 
-    if (sys.attr("stderr").is_none())
-        sys.attr("stderr") = CefPyGetBrowserStderr();
+    if (!sys.attr("stderr").is_none())
+        return;
+
+    sys.attr("stderr") = CefPyGetBrowserStderr();
 
     if (!sys.attr("stderr").is_none())
         return;

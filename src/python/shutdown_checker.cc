@@ -15,15 +15,21 @@ namespace py = pybind11;
 void
 CefPyAssertReleasedAtExit()
 {
-    for (auto& [pointer, instance] : py::detail::get_internals().registered_instances)
+    for (auto& [cpp_pointer, instance] : py::detail::get_internals().registered_instances)
     {
-        PyTypeObject* type = Py_TYPE(instance);
-        const auto&   info = py::detail::all_type_info(type);
+        PyTypeObject* instance_type = Py_TYPE(instance);
+        const auto&   type_infos    = py::detail::all_type_info(instance_type);
 
-        if (info.size() == 1 &&
-            info[0]->type == type &&
-            info[0]->holder_enum_v == py::detail::holder_enum_t::custom_holder)
-            shutdown_checker::AssertNotShutdown();
+        if (type_infos.size() != 1)
+            continue;
+
+        if (type_infos[0]->type != instance_type)
+            continue;
+
+        if (type_infos[0]->holder_enum_v != py::detail::holder_enum_t::custom_holder)
+            continue;
+
+        shutdown_checker::AssertNotShutdown();
     }
 }
 #endif
