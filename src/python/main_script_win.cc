@@ -67,17 +67,15 @@ ExportPython()
     if (script.empty())
         return;
 
-    // Python's sys.path[0], the executable runs in its own directory.
-    std::filesystem::path directory = script.starts_with(L"-m ")
-        ? std::filesystem::current_path()
-        : std::filesystem::path(script).parent_path();
-
     SetEnvironmentVariableW(
         kSubprocessVariable,
         ToString({
             GetPythonDll(),
             py::module_::import("sys").attr("executable").cast<String>(),
-            directory.native(),
+            // Python's sys.path[0], the executable runs in its own directory.
+            script.starts_with(L"-m ")
+                ? std::filesystem::current_path().native()
+                : std::filesystem::path(script).parent_path().native(),
             script,
         }).c_str());
 }

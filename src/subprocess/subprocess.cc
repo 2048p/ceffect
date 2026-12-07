@@ -15,13 +15,12 @@ RunCefSubprocess(cef_main_args_t* main_args, void* windows_sandbox_info)
     if (!libcef)
         return 1;
 
-    auto api_hash = reinterpret_cast<decltype(&cef_api_hash)>(
-        GetLibcefFunction(libcef, "cef_api_hash"));
+    reinterpret_cast<decltype(&cef_api_hash)>(
+        GetLibcefFunction(libcef, "cef_api_hash"))(CEF_API_VERSION, 0);
 
-    auto execute_process = reinterpret_cast<decltype(&cef_execute_process)>(
-        GetLibcefFunction(libcef, "cef_execute_process"));
-
-    api_hash(CEF_API_VERSION, 0);
-
-    return execute_process(main_args, nullptr, windows_sandbox_info);
+    return reinterpret_cast<decltype(&cef_execute_process)>(
+        GetLibcefFunction(libcef, "cef_execute_process"))(
+        main_args,
+        nullptr,
+        windows_sandbox_info);
 }

@@ -130,8 +130,10 @@ GetFieldMemory()
 void
 CefPyLendFieldMemory(const void* data, size_t size, bool readonly)
 {
-    if (data)
-        GetFieldMemory()[data] = CefPyLendMemory(data, size, readonly);
+    if (!data)
+        return;
+
+    GetFieldMemory()[data] = CefPyLendMemory(data, size, readonly);
 }
 
 py::object

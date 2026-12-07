@@ -18,9 +18,10 @@ using String = std::filesystem::path::string_type;
 String
 CefPyGetSubprocessPath()
 {
-    std::filesystem::path module = py::module_::import("cef._cef").attr("__file__").cast<String>();
-
-    return module.replace_filename("cef_subprocess").native();
+    return std::filesystem::path(
+               py::module_::import("cef._cef").attr("__file__").cast<String>())
+        .replace_filename("cef_subprocess")
+        .native();
 }
 
 void
@@ -37,7 +38,8 @@ CefPyExportMainScript()
     if (script.empty())
         return;
 
-    String executable = py::module_::import("sys").attr("executable").cast<String>();
-
-    setenv(kSubprocessVariable, (executable + "|" + script).c_str(), 1);
+    setenv(
+        kSubprocessVariable,
+        (py::module_::import("sys").attr("executable").cast<String>() + "|" + script).c_str(),
+        1);
 }

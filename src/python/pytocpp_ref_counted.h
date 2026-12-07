@@ -33,8 +33,10 @@ public:
     void
     AddRef() const override
     {
-        if (count_.fetch_add(1, std::memory_order_relaxed) == 1)
-            KeepAlive();
+        if (count_.fetch_add(1, std::memory_order_relaxed) != 1)
+            return;
+
+        KeepAlive();
     }
 
     bool

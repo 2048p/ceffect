@@ -20,6 +20,8 @@ CefPyRedirectStderr(py::module_& m)
     if (sys.attr("stderr").is_none())
         sys.attr("stderr") = CefPyGetBrowserStderr();
 
-    if (sys.attr("stderr").is_none())
-        sys.attr("stderr") = m.attr("_LogWriter")();
+    if (!sys.attr("stderr").is_none())
+        return;
+
+    sys.attr("stderr") = m.attr("_LogWriter")();
 }
