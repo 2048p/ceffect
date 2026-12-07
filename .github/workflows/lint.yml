@@ -25,8 +25,13 @@ jobs:
           ruff="$(grep -o 'ruff==[0-9.]*' pyproject.toml)"
           uvx "$ruff" check
 
+      # What ruff doesn't check: one guard per failure case, early returns, `if not x`, no comments in cef/.
+      - name: Style
+        run: uv run .github/style/style.py
+
       - name: Pyright
         run: |
           uv venv
           uv pip install typing_extensions pooch tqdm pytest
           uvx pyright --pythonplatform Windows
+          uvx pyright --pythonplatform Linux

@@ -63,9 +63,11 @@ repair-wheel-command = "auditwheel repair --exclude libcef.so -w {dest_dir} {whe
 line-length = 125
 
 [tool.ruff.lint]
-extend-select = ["E501"]
-# `x as x` re-exports, the examples forward any error to JavaScript, bootstrap.exe's exit code is the app's.
-ignore = ["PLC0414", "BLE001", "PLW1510"]
+# Early returns, no else after them, no value assigned just to be returned.
+extend-select = ["E501", "RET504", "RET505", "RET506", "RET507", "RET508"]
+# `x as x` re-exports, the examples forward any error to JavaScript, bootstrap.exe's exit code is the app's,
+# guards return False one by one instead of one returned condition.
+ignore = ["PLC0414", "BLE001", "PLW1510", "SIM103"]
 
 [tool.ruff.format]
 # Formatted by hand, the formatter would undo the layout.

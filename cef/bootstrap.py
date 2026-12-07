@@ -11,6 +11,9 @@ from pathlib import Path
 
 from .build import PackageFolder
 
+if sys.platform != 'win32':
+    raise ImportError('cef.bootstrap only runs on Windows, where CEF has bootstrap.exe')
+
 __all__ = ('Bootstrap',)
 
 
@@ -33,6 +36,7 @@ class Bootstrap:
             dll_path,
             len(dll_path),
         )
+
         return dll_path.value
 
     def environment(self) -> dict[str, str]:
