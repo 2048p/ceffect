@@ -683,8 +683,99 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
         return True
 
+    def OnButtonEvent(
+        self,
+        host: cef.CefBrowserHost,
+        button_event: XButtonEvent,
+        mouse_up: bool,
+    ) -> None:
+        mouse_event = self.MouseEvent(button_event.x, button_event.y, button_event.state)
+
+        if button_event.button in kWheel and not mouse_up:
+            wheel_x, wheel_y = kWheel[button_event.button]
+
+            host.SendMouseWheelEvent(
+                mouse_event,
+                wheel_x * kScrollPixels,
+                wheel_y * kScrollPixels,
+            )
+            return
+
+        if button_event.button not in kButtons:
+            return
+
+        # X has no double clicks, a second press soon after the first is one.
+        if not mouse_up:
+            self.click_count = self.ClickCount(button_event)
+            self.last_click = (button_event.button, button_event.time)
+
+        host.SendMouseClickEvent(
+            mouse_event,
+            kButtons[button_event.button],
+            mouse_up,
+            self.click_count,
+        )
+
+    def OnMotionEvent(self, host: cef.CefBrowserHost, motion_event: XMotionEvent) -> None:
+        host.SendMouseMoveEvent(
+            self.MouseEvent(motion_event.x, motion_event.y, motion_event.state),
+            False,
+        )
+
+    def OnLeaveEvent(self, host: cef.CefBrowserHost, crossing_event: XCrossingEvent) -> None:
+        if crossing_event.mode != NotifyNormal:
+            return
+
+        host.SendMouseMoveEvent(
+            self.MouseEvent(crossing_event.x, crossing_event.y, crossing_event.state),
+            True,
+        )
+
+    def OnKeyEvent(self, host: cef.CefBrowserHost, xkey: XKeyEvent, key_down: bool) -> None:
+        keysym = ctypes.c_ulong()
+
+        XLookupString(xkey, ctypes.create_string_buffer(8), 8, keysym, None)
+
+        # Letters and symbols go by their unshifted key, the keypad by what Num Lock makes it.
+        key_event = cef.CefKeyEvent()
+
+        key_event.type = cef.KEYEVENT_RAWKEYDOWN if key_down else cef.KEYEVENT_KEYUP
+        key_event.windows_key_code = KeyboardCode(
+            keysym.value if 0xFF80 <= keysym.value <= 0xFFB9 else XLookupKeysym(xkey, 0)
+        )
+        key_event.native_key_code = xkey.keycode
+        key_event.modifiers = Modifiers(xkey.state)
+        key_event.unmodified_character = Character(keysym.value)
+        key_event.character = key_event.unmodified_character
+
+        # With Ctrl held letters type control characters, like a terminal.
+        if xkey.state & ControlMask:
+            key_event.character = ControlCharacter(key_event.windows_key_code)
+
+        host.SendKeyEvent(key_event)
+
+        if not key_down:
+            return
+
+        if not key_event.character:
+            return
+
+        key_event.type = cef.KEYEVENT_CHAR
+
+        host.SendKeyEvent(key_event)
+
+    def OnExposeEvent(self) -> None:
+        if not self.image:
+            return
+
+        XPutImage(self.display, self.window, self.gc, self.image, 0, 0, 0, 0, *self.size)
+
     def OnXEvent(self, event: XEvent) -> None:
-        host = self.browser.GetHost() if self.browser else None
+        if not self.browser:
+            return
+
+        host = self.browser.GetHost()
+
         if not host:
             return
 
