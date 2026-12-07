@@ -148,22 +148,27 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         return True
 
     def OnDownloadUpdated(
-        self, browser: cef.CefBrowser, download_item: cef.CefDownloadItem, callback: cef.CefDownloadItemCallback
+        self,
+        browser: cef.CefBrowser,
+        download_item: cef.CefDownloadItem,
+        callback: cef.CefDownloadItemCallback,
     ) -> None:
-        id = download_item.GetId()
+        download_id = download_item.GetId()
         status = Status(download_item)
 
         if status in ('downloading', 'paused'):
-            self.callbacks[id] = callback
+            self.callbacks[download_id] = callback
         else:
-            self.callbacks.pop(id, None)
+            self.callbacks.pop(download_id, None)
 
-        if path := download_item.GetFullPath():
-            self.paths[id] = path
+        full_path = download_item.GetFullPath()
 
-        state = {
-            'id': id,
-            'name': Path(path).name if path else download_item.GetSuggestedFileName(),
+        if full_path:
+            self.paths[download_id] = full_path
+
+        download_state = {
+            'id': download_id,
+            'name': Path(full_path).name if full_path else download_item.GetSuggestedFileName(),
             'url': download_item.GetURL(),
             'received': download_item.GetReceivedBytes(),
             'total': download_item.GetTotalBytes(),
@@ -171,7 +176,16 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
             'speed': download_item.GetCurrentSpeed(),
             'status': status,
         }
-        print(f'{state["name"]}: {status} {state["received"]}/{state["total"]}', flush=True)
 
-        if frame := browser.GetMainFrame():
-            frame.ExecuteJavaScript(f'update({json.dumps(state)})', '', 0)
+        print(
+            f'{download_state["name"]}: {status} '
+            f'{download_state["received"]}/{download_state["total"]}',
+            flush=True,
+        )
+
+        frame = browser.GetMainFrame()
+
+        if not frame:
+            return
+
+        frame.ExecuteJavaScript(f'update({json.dumps(download_state)})', '', 0)
