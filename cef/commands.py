@@ -20,25 +20,18 @@ __all__ = (
 
 
 class Command(ABC):
-    """Represents a ``python -m cef`` command.
-
-    It's called by its class's name and described by its docstring.
-    """
-
     __slots__ = ()
 
     @classmethod
     def name(cls) -> str:
-        """Returns what the command is called with, its lowercase name."""
         return cls.__name__.lower()
 
     @abstractmethod
     def run(self, installation: Installation) -> None:
-        """Runs the command on ``installation``."""
+        ...
 
     @staticmethod
     def report(installation: Installation, state: str) -> None:
-        """Prints where ``installation`` is, ``state`` says how it is there."""
         print(f'{installation.build.name} {state} {installation.folder.path}')
 
 
@@ -86,7 +79,6 @@ class Cli(argparse.ArgumentParser):
         self.add_commands()
 
     def add_commands(self) -> None:
-        """Adds :attr:`commands`, each called by its name."""
         subparsers = self.add_subparsers(
             required=True,
             parser_class=argparse.ArgumentParser,
@@ -99,8 +91,4 @@ class Cli(argparse.ArgumentParser):
             ).set_defaults(command=command_class())
 
     def run(self, arguments: Sequence[str] | None = None) -> None:
-        """Runs the command ``arguments`` names.
-
-        :data:`sys.argv`'s when ``None``.
-        """
         self.parse_args(arguments).command.run(self.installation)
