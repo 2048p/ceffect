@@ -217,12 +217,17 @@ template <class Guard = CefPyNoGuard, class Class, class Return, class... Args>
 auto
 CefPyWrap(Return (Class::*method)(Args...))
 {
-    return [method](Class& self, typename CefPyArgument<Args>::Type... args) -> Return
+    return [method](
+               Class& self,
+               typename CefPyArgument<Args>::Type... python_arguments) -> Return
     {
-        return CefPyInvoke<Guard, Return, Args...>([&](auto&&... values) -> Return
-        {
-            return (self.*method)(std::forward<decltype(values)>(values)...);
-        }, args...);
+        return CefPyInvoke<Guard, Return, Args...>(
+            [&](auto&&... cef_arguments) -> Return
+            {
+                return (self.*method)(
+                    std::forward<decltype(cef_arguments)>(cef_arguments)...);
+            },
+            python_arguments...);
     };
 }
 
@@ -230,8 +235,11 @@ template <class Guard = CefPyNoGuard, class Return, class... Args>
 auto
 CefPyWrap(Return (*function)(Args...))
 {
-    return [function](typename CefPyArgument<Args>::Type... args) -> Return
+    return [function](
+               typename CefPyArgument<Args>::Type... python_arguments) -> Return
     {
-        return CefPyInvoke<Guard, Return, Args...>(function, args...);
+        return CefPyInvoke<Guard, Return, Args...>(
+            function,
+            python_arguments...);
     };
 }
