@@ -71,61 +71,67 @@ GetLentMemoryType()
 
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
 
-    py::handle type = storage
-        .call_once_and_store_result([]() -> py::object
-        {
-            PyObject* type = PyType_FromSpec(&spec);
+    return reinterpret_cast<PyTypeObject*>(
+        storage
+            .call_once_and_store_result([]() -> py::object
+            {
+                PyObject* lent_memory_type = PyType_FromSpec(&spec);
 
-            if (!type)
-                throw py::error_already_set();
+                if (!lent_memory_type)
+                    throw py::error_already_set();
 
-            return py::reinterpret_steal<py::object>(type);
-        })
-        .get_stored();
-
-    return reinterpret_cast<PyTypeObject*>(type.ptr());
+                return py::reinterpret_steal<py::object>(lent_memory_type);
+            })
+            .get_stored()
+            .ptr());
 }
 
 py::object
 CefPyLendMemory(const void* data, size_t size, bool readonly)
 {
-    PyTypeObject* type   = GetLentMemoryType();
-    auto          memory = py::reinterpret_steal<py::object>(type->tp_alloc(type, 0));
+    PyTypeObject* lent_memory_type = GetLentMemoryType();
+    auto          memory_object    = py::reinterpret_steal<py::object>(
+        lent_memory_type->tp_alloc(lent_memory_type, 0));
 
-    if (!memory)
+    if (!memory_object)
         throw py::error_already_set();
 
-    auto* lent     = reinterpret_cast<CefPyLentMemory*>(memory.ptr());
-    lent->data     = const_cast<void*>(data);
-    lent->size     = static_cast<Py_ssize_t>(size);
-    lent->readonly = readonly;
-    return py::memoryview(memory);
+    auto* lent_memory = reinterpret_cast<CefPyLentMemory*>(memory_object.ptr());
+
+    lent_memory->data     = const_cast<void*>(data);
+    lent_memory->size     = static_cast<Py_ssize_t>(size);
+    lent_memory->readonly = readonly;
+
+    return py::memoryview(memory_object);
 }
 
 bool
-CefPyReturnMemory(py::handle view)
+CefPyReturnMemory(py::handle lent_view)
 {
-    auto* lent = reinterpret_cast<CefPyLentMemory*>(PyMemoryView_GET_BASE(view.ptr()));
+    auto* lent_memory = reinterpret_cast<CefPyLentMemory*>(
+        PyMemoryView_GET_BASE(lent_view.ptr()));
 
     // Views made from this one keep it from being released, they're counted below.
     try
     {
-        view.attr("release")();
+        lent_view.attr("release")();
     }
     catch (py::error_already_set&)
     {
     }
 
-    lent->data = nullptr;
-    return lent->views > 0;
+    lent_memory->data = nullptr;
+
+    return lent_memory->views > 0;
 }
 
 // Only touched with the GIL held.
 static std::map<const void*, py::object>&
 GetFieldMemory()
 {
-    static auto* lent = new std::map<const void*, py::object>();
-    return *lent;
+    static auto* field_memory = new std::map<const void*, py::object>();
+
+    return *field_memory;
 }
 
 void
@@ -140,19 +146,25 @@ CefPyLendFieldMemory(const void* data, size_t size, bool readonly)
 py::object
 CefPyGetFieldMemory(const void* data)
 {
-    auto lent = GetFieldMemory().find(data);
-    return lent == GetFieldMemory().end() ? py::none() : lent->second;
+    auto lent_entry = GetFieldMemory().find(data);
+
+    if (lent_entry == GetFieldMemory().end())
+        return py::none();
+
+    return lent_entry->second;
 }
 
 bool
 CefPyReturnFieldMemory(const void* data)
 {
-    auto lent = GetFieldMemory().find(data);
+    auto lent_entry = GetFieldMemory().find(data);
 
-    if (lent == GetFieldMemory().end())
+    if (lent_entry == GetFieldMemory().end())
         return false;
 
-    py::object view = std::move(lent->second);
-    GetFieldMemory().erase(lent);
-    return CefPyReturnMemory(view);
+    py::object lent_view = std::move(lent_entry->second);
+
+    GetFieldMemory().erase(lent_entry);
+
+    return CefPyReturnMemory(lent_view);
 }

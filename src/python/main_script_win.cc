@@ -18,28 +18,31 @@ namespace py = pybind11;
 using String = std::filesystem::path::string_type;
 
 static std::wstring
-GetModulePath(HMODULE module)
+GetModulePath(HMODULE module_handle)
 {
-    std::wstring path(32768, L'\0');
-    path.resize(GetModuleFileNameW(
-        module,
-        path.data(),
-        static_cast<DWORD>(path.size())));
-    return path;
+    std::wstring module_path(32768, L'\0');
+
+    module_path.resize(GetModuleFileNameW(
+        module_handle,
+        module_path.data(),
+        static_cast<DWORD>(module_path.size())));
+
+    return module_path;
 }
 
 // The DLL of this Python, the one with Py_IsInitialized.
 static std::wstring
 GetPythonDll()
 {
-    HMODULE python = nullptr;
+    HMODULE python_dll = nullptr;
 
     GetModuleHandleExW(
-        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
         reinterpret_cast<LPCWSTR>(&Py_IsInitialized),
-        &python);
+        &python_dll);
 
-    return GetModulePath(python);
+    return GetModulePath(python_dll);
 }
 
 String
