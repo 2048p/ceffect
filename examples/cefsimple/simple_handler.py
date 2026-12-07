@@ -13,10 +13,18 @@ g_instance: 'weakref.ref[SimpleHandler] | None' = None
 def GetDataURI(data: str, mime_type: str) -> str:
     # Returns a data: URI with the specified contents.
     encoded = data.encode()
-    return 'data:' + mime_type + ';base64,' + cef.CefURIEncode(cef.CefBase64Encode(encoded, len(encoded)), False)
+
+    return (
+        'data:'
+        + mime_type
+        + ';base64,'
+        + cef.CefURIEncode(cef.CefBase64Encode(encoded, len(encoded)), False)
+    )
 
 
-class SimpleHandler(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.CefLoadHandler):
+class SimpleHandler(
+    cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.CefLoadHandler
+):
     def __init__(self, is_alloy_style: bool) -> None:
         global g_instance
 
@@ -33,7 +41,8 @@ class SimpleHandler(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler
 
         self.is_closing = False
 
-        assert g_instance is None
+        assert not g_instance
+
         g_instance = weakref.ref(self)
 
     def __del__(self) -> None:
@@ -44,7 +53,10 @@ class SimpleHandler(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler
     # Provide access to the single global instance of this object.
     @staticmethod
     def GetInstance() -> 'SimpleHandler | None':
-        return g_instance() if g_instance else None
+        if not g_instance:
+            return None
+
+        return g_instance()
 
     # CefClient methods:
     def GetDisplayHandler(self) -> cef.CefDisplayHandler:
@@ -58,7 +70,9 @@ class SimpleHandler(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler
 
     # CefDisplayHandler methods:
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        if browser_view := cef.CefBrowserView.GetForBrowser(browser):
+        browser_view = cef.CefBrowserView.GetForBrowser(browser)
+
+        if browser_view:
             # Set the title of the window using the Views framework.
             window = browser_view.GetWindow()
             if window:

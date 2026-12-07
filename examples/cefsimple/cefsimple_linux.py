@@ -57,6 +57,7 @@ def main(argc: int, argv: list[str]) -> int:
     # the same executable. This function checks the command-line and, if this is
     # a sub-process, executes the appropriate logic.
     exit_code = cef.CefExecuteProcess(main_args, None, None)
+
     if exit_code >= 0:
         # The sub-process has completed so return here.
         return exit_code
@@ -67,21 +68,12 @@ def main(argc: int, argv: list[str]) -> int:
     libX11.XSetIOErrorHandler(XIOErrorHandlerImpl)
 
     # Parse command-line arguments for use in this method.
-    command_line = cef.CefCommandLine.CreateCommandLine()
-    command_line.InitFromArgv(argc, argv)
-
-    # Specify CEF global settings here.
-    settings = cef.CefSettings()
-
-    # SimpleApp implements application-level callbacks for the browser process.
-    # It will create the first browser instance in OnContextInitialized() after
-    # CEF has initialized.
-    app = SimpleApp()
+    cef.CefCommandLine.CreateCommandLine().InitFromArgv(argc, argv)
 
     # Initialize the CEF browser process. May return false if initialization
     # fails or if early exit is desired (for example, due to process singleton
     # relaunch behavior).
-    if not cef.CefInitialize(main_args, settings, app, None):
+    if not cef.CefInitialize(main_args, cef.CefSettings(), SimpleApp(), None):
         return cef.CefGetExitCode()
 
     # Run the CEF message loop. This will block until CefQuitMessageLoop() is
