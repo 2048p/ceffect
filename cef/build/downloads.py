@@ -72,33 +72,43 @@ class ArchiveDownload(Download):
 
     def extract_into(self, folder: Folder) -> None:
         """Downloads the archive into ``folder``, extracts it and deletes it."""
-        archive = self.save_into(folder)
+        archive_path = self.save_into(folder)
 
-        with tarfile.open(archive) as tar:
-            if hasattr(tarfile, 'data_filter'):
-                tar.extractall(folder.path, filter=self.member_to_extract)
-            else:
-                tar.extractall(folder.path, self.members(tar, str(folder.path)))
+        with tarfile.open(archive_path) as archive_file:
+            self.extract_members(archive_file, folder)
 
-        archive.unlink()
+        archive_path.unlink()
 
-    def members(self, tar: TarFile, path: str) -> list[TarInfo]:
-        """Returns the members of ``tar`` to extract to ``path``.
+    def extract_members(self, archive_file: TarFile, folder: Folder) -> None:
+        """Extracts the members of ``archive_file`` into ``folder``."""
+        if not hasattr(tarfile, 'data_filter'):
+            archive_file.extractall(folder.path, self.members(archive_file, str(folder.path)))
+            return
+
+        archive_file.extractall(folder.path, filter=self.member_to_extract)
+
+    def members(self, archive_file: TarFile, extract_path: str) -> list[TarInfo]:
+        """Returns the members of ``archive_file`` to extract to ``extract_path``.
 
         Each as :meth:`member_to_extract` returns it, without the ones it
         leaves out.
         """
-        return list(filter(None, (self.member_to_extract(m, path) for m in tar)))
+        return list(
+            filter(None, (self.member_to_extract(member, extract_path) for member in archive_file))
+        )
 
-    def member_to_extract(self, member: TarInfo, path: str) -> TarInfo | None:
-        """Returns ``member`` as it's extracted to ``path``.
+    def member_to_extract(self, member: TarInfo, extract_path: str) -> TarInfo | None:
+        """Returns ``member`` as it's extracted to ``extract_path``.
 
         ``None`` leaves it out.
         """
         if hasattr(tarfile, 'data_filter'):
-            return tarfile.data_filter(member, path)
+            return tarfile.data_filter(member, extract_path)
 
-        return member if member.isfile() or member.isdir() else None
+        if not member.isfile() and not member.isdir():
+            return None
+
+        return member
 
 
 class BuildDownload(ArchiveDownload):
@@ -122,9 +132,10 @@ class BuildDownload(ArchiveDownload):
 
     def __init__(self, build: Build) -> None:
         super().__init__(build.url, build.sha1)
+
         self.files = build.files
 
-    def member_to_extract(self, member: TarInfo, path: str) -> TarInfo | None:
+    def member_to_extract(self, member: TarInfo, extract_path: str) -> TarInfo | None:
         """Extracts the build's files from Release and Resources side by side.
 
         Leaves the rest out.
@@ -132,14 +143,18 @@ class BuildDownload(ArchiveDownload):
         ``cef_binary_<...>/Release/libcef.dll`` is extracted as ``libcef.dll``, and
         ``cef_binary_<...>/Resources/locales/en-US.pak`` as ``locales/en-US.pak``.
         """
-        parts = member.name.split('/')
+        name_parts = member.name.split('/')
 
-        if len(parts) < 3 or parts[1] not in ('Release', 'Resources'):
+        if len(name_parts) < 3:
             return None
 
-        if parts[2] not in self.files:
+        if name_parts[1] not in ('Release', 'Resources'):
+            return None
+
+        if name_parts[2] not in self.files:
             return None
 
         member = copy.copy(member)
-        member.name = '/'.join(parts[2:])
-        return super().member_to_extract(member, path)
+        member.name = '/'.join(name_parts[2:])
+
+        return super().member_to_extract(member, extract_path)

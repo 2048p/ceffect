@@ -46,37 +46,41 @@ class Folder:
         List[:class:`pathlib.Path`]
             The files found, names that aren't in this folder are skipped.
         """
-        return [file for name in names for file in self.files_of(name)]
+        return [file_path for file_name in names for file_path in self.files_of(file_name)]
 
     def files_of(self, name: str) -> list[Path]:
         """Returns the file ``name``, or the files inside the folder ``name``.
 
         Empty when neither is in this folder.
         """
-        path = self.path_of(name)
+        found_path = self.path_of(name)
 
-        if path.is_dir():
-            return [file for file in path.rglob('*') if file.is_file()]
+        if found_path.is_dir():
+            return [file_path for file_path in found_path.rglob('*') if file_path.is_file()]
 
-        return [path] if path.is_file() else []
+        if not found_path.is_file():
+            return []
+
+        return [found_path]
 
     def move_in(self, other: Folder) -> None:
         """Moves every file and folder of ``other`` into this folder.
 
         The ones already here with their names are replaced.
         """
-        for path in other.path.iterdir():
-            self.delete(path.name)
-            path.replace(self.path_of(path.name))
+        for moved_path in other.path.iterdir():
+            self.delete(moved_path.name)
+            moved_path.replace(self.path_of(moved_path.name))
 
     def delete(self, name: str) -> None:
         """Deletes the file or folder named ``name``, if it's in this folder."""
-        path = self.path_of(name)
+        deleted_path = self.path_of(name)
 
-        if path.is_dir():
-            shutil.rmtree(path)
-        else:
-            path.unlink(missing_ok=True)
+        if not deleted_path.is_dir():
+            deleted_path.unlink(missing_ok=True)
+            return
+
+        shutil.rmtree(deleted_path)
 
 
 class PackageFolder(Folder):
