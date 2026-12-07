@@ -11,8 +11,7 @@ public:
     CefRefPtr<CefCommandHandler>
     GetCommandHandler() override
     {
-        return Override<CefRefPtr<CefCommandHandler>>("GetCommandHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefCommandHandler>>("GetCommandHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefContextMenuHandler>
@@ -25,99 +24,85 @@ public:
     CefRefPtr<CefDialogHandler>
     GetDialogHandler() override
     {
-        return Override<CefRefPtr<CefDialogHandler>>("GetDialogHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefDialogHandler>>("GetDialogHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefDisplayHandler>
     GetDisplayHandler() override
     {
-        return Override<CefRefPtr<CefDisplayHandler>>("GetDisplayHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefDisplayHandler>>("GetDisplayHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefDownloadHandler>
     GetDownloadHandler() override
     {
-        return Override<CefRefPtr<CefDownloadHandler>>("GetDownloadHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefDownloadHandler>>("GetDownloadHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefDragHandler>
     GetDragHandler() override
     {
-        return Override<CefRefPtr<CefDragHandler>>("GetDragHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefDragHandler>>("GetDragHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefFindHandler>
     GetFindHandler() override
     {
-        return Override<CefRefPtr<CefFindHandler>>("GetFindHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefFindHandler>>("GetFindHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefFocusHandler>
     GetFocusHandler() override
     {
-        return Override<CefRefPtr<CefFocusHandler>>("GetFocusHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefFocusHandler>>("GetFocusHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefFrameHandler>
     GetFrameHandler() override
     {
-        return Override<CefRefPtr<CefFrameHandler>>("GetFrameHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefFrameHandler>>("GetFrameHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefPermissionHandler>
     GetPermissionHandler() override
     {
-        return Override<CefRefPtr<CefPermissionHandler>>("GetPermissionHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefPermissionHandler>>("GetPermissionHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefJSDialogHandler>
     GetJSDialogHandler() override
     {
-        return Override<CefRefPtr<CefJSDialogHandler>>("GetJSDialogHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefJSDialogHandler>>("GetJSDialogHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefKeyboardHandler>
     GetKeyboardHandler() override
     {
-        return Override<CefRefPtr<CefKeyboardHandler>>("GetKeyboardHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefKeyboardHandler>>("GetKeyboardHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefLifeSpanHandler>
     GetLifeSpanHandler() override
     {
-        return Override<CefRefPtr<CefLifeSpanHandler>>("GetLifeSpanHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefLifeSpanHandler>>("GetLifeSpanHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefLoadHandler>
     GetLoadHandler() override
     {
-        return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefRenderHandler>
     GetRenderHandler() override
     {
-        return Override<CefRefPtr<CefRenderHandler>>("GetRenderHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefRenderHandler>>("GetRenderHandler").value_or(nullptr);
     }
 
     CefRefPtr<CefRequestHandler>
     GetRequestHandler() override
     {
-        return Override<CefRefPtr<CefRequestHandler>>("GetRequestHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefRequestHandler>>("GetRequestHandler").value_or(nullptr);
     }
 
     bool

@@ -23,8 +23,7 @@ public:
     CefRefPtr<CefClient>
     GetDefaultClient() override
     {
-        return Override<CefRefPtr<CefClient>>("GetDefaultClient")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefClient>>("GetDefaultClient").value_or(nullptr);
     }
 };
 

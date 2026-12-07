@@ -77,7 +77,6 @@ BindCefApp(py::module_& m)
     m.def("CefSetNestableTasksAllowed", &CefSetNestableTasksAllowed);
 
 #if DCHECK_IS_ON()
-    py::module_::import("atexit").attr("register")(
-        py::cpp_function(&CefPyAssertReleasedAtExit));
+    py::module_::import("atexit").attr("register")(py::cpp_function(&CefPyAssertReleasedAtExit));
 #endif
 }

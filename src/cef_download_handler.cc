@@ -13,12 +13,7 @@ public:
                 const CefString&      url,
                 const CefString&      request_method) override
     {
-        return Override<bool>(
-            "CanDownload",
-            browser,
-            url,
-            request_method)
-            .value_or(true);
+        return Override<bool>("CanDownload", browser, url, request_method).value_or(true);
     }
 
     bool
