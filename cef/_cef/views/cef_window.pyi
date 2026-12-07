@@ -176,7 +176,11 @@ class CefWindow(CefPanel):
         """
 
     def ShowMenu(
-        self, menu_model: CefMenuModel, screen_point: CefPoint, anchor_position: cef_menu_anchor_position_t, /
+        self,
+        menu_model: CefMenuModel,
+        screen_point: CefPoint,
+        anchor_position: cef_menu_anchor_position_t,
+        /,
     ) -> None:
         """
         Show a menu with contents |menu_model|. |screen_point| specifies the menu
