@@ -18,7 +18,9 @@ class CefDragHandler:
     DragOperationsMask: TypeAlias = cef_drag_operations_mask_t
 
     def __init__(self, /) -> None: ...
-    def OnDragEnter(self, browser: CefBrowser, dragData: CefDragData, mask: cef_drag_operations_mask_t, /) -> bool:
+    def OnDragEnter(
+        self, browser: CefBrowser, dragData: CefDragData, mask: cef_drag_operations_mask_t, /
+    ) -> bool:
         """
         Called when an external drag event enters the browser window. |dragData|
         contains the drag event data and |mask| represents the type of drag
@@ -26,7 +28,9 @@ class CefDragHandler:
         cancel the drag event.
         """
 
-    def OnDraggableRegionsChanged(self, browser: CefBrowser, frame: CefFrame, regions: list[CefDraggableRegion], /) -> None:
+    def OnDraggableRegionsChanged(
+        self, browser: CefBrowser, frame: CefFrame, regions: list[CefDraggableRegion], /
+    ) -> None:
         """
         Called whenever draggable regions for the browser window change. These can
         be specified using the '-webkit-app-region: drag/no-drag' CSS-property. If

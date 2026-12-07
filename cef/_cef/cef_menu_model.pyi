@@ -262,7 +262,13 @@ class CefMenuModel:
         """
 
     def SetAccelerator(
-        self, command_id: int, key_code: int, shift_pressed: bool, ctrl_pressed: bool, alt_pressed: bool, /
+        self,
+        command_id: int,
+        key_code: int,
+        shift_pressed: bool,
+        ctrl_pressed: bool,
+        alt_pressed: bool,
+        /,
     ) -> bool:
         """
         Set the keyboard accelerator for the specified |command_id|. |key_code|
@@ -270,7 +276,13 @@ class CefMenuModel:
         """
 
     def SetAcceleratorAt(
-        self, index: int, key_code: int, shift_pressed: bool, ctrl_pressed: bool, alt_pressed: bool, /
+        self,
+        index: int,
+        key_code: int,
+        shift_pressed: bool,
+        ctrl_pressed: bool,
+        alt_pressed: bool,
+        /,
     ) -> bool:
         """
         Set the keyboard accelerator at the specified |index|. |key_code| can be
@@ -334,14 +346,18 @@ class CefMenuModel:
         then the system color will be used. Returns true on success.
         """
 
-    def GetColor(self, command_id: int, color_type: cef_menu_color_type_t, color: ctypes.c_uint32, /) -> bool:
+    def GetColor(
+        self, command_id: int, color_type: cef_menu_color_type_t, color: ctypes.c_uint32, /
+    ) -> bool:
         """
         Returns in |color| the color that was explicitly set for |command_id| and
         |color_type|. If a color was not set then 0 will be returned in |color|.
         Returns true on success.
         """
 
-    def GetColorAt(self, index: int, color_type: cef_menu_color_type_t, color: ctypes.c_uint32, /) -> bool:
+    def GetColorAt(
+        self, index: int, color_type: cef_menu_color_type_t, color: ctypes.c_uint32, /
+    ) -> bool:
         """
         Returns in |color| the color that was explicitly set for |command_id| and
         |color_type|. Specify an |index| value of -1 to return the default color

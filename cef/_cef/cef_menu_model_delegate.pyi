@@ -14,7 +14,9 @@ class CefMenuModelDelegate:
     """
 
     def __init__(self, /) -> None: ...
-    def ExecuteCommand(self, menu_model: CefMenuModel, command_id: int, event_flags: cef_event_flags_t, /) -> None:
+    def ExecuteCommand(
+        self, menu_model: CefMenuModel, command_id: int, event_flags: cef_event_flags_t, /
+    ) -> None:
         """
         Perform the action associated with the specified |command_id| and
         optional |event_flags|.

@@ -124,7 +124,12 @@ class CefImage:
         """
 
     def GetAsPNG(
-        self, scale_factor: float, with_transparency: bool, pixel_width: ctypes.c_int, pixel_height: ctypes.c_int, /
+        self,
+        scale_factor: float,
+        with_transparency: bool,
+        pixel_width: ctypes.c_int,
+        pixel_height: ctypes.c_int,
+        /,
     ) -> CefBinaryValue | None:
         """
         Returns the PNG representation that most closely matches |scale_factor|.
@@ -136,7 +141,12 @@ class CefImage:
         """
 
     def GetAsJPEG(
-        self, scale_factor: float, quality: int, pixel_width: ctypes.c_int, pixel_height: ctypes.c_int, /
+        self,
+        scale_factor: float,
+        quality: int,
+        pixel_width: ctypes.c_int,
+        pixel_height: ctypes.c_int,
+        /,
     ) -> CefBinaryValue | None:
         """
         Returns the JPEG representation that most closely matches |scale_factor|.

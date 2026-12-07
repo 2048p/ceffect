@@ -18,7 +18,9 @@ class CefLoadHandler:
     TransitionType: TypeAlias = cef_transition_type_t
 
     def __init__(self, /) -> None: ...
-    def OnLoadingStateChange(self, browser: CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool, /) -> None:
+    def OnLoadingStateChange(
+        self, browser: CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool, /
+    ) -> None:
         """
         Called when the loading state has changed. This callback will be executed
         twice -- once when loading is initiated either programmatically or by user
@@ -27,7 +29,9 @@ class CefLoadHandler:
         and after all calls to OnLoadError and/or OnLoadEnd.
         """
 
-    def OnLoadStart(self, browser: CefBrowser, frame: CefFrame, transition_type: cef_transition_type_t, /) -> None:
+    def OnLoadStart(
+        self, browser: CefBrowser, frame: CefFrame, transition_type: cef_transition_type_t, /
+    ) -> None:
         """
         Called after a navigation has been committed and before the browser begins
         loading contents in the frame. The |frame| value will never be empty --
@@ -54,7 +58,13 @@ class CefLoadHandler:
         """
 
     def OnLoadError(
-        self, browser: CefBrowser, frame: CefFrame, errorCode: cef_errorcode_t, errorText: str, failedUrl: str, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        errorCode: cef_errorcode_t,
+        errorText: str,
+        failedUrl: str,
+        /,
     ) -> None:
         """
         Called when a navigation fails or is canceled. This method may be called
