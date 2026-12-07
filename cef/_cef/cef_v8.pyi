@@ -145,7 +145,9 @@ class CefV8Accessor:
     """
 
     def __init__(self, /) -> None: ...
-    def Get(self, name: str, object: CefV8Value, retval: CefRefPtr[CefV8Value], exception: CefString, /) -> bool:
+    def Get(
+        self, name: str, object: CefV8Value, retval: CefRefPtr[CefV8Value], exception: CefString, /
+    ) -> bool:
         """
         Handle retrieval the accessor value identified by |name|. |object| is the
         receiver ('this' object) of the accessor. If retrieval succeeds set
@@ -154,7 +156,9 @@ class CefV8Accessor:
         handled.
         """
 
-    def Set(self, name: str, object: CefV8Value, value: CefV8Value, exception: CefString, /) -> bool:
+    def Set(
+        self, name: str, object: CefV8Value, value: CefV8Value, exception: CefString, /
+    ) -> bool:
         """
         Handle assignment of the accessor value identified by |name|. |object| is
         the receiver ('this' object) of the accessor. |value| is the new value
@@ -175,7 +179,9 @@ class CefV8Interceptor:
 
     def __init__(self, /) -> None: ...
     @overload
-    def Get(self, name: str, object: CefV8Value, retval: CefRefPtr[CefV8Value], exception: CefString, /) -> bool:
+    def Get(
+        self, name: str, object: CefV8Value, retval: CefRefPtr[CefV8Value], exception: CefString, /
+    ) -> bool:
         """
         Handle retrieval of the interceptor value identified by |name|. |object|
         is the receiver ('this' object) of the interceptor. If retrieval succeeds,
@@ -187,7 +193,9 @@ class CefV8Interceptor:
         """
 
     @overload
-    def Get(self, index: int, object: CefV8Value, retval: CefRefPtr[CefV8Value], exception: CefString, /) -> bool:
+    def Get(
+        self, index: int, object: CefV8Value, retval: CefRefPtr[CefV8Value], exception: CefString, /
+    ) -> bool:
         """
         Handle retrieval of the interceptor value identified by |index|. |object|
         is the receiver ('this' object) of the interceptor. If retrieval succeeds,
@@ -198,7 +206,9 @@ class CefV8Interceptor:
         """
 
     @overload
-    def Set(self, name: str, object: CefV8Value, value: CefV8Value, exception: CefString, /) -> bool:
+    def Set(
+        self, name: str, object: CefV8Value, value: CefV8Value, exception: CefString, /
+    ) -> bool:
         """
         Handle assignment of the interceptor value identified by |name|. |object|
         is the receiver ('this' object) of the interceptor. |value| is the new
@@ -209,7 +219,9 @@ class CefV8Interceptor:
         """
 
     @overload
-    def Set(self, index: int, object: CefV8Value, value: CefV8Value, exception: CefString, /) -> bool:
+    def Set(
+        self, index: int, object: CefV8Value, value: CefV8Value, exception: CefString, /
+    ) -> bool:
         """
         Handle assignment of the interceptor value identified by |index|. |object|
         is the receiver ('this' object) of the interceptor. |value| is the new
@@ -394,7 +406,9 @@ class CefV8Value:
         """
 
     @staticmethod
-    def CreateObject(accessor: CefV8Accessor | None, interceptor: CefV8Interceptor | None, /) -> CefV8Value | None:
+    def CreateObject(
+        accessor: CefV8Accessor | None, interceptor: CefV8Interceptor | None, /
+    ) -> CefV8Value | None:
         """
         Create a new CefV8Value object of type object with optional accessor
         and/or interceptor. This method should only be called from within the
@@ -415,7 +429,10 @@ class CefV8Value:
 
     @staticmethod
     def CreateArrayBuffer(
-        buffer: Buffer | None, length: int, release_callback: CefV8ArrayBufferReleaseCallback | None, /
+        buffer: Buffer | None,
+        length: int,
+        release_callback: CefV8ArrayBufferReleaseCallback | None,
+        /,
     ) -> CefV8Value | None:
         """
         Create a new CefV8Value object of type ArrayBuffer which wraps the
@@ -442,7 +459,9 @@ class CefV8Value:
         """
 
     @staticmethod
-    def CreateArrayBufferFromBackingStore(backing_store: CefV8BackingStore | None, /) -> CefV8Value | None:
+    def CreateArrayBufferFromBackingStore(
+        backing_store: CefV8BackingStore | None, /
+    ) -> CefV8Value | None:
         """
         Create a new CefV8Value object of type ArrayBuffer from a backing store
         previously created with CefV8BackingStore::Create(). This is a zero-copy
@@ -662,7 +681,9 @@ class CefV8Value:
         """
 
     @overload
-    def SetValue(self, key: str, value: CefV8Value | None, attribute: cef_v8_propertyattribute_t, /) -> bool:
+    def SetValue(
+        self, key: str, value: CefV8Value | None, attribute: cef_v8_propertyattribute_t, /
+    ) -> bool:
         """
         Associates a value with the specified identifier and returns true on
         success. Returns false if this method is called incorrectly or an
@@ -762,7 +783,9 @@ class CefV8Value:
         Returns the function handler or NULL if not a CEF-created function.
         """
 
-    def ExecuteFunction(self, object: CefV8Value | None, arguments: list[CefV8Value], /) -> CefV8Value | None:
+    def ExecuteFunction(
+        self, object: CefV8Value | None, arguments: list[CefV8Value], /
+    ) -> CefV8Value | None:
         """
         Execute the function using the current V8 context. This method should only
         be called from within the scope of a CefV8Handler or CefV8Accessor
@@ -775,7 +798,11 @@ class CefV8Value:
         """
 
     def ExecuteFunctionWithContext(
-        self, context: CefV8Context | None, object: CefV8Value | None, arguments: list[CefV8Value], /
+        self,
+        context: CefV8Context | None,
+        object: CefV8Value | None,
+        arguments: list[CefV8Value],
+        /,
     ) -> CefV8Value | None:
         """
         Execute the function using the specified V8 context. |object| is the
@@ -894,7 +921,9 @@ class CefV8StackFrame:
 
 CefV8ValueList: TypeAlias = list[CefV8Value]
 
-def CefRegisterExtension(extension_name: str, javascript_code: str, handler: CefV8Handler | None, /) -> bool:
+def CefRegisterExtension(
+    extension_name: str, javascript_code: str, handler: CefV8Handler | None, /
+) -> bool:
     """
     Register a new V8 extension with the specified JavaScript extension code and
     handler. Functions implemented by the handler are prototyped using the
