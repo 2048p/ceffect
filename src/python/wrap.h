@@ -41,7 +41,8 @@ template <class T>
 class CefPyRefPtrArgument
 {
 public:
-    explicit CefPyRefPtrArgument(CefPyRefPtr& target) : target_(target), value_(target.As<T>())
+    explicit CefPyRefPtrArgument(CefPyRefPtr& target)
+        : target_(target), value_(target.As<T>())
     {
     }
 
@@ -61,12 +62,16 @@ private:
     CefRefPtr<T> value_;
 };
 
-// A std::vector, std::map or std::multimap& that the call writes to the list or dict Python passed.
+// A std::vector, std::map or std::multimap& that the call writes to the list
+// or dict Python passed.
 template <class T>
 class CefPyContainerArgument
 {
 public:
-    using Python = std::conditional_t<kIsCefPyDict<T>, pybind11::dict, pybind11::list>;
+    using Python = std::conditional_t<
+        kIsCefPyDict<T>,
+        pybind11::dict,
+        pybind11::list>;
 
     explicit CefPyContainerArgument(Python container)
         : container_(std::move(container)), value_(container_.template cast<T>())
@@ -97,9 +102,9 @@ struct CefPyArgumentAs
     using Type = Python;
 
     static Passed
-    Pass(Python& value)
+    Pass(Python& python_argument)
     {
-        return static_cast<Passed>(value);
+        return static_cast<Passed>(python_argument);
     }
 };
 
@@ -132,7 +137,8 @@ struct CefPyArgument<T*> : CefPyArgumentAs<CefPyBuffer<T>>
 };
 
 template <class T>
-struct CefPyArgument<CefRefPtr<T>&> : CefPyArgumentAs<CefPyRefPtr&, CefPyRefPtrArgument<T>>
+struct CefPyArgument<CefRefPtr<T>&>
+    : CefPyArgumentAs<CefPyRefPtr&, CefPyRefPtrArgument<T>>
 {
 };
 
@@ -163,34 +169,46 @@ CefPyFinish(T& argument)
 // Python's objects.
 template <class Guard, class Return, class... Args, class Function>
 Return
-CefPyInvoke(Function&& function, typename CefPyArgument<Args>::Type&... args)
+CefPyInvoke(
+    Function&& function,
+    typename CefPyArgument<Args>::Type&... python_arguments)
 {
-    CefPyCheckBufferSizes(args...);
+    CefPyCheckBufferSizes(python_arguments...);
 
-    std::tuple<decltype(CefPyArgument<Args>::Pass(args))...> passed(
-        CefPyArgument<Args>::Pass(args)...);
+    std::tuple<decltype(CefPyArgument<Args>::Pass(python_arguments))...>
+        passed_arguments(CefPyArgument<Args>::Pass(python_arguments)...);
 
-    auto call = [&]() -> Return
+    auto call_cef = [&]() -> Return
     {
         [[maybe_unused]] Guard guard;
-        return std::apply(std::forward<Function>(function), std::move(passed));
+
+        return std::apply(
+            std::forward<Function>(function),
+            std::move(passed_arguments));
     };
 
-    auto finish = [&]
+    auto finish_arguments = [&]
     {
-        std::apply([](auto&... arguments) { (CefPyFinish(arguments), ...); }, passed);
+        std::apply(
+            [](auto&... cef_arguments)
+            {
+                (CefPyFinish(cef_arguments), ...);
+            },
+            passed_arguments);
     };
 
     if constexpr (std::is_void_v<Return>)
     {
-        call();
-        finish();
+        call_cef();
+        finish_arguments();
     }
     else
     {
-        Return result = call();
-        finish();
-        return result;
+        Return cef_return = call_cef();
+
+        finish_arguments();
+
+        return cef_return;
     }
 }
 
