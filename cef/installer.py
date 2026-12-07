@@ -131,6 +131,9 @@ class BinaryDistribution:
             if len(name_parts) < 3:
                 continue
 
+            if '..' in name_parts:
+                continue
+
             if name_parts[1] not in ('Release', 'Resources'):
                 continue
 
