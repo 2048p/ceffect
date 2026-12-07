@@ -44,13 +44,7 @@ class InsertFilter(cef.CefResponseFilter):
         data_out_size: int,
         data_out_written: ctypes.c_size_t,
     ) -> cef.cef_response_filter_status_t:
-        if data_in is not None:
-            data_in_read.value = data_in_size
-            chunk = self.held + data_in
-
-            self.held.clear()
-
-            self.pending += self.Rewrite(chunk)
+        self.Read(data_in, data_in_size, data_in_read)
 
         written_size = min(len(self.pending), data_out_size)
 
@@ -64,6 +58,17 @@ class InsertFilter(cef.CefResponseFilter):
             return cef.RESPONSE_FILTER_NEED_MORE_DATA
 
         return cef.RESPONSE_FILTER_DONE
+
+    def Read(self, data_in: memoryview | None, data_in_size: int, data_in_read: ctypes.c_size_t) -> None:
+        if not data_in:
+            return
+
+        data_in_read.value = data_in_size
+        chunk = self.held + data_in
+
+        self.held.clear()
+
+        self.pending += self.Rewrite(chunk)
 
     def Rewrite(self, chunk: bytearray) -> bytearray:
         if self.inserted:

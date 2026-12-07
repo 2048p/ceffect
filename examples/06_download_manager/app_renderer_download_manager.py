@@ -16,7 +16,12 @@ class SendHandler(cef.CefV8Handler):
         retval: cef.CefRefPtr[cef.CefV8Value],
         exception: cef.CefString,
     ) -> bool:
-        if len(arguments) != 1 or not arguments[0].IsString():
+        if len(arguments) != 1:
+            exception.value = 'sendToPython() takes a JSON string'
+
+            return True
+
+        if not arguments[0].IsString():
             exception.value = 'sendToPython() takes a JSON string'
 
             return True

@@ -178,9 +178,13 @@ class Client(
         )
 
     def SaveScreenshot(self, success: bool, result: dict[str, object]) -> None:
+        if not success:
+            print(f'Page.captureScreenshot failed: {result}', file=sys.stderr)
+            return
+
         png_base64 = result.get('data')
 
-        if not success or not isinstance(png_base64, str):
+        if not isinstance(png_base64, str):
             print(f'Page.captureScreenshot failed: {result}', file=sys.stderr)
             return
 
