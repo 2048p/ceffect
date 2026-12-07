@@ -3294,33 +3294,81 @@ DOM_FORM_CONTROL_TYPE_BUTTON_POPOVER: Final = (
     cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_BUTTON_POPOVER
 )
 DOM_FORM_CONTROL_TYPE_FIELDSET: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_FIELDSET
-DOM_FORM_CONTROL_TYPE_INPUT_BUTTON: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_BUTTON
-DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX
-DOM_FORM_CONTROL_TYPE_INPUT_COLOR: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_COLOR
-DOM_FORM_CONTROL_TYPE_INPUT_DATE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_DATE
-DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL
-DOM_FORM_CONTROL_TYPE_INPUT_EMAIL: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_EMAIL
-DOM_FORM_CONTROL_TYPE_INPUT_FILE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_FILE
-DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN
-DOM_FORM_CONTROL_TYPE_INPUT_IMAGE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_IMAGE
-DOM_FORM_CONTROL_TYPE_INPUT_MONTH: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_MONTH
-DOM_FORM_CONTROL_TYPE_INPUT_NUMBER: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_NUMBER
-DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD
-DOM_FORM_CONTROL_TYPE_INPUT_RADIO: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RADIO
-DOM_FORM_CONTROL_TYPE_INPUT_RANGE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RANGE
-DOM_FORM_CONTROL_TYPE_INPUT_RESET: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RESET
-DOM_FORM_CONTROL_TYPE_INPUT_SEARCH: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_SEARCH
-DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT
-DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE
-DOM_FORM_CONTROL_TYPE_INPUT_TEXT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TEXT
-DOM_FORM_CONTROL_TYPE_INPUT_TIME: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TIME
+DOM_FORM_CONTROL_TYPE_INPUT_BUTTON: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_BUTTON
+)
+DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_CHECKBOX
+)
+DOM_FORM_CONTROL_TYPE_INPUT_COLOR: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_COLOR
+)
+DOM_FORM_CONTROL_TYPE_INPUT_DATE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_DATE
+)
+DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_DATETIME_LOCAL
+)
+DOM_FORM_CONTROL_TYPE_INPUT_EMAIL: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_EMAIL
+)
+DOM_FORM_CONTROL_TYPE_INPUT_FILE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_FILE
+)
+DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_HIDDEN
+)
+DOM_FORM_CONTROL_TYPE_INPUT_IMAGE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_IMAGE
+)
+DOM_FORM_CONTROL_TYPE_INPUT_MONTH: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_MONTH
+)
+DOM_FORM_CONTROL_TYPE_INPUT_NUMBER: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_NUMBER
+)
+DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_PASSWORD
+)
+DOM_FORM_CONTROL_TYPE_INPUT_RADIO: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RADIO
+)
+DOM_FORM_CONTROL_TYPE_INPUT_RANGE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RANGE
+)
+DOM_FORM_CONTROL_TYPE_INPUT_RESET: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_RESET
+)
+DOM_FORM_CONTROL_TYPE_INPUT_SEARCH: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_SEARCH
+)
+DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_SUBMIT
+)
+DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TELEPHONE
+)
+DOM_FORM_CONTROL_TYPE_INPUT_TEXT: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TEXT
+)
+DOM_FORM_CONTROL_TYPE_INPUT_TIME: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_TIME
+)
 DOM_FORM_CONTROL_TYPE_INPUT_URL: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_URL
-DOM_FORM_CONTROL_TYPE_INPUT_WEEK: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_WEEK
+DOM_FORM_CONTROL_TYPE_INPUT_WEEK: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_INPUT_WEEK
+)
 DOM_FORM_CONTROL_TYPE_OUTPUT: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_OUTPUT
-DOM_FORM_CONTROL_TYPE_SELECT_ONE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_SELECT_ONE
-DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE
+DOM_FORM_CONTROL_TYPE_SELECT_ONE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_SELECT_ONE
+)
+DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE
+)
 DOM_FORM_CONTROL_TYPE_TEXT_AREA: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_TEXT_AREA
-DOM_FORM_CONTROL_TYPE_NUM_VALUES: Final = cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_NUM_VALUES
+DOM_FORM_CONTROL_TYPE_NUM_VALUES: Final = (
+    cef_dom_form_control_type_t.DOM_FORM_CONTROL_TYPE_NUM_VALUES
+)
 
 class cef_navigation_type_t(enum.IntEnum):
     """
@@ -3516,8 +3564,12 @@ class cef_download_interrupt_reason_t(enum.IntEnum):
     Internal use only:  resume pending downloads if possible.
     """
 
-CEF_DOWNLOAD_INTERRUPT_REASON_NONE: Final = cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NONE
-CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED: Final = cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED
+CEF_DOWNLOAD_INTERRUPT_REASON_NONE: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_NONE
+)
+CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_FAILED
+)
 CEF_DOWNLOAD_INTERRUPT_REASON_FILE_ACCESS_DENIED: Final = (
     cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_FILE_ACCESS_DENIED
 )
@@ -3599,7 +3651,9 @@ CEF_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED: Final = (
 CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN: Final = (
     cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_USER_SHUTDOWN
 )
-CEF_DOWNLOAD_INTERRUPT_REASON_CRASH: Final = cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_CRASH
+CEF_DOWNLOAD_INTERRUPT_REASON_CRASH: Final = (
+    cef_download_interrupt_reason_t.CEF_DOWNLOAD_INTERRUPT_REASON_CRASH
+)
 
 class cef_pdf_print_margin_type_t(enum.IntEnum):
     """
@@ -4055,12 +4109,18 @@ CM_MEDIAFLAG_MUTED: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_MU
 CM_MEDIAFLAG_LOOP: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_LOOP
 CM_MEDIAFLAG_CAN_SAVE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_SAVE
 CM_MEDIAFLAG_HAS_AUDIO: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_HAS_AUDIO
-CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS
+CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS: Final = (
+    cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_TOGGLE_CONTROLS
+)
 CM_MEDIAFLAG_CONTROLS: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CONTROLS
 CM_MEDIAFLAG_CAN_PRINT: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_PRINT
 CM_MEDIAFLAG_CAN_ROTATE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_ROTATE
-CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE
-CM_MEDIAFLAG_PICTURE_IN_PICTURE: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_PICTURE_IN_PICTURE
+CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE: Final = (
+    cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_PICTURE_IN_PICTURE
+)
+CM_MEDIAFLAG_PICTURE_IN_PICTURE: Final = (
+    cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_PICTURE_IN_PICTURE
+)
 CM_MEDIAFLAG_CAN_LOOP: Final = cef_context_menu_media_state_flags_t.CM_MEDIAFLAG_CAN_LOOP
 
 class cef_context_menu_edit_state_flags_t(enum.IntFlag):
@@ -4208,7 +4268,9 @@ class cef_menu_color_type_t(enum.IntEnum):
 CEF_MENU_COLOR_TEXT: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT
 CEF_MENU_COLOR_TEXT_HOVERED: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_HOVERED
 CEF_MENU_COLOR_TEXT_ACCELERATOR: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_ACCELERATOR
-CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED: Final = cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED
+CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED: Final = (
+    cef_menu_color_type_t.CEF_MENU_COLOR_TEXT_ACCELERATOR_HOVERED
+)
 CEF_MENU_COLOR_BACKGROUND: Final = cef_menu_color_type_t.CEF_MENU_COLOR_BACKGROUND
 CEF_MENU_COLOR_BACKGROUND_HOVERED: Final = cef_menu_color_type_t.CEF_MENU_COLOR_BACKGROUND_HOVERED
 CEF_MENU_COLOR_NUM_VALUES: Final = cef_menu_color_type_t.CEF_MENU_COLOR_NUM_VALUES
@@ -4474,7 +4536,9 @@ class cef_ssl_content_status_t(enum.IntFlag):
     SSL_CONTENT_RAN_INSECURE_CONTENT = 2
 
 SSL_CONTENT_NORMAL_CONTENT: Final = cef_ssl_content_status_t.SSL_CONTENT_NORMAL_CONTENT
-SSL_CONTENT_DISPLAYED_INSECURE_CONTENT: Final = cef_ssl_content_status_t.SSL_CONTENT_DISPLAYED_INSECURE_CONTENT
+SSL_CONTENT_DISPLAYED_INSECURE_CONTENT: Final = (
+    cef_ssl_content_status_t.SSL_CONTENT_DISPLAYED_INSECURE_CONTENT
+)
 SSL_CONTENT_RAN_INSECURE_CONTENT: Final = cef_ssl_content_status_t.SSL_CONTENT_RAN_INSECURE_CONTENT
 
 class cef_chrome_page_action_icon_type_t(enum.IntEnum):
@@ -4582,13 +4646,19 @@ class cef_chrome_page_action_icon_type_t(enum.IntEnum):
 CEF_CPAIT_BOOKMARK_STAR: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_BOOKMARK_STAR
 CEF_CPAIT_CLICK_TO_CALL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_CLICK_TO_CALL
 CEF_CPAIT_COOKIE_CONTROLS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_COOKIE_CONTROLS
-CEF_CPAIT_FILE_SYSTEM_ACCESS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_FILE_SYSTEM_ACCESS
+CEF_CPAIT_FILE_SYSTEM_ACCESS: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_FILE_SYSTEM_ACCESS
+)
 CEF_CPAIT_FIND: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_FIND
 CEF_CPAIT_MEMORY_SAVER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MEMORY_SAVER
 CEF_CPAIT_INTENT_PICKER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_INTENT_PICKER
-CEF_CPAIT_LOCAL_CARD_MIGRATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_LOCAL_CARD_MIGRATION
+CEF_CPAIT_LOCAL_CARD_MIGRATION: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_LOCAL_CARD_MIGRATION
+)
 CEF_CPAIT_MANAGE_PASSWORDS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MANAGE_PASSWORDS
-CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION
+CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION
+)
 CEF_CPAIT_PRICE_TRACKING: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRICE_TRACKING
 CEF_CPAIT_PWA_INSTALL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PWA_INSTALL
 CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED
