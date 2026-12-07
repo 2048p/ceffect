@@ -276,24 +276,51 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
         # Windows calls it as long as the window lives, it has to stay referenced.
         self.window_procedure = WNDPROC(self.WindowProcedure)
-        instance = GetModuleHandleW(None)
+        module_instance = GetModuleHandleW(None)
         window_class = WNDCLASSEXW(
-            ctypes.sizeof(WNDCLASSEXW), CS_DBLCLKS, self.window_procedure, 0, 0, instance, None, self.cursor
+            ctypes.sizeof(WNDCLASSEXW),
+            CS_DBLCLKS,
+            self.window_procedure,
+            0,
+            0,
+            module_instance,
+            None,
+            self.cursor,
         )
+
         window_class.lpszClassName = 'CefDesktopWidget'
+
         RegisterClassExW(ctypes.byref(window_class))
 
         self.hwnd = CreateWindowExW(
-            WS_EX_LAYERED | WS_EX_TOPMOST, 'CefDesktopWidget', 'Widget', WS_POPUP, 0, 0, 0, 0, None, None, instance, None
+            WS_EX_LAYERED | WS_EX_TOPMOST,
+            'CefDesktopWidget',
+            'Widget',
+            WS_POPUP,
+            0,
+            0,
+            0,
+            0,
+            None,
+            None,
+            module_instance,
+            None,
         )
         self.scale = GetDpiForWindow(self.hwnd) / 96
 
         # Top right corner of the desktop.
         work_area = w.RECT()
+
         SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(work_area), 0)
-        x = work_area.right - round((kWidth + kMargin) * self.scale)
-        y = work_area.top + round(kMargin * self.scale)
-        SetWindowPos(self.hwnd, None, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+        SetWindowPos(
+            self.hwnd,
+            None,
+            work_area.right - round((kWidth + kMargin) * self.scale),
+            work_area.top + round(kMargin * self.scale),
+            0,
+            0,
+            SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+        )
         ShowWindow(self.hwnd, SW_SHOWNORMAL)
 
     def GetLifeSpanHandler(self) -> cef.CefLifeSpanHandler:
@@ -307,58 +334,95 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def MouseEvent(self, x: int, y: int, buttons: int) -> cef.CefMouseEvent:
         # The window has physical pixels, the browser wants DIPs.
-        event = cef.CefMouseEvent()
-        event.x = round(x / self.scale)
-        event.y = round(y / self.scale)
-        event.modifiers = Modifiers(buttons)
-        return event
+        mouse_event = cef.CefMouseEvent()
+
+        mouse_event.x = round(x / self.scale)
+        mouse_event.y = round(y / self.scale)
+        mouse_event.modifiers = Modifiers(buttons)
+
+        return mouse_event
 
     def WindowProcedure(self, hwnd: int, message: int, wParam: int, lParam: int) -> int:
-        host = self.browser.GetHost() if self.browser else None
+        if not self.browser:
+            return DefWindowProcW(hwnd, message, wParam, lParam)
+
+        host = self.browser.GetHost()
+
         if not host:
             return DefWindowProcW(hwnd, message, wParam, lParam)
 
         if message in kButtons:
             button, mouse_up, click_count = kButtons[message]
+
             if mouse_up:
                 ReleaseCapture()
             else:
                 SetCapture(hwnd)
+
                 self.click_count = click_count
-            event = self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam)
-            host.SendMouseClickEvent(event, button, mouse_up, self.click_count)
-        elif message == WM_MOUSEMOVE:
+
+            host.SendMouseClickEvent(
+                self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam),
+                button,
+                mouse_up,
+                self.click_count,
+            )
+            return 0
+
+        if message == WM_MOUSEMOVE:
             if not self.tracking_mouse:
-                track = TRACKMOUSEEVENT(ctypes.sizeof(TRACKMOUSEEVENT), TME_LEAVE, hwnd, 0)
-                self.tracking_mouse = TrackMouseEvent(ctypes.byref(track))
-            host.SendMouseMoveEvent(self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam), False)
-        elif message == WM_MOUSELEAVE:
+                self.tracking_mouse = TrackMouseEvent(
+                    ctypes.byref(
+                        TRACKMOUSEEVENT(ctypes.sizeof(TRACKMOUSEEVENT), TME_LEAVE, hwnd, 0)
+                    )
+                )
+
+            host.SendMouseMoveEvent(
+                self.MouseEvent(LowWord(lParam), HighWord(lParam), wParam), False
+            )
+            return 0
+
+        if message == WM_MOUSELEAVE:
             self.tracking_mouse = False
-            point = w.POINT()
-            GetCursorPos(ctypes.byref(point))
-            ScreenToClient(hwnd, ctypes.byref(point))
-            host.SendMouseMoveEvent(self.MouseEvent(point.x, point.y, 0), True)
-        elif message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
+            cursor_point = w.POINT()
+
+            GetCursorPos(ctypes.byref(cursor_point))
+            ScreenToClient(hwnd, ctypes.byref(cursor_point))
+            host.SendMouseMoveEvent(self.MouseEvent(cursor_point.x, cursor_point.y, 0), True)
+            return 0
+
+        if message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
             # Wheel events come with screen coordinates.
-            point = w.POINT(LowWord(lParam), HighWord(lParam))
-            ScreenToClient(hwnd, ctypes.byref(point))
-            delta = HighWord(wParam)
-            event = self.MouseEvent(point.x, point.y, LowWord(wParam))
+            wheel_point = w.POINT(LowWord(lParam), HighWord(lParam))
+
+            ScreenToClient(hwnd, ctypes.byref(wheel_point))
+
+            wheel_delta = HighWord(wParam)
+            wheel_event = self.MouseEvent(wheel_point.x, wheel_point.y, LowWord(wParam))
+
             if message == WM_MOUSEWHEEL:
-                host.SendMouseWheelEvent(event, 0, delta)
-            else:
-                host.SendMouseWheelEvent(event, delta, 0)
-        elif message == WM_CAPTURECHANGED:
+                host.SendMouseWheelEvent(wheel_event, 0, wheel_delta)
+                return 0
+
+            host.SendMouseWheelEvent(wheel_event, wheel_delta, 0)
+            return 0
+
+        if message == WM_CAPTURECHANGED:
             host.SendCaptureLostEvent()
-        elif message in kKeys:
-            event = cef.CefKeyEvent()
-            event.type = kKeys[message]
-            event.windows_key_code = wParam
+            return 0
+
+        if message in kKeys:
+            key_event = cef.CefKeyEvent()
+
+            key_event.type = kKeys[message]
+            key_event.windows_key_code = wParam
             # The top bit of lParam is set on key ups, C++ would wrap it into the int the same way.
-            event.native_key_code = ctypes.c_int(lParam).value
-            event.is_system_key = message in (WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR)
-            event.modifiers = Modifiers()
-            host.SendKeyEvent(event)
+            key_event.native_key_code = ctypes.c_int(lParam).value
+            key_event.is_system_key = message in (WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR)
+            key_event.modifiers = Modifiers()
+
+            host.SendKeyEvent(key_event)
+
             # Windows still turns Alt+F4 into WM_CLOSE.
             if message == WM_SYSKEYDOWN:
                 return DefWindowProcW(hwnd, message, wParam, lParam)
