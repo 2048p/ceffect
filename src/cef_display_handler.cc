@@ -16,6 +16,7 @@ struct CefPyCursorInfo
             info.buffer,
             static_cast<size_t>(info.size.width) * info.size.height * 4,
             true);
+
         return py::cast(CefCursorInfo(info));
     }
 

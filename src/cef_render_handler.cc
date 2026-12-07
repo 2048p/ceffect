@@ -126,6 +126,7 @@ OnPaint(CefRenderHandler&                  self,
         int                                height)
 {
     buffer.CheckSize(static_cast<size_t>(width) * height * 4);
+
     self.OnPaint(browser, type, dirtyRects, buffer, width, height);
 }
 
