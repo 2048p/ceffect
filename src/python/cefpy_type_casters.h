@@ -176,11 +176,11 @@ namespace pybind11::detail
         static handle
         cast(Source&& source, return_value_policy policy, handle parent)
         {
-            list pair_list;
+            list   pair_list(source.size());
+            size_t pair_index = 0;
 
             for (const auto& map_entry : source)
-                pair_list.append(reinterpret_steal<object>(
-                    make_caster<Pair>::cast(map_entry, policy, parent)));
+                pair_list[pair_index++] = reinterpret_steal<object>(make_caster<Pair>::cast(map_entry, policy, parent));
 
             return pair_list.release();
         }

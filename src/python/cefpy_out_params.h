@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <pybind11/gil_safe_call_once.h>
 #include <pybind11/pybind11.h>
 
 #include <cstdint>
@@ -38,10 +39,19 @@ namespace pybind11::detail
 template <class T>
 struct CefPyCType
 {
-    static pybind11::object
+    // Looked up once, every out-parameter of type T uses it.
+    static pybind11::handle
     Type()
     {
-        return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
+        PYBIND11_CONSTINIT static pybind11::gil_safe_call_once_and_store<pybind11::object> ctypes_type;
+
+        return ctypes_type
+            .call_once_and_store_result(
+                []
+                {
+                    return pybind11::module_::import("ctypes").attr(pybind11::detail::ctypes_name<T>().text);
+                })
+            .get_stored();
     }
 
     operator T&() const
