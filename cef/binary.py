@@ -18,16 +18,16 @@ from typing import ClassVar
 from . import __title__, _cef_binary
 
 __all__ = (
+    'Binary',
     'BinaryDistribution',
-    'Installer',
-    'LinuxInstaller',
+    'LinuxBinary',
     'Package',
     'PackageRecord',
-    'WindowsInstaller',
+    'WindowsBinary',
 )
 
 
-class Installer:
+class Binary:
     __slots__ = ('distribution', 'package')
 
     libcef_name: ClassVar[str]
@@ -37,52 +37,62 @@ class Installer:
         self.package = package
 
     @staticmethod
-    def for_this_platform() -> Installer:
+    def for_this_platform() -> Binary:
         if sys.platform == 'win32':
-            return WindowsInstaller(BinaryDistribution.built_with(), Package.of_cef())
+            return WindowsBinary(BinaryDistribution.built_with(), Package.of_cef())
 
-        return LinuxInstaller(BinaryDistribution.built_with(), Package.of_cef())
+        return LinuxBinary(BinaryDistribution.built_with(), Package.of_cef())
 
     @property
-    def is_installed(self) -> bool:
+    def is_downloaded(self) -> bool:
         return self.package.has_file(self.libcef_name)
 
     def raise_if_missing(self) -> None:
-        if self.is_installed:
+        if self.is_downloaded:
             return
 
-        raise ImportError(f"{self.distribution.name} isn't installed, run: python -m cef install")
+        raise ImportError(f"{self.distribution.name} isn't downloaded, run: python -m cef install")
 
-    def install(self) -> None:
-        with tempfile.TemporaryDirectory(dir=self.package.path) as temporary_folder:
-            download_path = Path(temporary_folder)
+    def download(self) -> None:
+        with tempfile.TemporaryDirectory(dir=self.package.path) as download_folder:
+            self.download_files_into(Path(download_folder))
 
-            self.distribution.extract_into(download_path)
-            self.prepare(download_path)
-            self.package.move_in(download_path)
+        self.record_files()
 
-        self.package.record(self.distribution.file_names)
+    def delete(self) -> None:
+        self.unrecord_files()
+        self.delete_files()
 
-    def uninstall(self) -> None:
-        self.package.unrecord(self.distribution.file_names)
-        self.package.delete(self.distribution.file_names)
+    def download_files_into(self, download_path: Path) -> None:
+        self.distribution.extract_files_into(download_path)
+        self.prepare_files_in(download_path)
+        self.package.move_files_from(download_path)
 
-    def prepare(self, download_path: Path) -> None:
+    def prepare_files_in(self, download_path: Path) -> None:
         pass
 
+    def record_files(self) -> None:
+        self.package.record_files(self.distribution.file_names)
 
-class WindowsInstaller(Installer):
+    def unrecord_files(self) -> None:
+        self.package.unrecord_files(self.distribution.file_names)
+
+    def delete_files(self) -> None:
+        self.package.delete_files(self.distribution.file_names)
+
+
+class WindowsBinary(Binary):
     __slots__ = ()
 
     libcef_name = 'libcef.dll'
 
 
-class LinuxInstaller(Installer):
+class LinuxBinary(Binary):
     __slots__ = ()
 
     libcef_name = 'libcef.so'
 
-    def prepare(self, download_path: Path) -> None:
+    def prepare_files_in(self, download_path: Path) -> None:
         strip_path = shutil.which('strip')
 
         if not strip_path:
@@ -104,27 +114,27 @@ class BinaryDistribution:
     def built_with(cls) -> BinaryDistribution:
         return cls(_cef_binary.NAME, _cef_binary.URL, _cef_binary.SHA1, tuple(_cef_binary.FILE_NAMES))
 
-    def extract_into(self, folder_path: Path) -> None:
-        archive_path = self.download_into(folder_path)
+    def extract_files_into(self, folder_path: Path) -> None:
+        archive_path = self.download_archive_into(folder_path)
 
         with tarfile.open(archive_path) as archive:
-            self.extract_members(archive, folder_path)
+            self.extract_binary_members(archive, folder_path)
 
         archive_path.unlink()
 
-    def download_into(self, folder_path: Path) -> Path:
+    def download_archive_into(self, folder_path: Path) -> Path:
         import pooch
 
         return Path(pooch.retrieve(self.url, f'sha1:{self.sha1}', path=folder_path, progressbar=True))
 
-    def extract_members(self, archive: TarFile, folder_path: Path) -> None:
+    def extract_binary_members(self, archive: TarFile, folder_path: Path) -> None:
         if not hasattr(tarfile, 'data_filter'):
-            archive.extractall(folder_path, self.members(archive))
+            archive.extractall(folder_path, self.binary_members(archive))
             return
 
-        archive.extractall(folder_path, self.members(archive), filter='data')
+        archive.extractall(folder_path, self.binary_members(archive), filter='data')
 
-    def members(self, archive: TarFile) -> Iterator[TarInfo]:
+    def binary_members(self, archive: TarFile) -> Iterator[TarInfo]:
         for member in archive:
             name_parts = member.name.split('/')
 
@@ -161,12 +171,12 @@ class Package:
     def has_file(self, name: str) -> bool:
         return (self.path / name).is_file()
 
-    def move_in(self, folder_path: Path) -> None:
+    def move_files_from(self, folder_path: Path) -> None:
         for moved_path in folder_path.iterdir():
-            self.delete([moved_path.name])
+            self.delete_files([moved_path.name])
             moved_path.replace(self.path / moved_path.name)
 
-    def delete(self, names: Iterable[str]) -> None:
+    def delete_files(self, names: Iterable[str]) -> None:
         for name in names:
             self.delete_path(self.path / name)
 
@@ -194,7 +204,7 @@ class Package:
 
         return [path]
 
-    def record(self, names: Iterable[str]) -> None:
+    def record_files(self, names: Iterable[str]) -> None:
         package_record = PackageRecord.of(__title__)
 
         if not package_record:
@@ -202,7 +212,7 @@ class Package:
 
         package_record.add(self.file_paths(names))
 
-    def unrecord(self, names: Iterable[str]) -> None:
+    def unrecord_files(self, names: Iterable[str]) -> None:
         package_record = PackageRecord.of(__title__)
 
         if not package_record:

@@ -6,20 +6,20 @@ from __future__ import annotations
 import argparse
 
 from . import __title__, __version__
-from .installer import Installer
+from .binary import Binary
 
 
 class Cli(argparse.ArgumentParser):
-    def __init__(self, installer: Installer) -> None:
+    def __init__(self, binary: Binary) -> None:
         super().__init__(prog='python -m cef', description='Tools for helping with ceffect.')
 
-        self.installer = installer
+        self.binary = binary
 
         self.add_argument(
             '-V',
             '--version',
             action='version',
-            version=f'{__title__} {__version__}, {installer.distribution.name}',
+            version=f'{__title__} {__version__}, {binary.distribution.name}',
         )
 
         commands = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
@@ -38,17 +38,17 @@ class Cli(argparse.ArgumentParser):
         self.parse_args().command()
 
     def install(self) -> None:
-        if not self.installer.is_installed:
-            self.installer.install()
+        if not self.binary.is_downloaded:
+            self.binary.download()
 
         self.print_state('is in')
 
     def uninstall(self) -> None:
-        self.installer.uninstall()
+        self.binary.delete()
         self.print_state('was removed from')
 
     def print_state(self, state: str) -> None:
-        print(f'{self.installer.distribution.name} {state} {self.installer.package.path}')
+        print(f'{self.binary.distribution.name} {state} {self.binary.package.path}')
 
 
-Cli(Installer.for_this_platform()).run()
+Cli(Binary.for_this_platform()).run()
