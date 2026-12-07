@@ -18,13 +18,21 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
     def OnWebKitInitialized(self) -> None:
         self.message_router = cef.CefMessageRouterRendererSide.Create(cef.CefMessageRouterConfig())
 
-    def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
-        if self.message_router:
-            self.message_router.OnContextCreated(browser, frame, context)
+    def OnContextCreated(
+        self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context
+    ) -> None:
+        if not self.message_router:
+            return
 
-    def OnContextReleased(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
-        if self.message_router:
-            self.message_router.OnContextReleased(browser, frame, context)
+        self.message_router.OnContextCreated(browser, frame, context)
+
+    def OnContextReleased(
+        self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context
+    ) -> None:
+        if not self.message_router:
+            return
+
+        self.message_router.OnContextReleased(browser, frame, context)
 
     def OnProcessMessageReceived(
         self,
@@ -33,9 +41,10 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
         source_process: cef.cef_process_id_t,
         message: cef.CefProcessMessage,
     ) -> bool:
-        return bool(self.message_router) and self.message_router.OnProcessMessageReceived(
-            browser, frame, source_process, message
-        )
+        if not self.message_router:
+            return False
+
+        return self.message_router.OnProcessMessageReceived(browser, frame, source_process, message)
 
 
 def CreateRendererProcessApp() -> cef.CefApp | None:
