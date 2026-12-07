@@ -158,7 +158,9 @@ class CefFrame:
         process.
         """
 
-    def CreateURLRequest(self, request: CefRequest | None, client: CefURLRequestClient | None, /) -> CefURLRequest | None:
+    def CreateURLRequest(
+        self, request: CefRequest | None, client: CefURLRequestClient | None, /
+    ) -> CefURLRequest | None:
         """
         Create a new URL request that will be treated as originating from this
         frame and the associated browser. Use CefURLRequest::Create instead if you
@@ -175,7 +177,9 @@ class CefFrame:
         method.
         """
 
-    def SendProcessMessage(self, target_process: cef_process_id_t, message: CefProcessMessage | None, /) -> None:
+    def SendProcessMessage(
+        self, target_process: cef_process_id_t, message: CefProcessMessage | None, /
+    ) -> None:
         """
         Send a message to the specified |target_process|. Ownership of the message
         contents will be transferred and the |message| reference will be

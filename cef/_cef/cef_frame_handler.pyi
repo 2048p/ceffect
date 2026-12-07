@@ -121,7 +121,9 @@ class CefFrameHandler:
         not be called for temporary frames created during cross-origin navigation.
         """
 
-    def OnMainFrameChanged(self, browser: CefBrowser, old_frame: CefFrame | None, new_frame: CefFrame | None, /) -> None:
+    def OnMainFrameChanged(
+        self, browser: CefBrowser, old_frame: CefFrame | None, new_frame: CefFrame | None, /
+    ) -> None:
         """
         Called when the main frame changes due to (a) initial browser creation,
         (b) final browser destruction, (c) cross-origin navigation or (d)

@@ -14,7 +14,12 @@ class CefKeyboardHandler:
 
     def __init__(self, /) -> None: ...
     def OnPreKeyEvent(
-        self, browser: CefBrowser, event: CefKeyEvent, os_event: int | None, is_keyboard_shortcut: ctypes.c_bool, /
+        self,
+        browser: CefBrowser,
+        event: CefKeyEvent,
+        os_event: int | None,
+        is_keyboard_shortcut: ctypes.c_bool,
+        /,
     ) -> bool:
         """
         Called before a keyboard event is sent to the renderer. |event| contains

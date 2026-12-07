@@ -26,7 +26,9 @@ class CefRenderProcessHandler:
         Called after WebKit has been initialized.
         """
 
-    def OnBrowserCreated(self, browser: CefBrowser, extra_info: CefDictionaryValue | None, /) -> None:
+    def OnBrowserCreated(
+        self, browser: CefBrowser, extra_info: CefDictionaryValue | None, /
+    ) -> None:
         """
         Called after a browser has been created. When browsing cross-origin a new
         browser will be created before the old browser with the same identifier is
@@ -46,7 +48,9 @@ class CefRenderProcessHandler:
         Return the handler for browser load status events.
         """
 
-    def OnContextCreated(self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /) -> None:
+    def OnContextCreated(
+        self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /
+    ) -> None:
         """
         Called immediately after the V8 context for a frame has been created. To
         retrieve the JavaScript 'window' object use the CefV8Context::GetGlobal()
@@ -55,7 +59,9 @@ class CefRenderProcessHandler:
         retrieved via the CefV8Context::GetTaskRunner() method.
         """
 
-    def OnContextReleased(self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /) -> None:
+    def OnContextReleased(
+        self, browser: CefBrowser, frame: CefFrame, context: CefV8Context, /
+    ) -> None:
         """
         Called immediately before the V8 context for a frame is released. No
         references to the context should be kept after this method is called.
@@ -76,7 +82,9 @@ class CefRenderProcessHandler:
         cef_settings_t.uncaught_exception_stack_size > 0.
         """
 
-    def OnFocusedNodeChanged(self, browser: CefBrowser, frame: CefFrame | None, node: CefDOMNode | None, /) -> None:
+    def OnFocusedNodeChanged(
+        self, browser: CefBrowser, frame: CefFrame | None, node: CefDOMNode | None, /
+    ) -> None:
         """
         Called when a new node in the the browser gets focus. The |node| value may
         be empty if no specific node has gained focus. The node object passed to
@@ -87,7 +95,12 @@ class CefRenderProcessHandler:
         """
 
     def OnProcessMessageReceived(
-        self, browser: CefBrowser, frame: CefFrame, source_process: cef_process_id_t, message: CefProcessMessage, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        source_process: cef_process_id_t,
+        message: CefProcessMessage,
+        /,
     ) -> bool:
         """
         Called when a new message is received from a different process. Return

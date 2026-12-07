@@ -35,7 +35,13 @@ class CefRenderHandler:
         """
 
     def GetScreenPoint(
-        self, browser: CefBrowser, viewX: int, viewY: int, screenX: ctypes.c_int, screenY: ctypes.c_int, /
+        self,
+        browser: CefBrowser,
+        viewX: int,
+        viewY: int,
+        screenX: ctypes.c_int,
+        screenY: ctypes.c_int,
+        /,
     ) -> bool:
         """
         Called to retrieve the translation from view DIP coordinates to screen
@@ -90,7 +96,13 @@ class CefRenderHandler:
         """
 
     def StartDragging(
-        self, browser: CefBrowser, drag_data: CefDragData, allowed_ops: cef_drag_operations_mask_t, x: int, y: int, /
+        self,
+        browser: CefBrowser,
+        drag_data: CefDragData,
+        allowed_ops: cef_drag_operations_mask_t,
+        x: int,
+        y: int,
+        /,
     ) -> bool:
         """
         Called when the user starts dragging content in the web view. Contextual
@@ -108,7 +120,9 @@ class CefRenderHandler:
         operation has ended.
         """
 
-    def UpdateDragCursor(self, browser: CefBrowser, operation: cef_drag_operations_mask_t, /) -> None:
+    def UpdateDragCursor(
+        self, browser: CefBrowser, operation: cef_drag_operations_mask_t, /
+    ) -> None:
         """
         Called when the web view wants to update the mouse cursor during a
         drag & drop operation. |operation| describes the allowed operation

@@ -57,7 +57,12 @@ class CefJSDialogHandler:
         """
 
     def OnBeforeUnloadDialog(
-        self, browser: CefBrowser, message_text: str, is_reload: bool, callback: CefJSDialogCallback, /
+        self,
+        browser: CefBrowser,
+        message_text: str,
+        is_reload: bool,
+        callback: CefJSDialogCallback,
+        /,
     ) -> bool:
         """
         Called to run a dialog asking the user if they want to leave a page.
