@@ -21,29 +21,40 @@ class ClientSchemeHandler(cef.CefResourceHandler):
     def ProcessRequest(self, request: cef.CefRequest, callback: cef.CefCallback) -> bool:
         assert cef.CefCurrentlyOn(cef.TID_IO)
 
-        handled = False
-
         url = request.GetURL()
+
         if kFileName in url:
             # Load the response html.
-            if data := resource_util.GetResourceString(kFileName):
-                # Insert the request contents.
-                self.data = data.replace(b'$REQUEST$', client_util.DumpRequestContents(request).encode(), 1)
+            html_bytes = resource_util.GetResourceString(kFileName)
 
-                handled = True
-                self.mime_type = 'text/html'
-        # Load the response image.
-        elif 'logo.png' in url and (data := resource_util.GetResourceString('logo.png')):
-            self.data = data
-            handled = True
-            self.mime_type = 'image/png'
+            if not html_bytes:
+                return False
 
-        if handled:
+            # Insert the request contents.
+            self.data = html_bytes.replace(
+                b'$REQUEST$', client_util.DumpRequestContents(request).encode(), 1
+            )
+            self.mime_type = 'text/html'
+
             # Indicate that the headers are available.
             callback.Continue()
             return True
 
-        return False
+        if 'logo.png' not in url:
+            return False
+
+        # Load the response image.
+        logo_bytes = resource_util.GetResourceString('logo.png')
+
+        if not logo_bytes:
+            return False
+
+        self.data = logo_bytes
+        self.mime_type = 'image/png'
+
+        # Indicate that the headers are available.
+        callback.Continue()
+        return True
 
     def GetResponseHeaders(
         self, response: cef.CefResponse, response_length: ctypes.c_int64, redirectUrl: cef.CefString
@@ -62,32 +73,42 @@ class ClientSchemeHandler(cef.CefResourceHandler):
         assert cef.CefCurrentlyOn(cef.TID_IO)
 
     def ReadResponse(
-        self, data_out: memoryview, bytes_to_read: int, bytes_read: ctypes.c_int, callback: cef.CefCallback
+        self,
+        data_out: memoryview,
+        bytes_to_read: int,
+        bytes_read: ctypes.c_int,
+        callback: cef.CefCallback,
     ) -> bool:
         assert cef.CefCurrentlyOn(cef.TID_IO)
 
-        has_data = False
         bytes_read.value = 0
 
-        if self.offset < len(self.data):
-            # Copy the next block of data into the buffer.
-            transfer_size = min(bytes_to_read, len(self.data) - self.offset)
-            data_out[:transfer_size] = self.data[self.offset : self.offset + transfer_size]
-            self.offset += transfer_size
+        if self.offset >= len(self.data):
+            return False
 
-            bytes_read.value = transfer_size
-            has_data = True
+        # Copy the next block of data into the buffer.
+        transfer_size = min(bytes_to_read, len(self.data) - self.offset)
 
-        return has_data
+        data_out[:transfer_size] = self.data[self.offset : self.offset + transfer_size]
+        self.offset += transfer_size
+
+        bytes_read.value = transfer_size
+
+        return True
 
 
 # Implementation of the factory for creating scheme handlers.
 class ClientSchemeHandlerFactory(cef.CefSchemeHandlerFactory):
     # Return a new scheme handler instance to handle the request.
     def Create(
-        self, browser: cef.CefBrowser | None, frame: cef.CefFrame | None, scheme_name: str, request: cef.CefRequest
+        self,
+        browser: cef.CefBrowser | None,
+        frame: cef.CefFrame | None,
+        scheme_name: str,
+        request: cef.CefRequest,
     ) -> cef.CefResourceHandler:
         assert cef.CefCurrentlyOn(cef.TID_IO)
+
         return ClientSchemeHandler()
 
 
