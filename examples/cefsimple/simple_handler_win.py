@@ -12,5 +12,8 @@ if TYPE_CHECKING:
 
 def PlatformTitleChange(self: 'SimpleHandler', browser: cef.CefBrowser, title: str) -> None:
     hwnd = browser.GetHost().GetWindowHandle()
-    if hwnd:
-        ctypes.windll.user32.SetWindowTextW(ctypes.c_void_p(hwnd), title)
+
+    if not hwnd:
+        return
+
+    ctypes.windll.user32.SetWindowTextW(ctypes.c_void_p(hwnd), title)
