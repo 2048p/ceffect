@@ -16,9 +16,12 @@
 void*
 LoadLibcef()
 {
-    const char* path = std::getenv(kLibcefVariable);
+    const char* libcef_path = std::getenv(kLibcefVariable);
 
-    return path ? dlopen(path, RTLD_NOW) : nullptr;
+    if (!libcef_path)
+        return nullptr;
+
+    return dlopen(libcef_path, RTLD_NOW);
 }
 
 void*
@@ -28,25 +31,25 @@ GetLibcefFunction(void* libcef, const char* name)
 }
 
 static int
-RunMainScript(const std::string& python, int argc, char* argv[])
+RunMainScript(const std::string& subprocess_python, int argc, char* argv[])
 {
-    size_t             separator  = python.find('|');
-    std::string        executable = python.substr(0, separator);
-    std::string        script     = python.substr(separator + 1);
-    std::string        module     = "-m";
-    std::vector<char*> args{executable.data()};
+    size_t             separator_index   = subprocess_python.find('|');
+    std::string        python_executable = subprocess_python.substr(0, separator_index);
+    std::string        main_script       = subprocess_python.substr(separator_index + 1);
+    std::string        module_flag       = "-m";
+    std::vector<char*> python_argv{python_executable.data()};
 
-    if (script.starts_with("-m "))
+    if (main_script.starts_with("-m "))
     {
-        script.erase(0, 3);
-        args.push_back(module.data());
+        main_script.erase(0, 3);
+        python_argv.push_back(module_flag.data());
     }
 
-    args.push_back(script.data());
-    args.insert(args.end(), argv + 1, argv + argc);
-    args.push_back(nullptr);
+    python_argv.push_back(main_script.data());
+    python_argv.insert(python_argv.end(), argv + 1, argv + argc);
+    python_argv.push_back(nullptr);
 
-    execv(executable.c_str(), args.data());
+    execv(python_executable.c_str(), python_argv.data());
 
     return 1;
 }
@@ -55,9 +58,10 @@ RunMainScript(const std::string& python, int argc, char* argv[])
 NO_STACK_PROTECTOR int
 main(int argc, char* argv[])
 {
-    if (const char* python = std::getenv(kSubprocessVariable))
-        return RunMainScript(python, argc, argv);
+    if (const char* subprocess_python = std::getenv(kSubprocessVariable))
+        return RunMainScript(subprocess_python, argc, argv);
 
     cef_main_args_t main_args{argc, argv};
+
     return RunCefSubprocess(&main_args, nullptr);
 }
