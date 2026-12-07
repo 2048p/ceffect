@@ -28,11 +28,11 @@ BindCefVersionInfo(py::module_& m)
             {
                 return std::string(self.sandbox_compat_hash);
             },
-            [](cef_version_info_t& self, const std::string& value)
+            [](cef_version_info_t& self, const std::string& compat_hash)
             {
                 std::strncpy(
                     self.sandbox_compat_hash,
-                    value.c_str(),
+                    compat_hash.c_str(),
                     sizeof(self.sandbox_compat_hash) - 1);
             });
 
