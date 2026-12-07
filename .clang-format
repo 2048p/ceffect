@@ -1,0 +1,3 @@
+# Formatted by hand, clang-format would undo the layout.
+DisableFormat: true
+SortIncludes: Never

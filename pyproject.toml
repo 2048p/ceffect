@@ -60,30 +60,16 @@ archs = ["x86_64"]
 repair-wheel-command = "auditwheel repair --exclude libcef.so -w {dest_dir} {wheel}"
 
 [tool.ruff]
-line-length = 100
-# Not reformatted to the new line length yet.
-extend-exclude = [
-    "examples/02_python_backend/*",
-    "examples/03_page_scraper/*",
-    "examples/04_request_interceptor/*",
-    "examples/05_javascript_api/*",
-    "examples/06_download_manager/*",
-    "examples/07_page_capture/*",
-    "examples/08_tkinter_browser/*",
-    "examples/09_desktop_widget/*",
-    "examples/cefsimple/*",
-    "examples/message_router/*",
-    "examples/minimal/*",
-    "examples/resource_manager/*",
-    "examples/scheme_handler/*",
-    "examples/shared/*",
-]
+line-length = 125
 
 [tool.ruff.lint]
+extend-select = ["E501"]
 # `x as x` re-exports, the examples forward any error to JavaScript, bootstrap.exe's exit code is the app's.
 ignore = ["PLC0414", "BLE001", "PLW1510"]
 
 [tool.ruff.format]
+# Formatted by hand, the formatter would undo the layout.
+exclude = ["*"]
 line-ending = "lf"
 quote-style = "single"
 

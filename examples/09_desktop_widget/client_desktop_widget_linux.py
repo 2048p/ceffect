@@ -435,14 +435,20 @@ def KeyboardCode(keysym: int) -> int:
     if ord('a') <= keysym <= ord('z'):
         return keysym - 0x20
 
-    if ord('A') <= keysym <= ord('Z') or ord('0') <= keysym <= ord('9'):
+    if ord('A') <= keysym <= ord('Z'):
+        return keysym
+
+    if ord('0') <= keysym <= ord('9'):
         return keysym
 
     return kKeyboardCodes.get(keysym, 0)
 
 
 def Character(keysym: int) -> int:
-    if 0x20 <= keysym <= 0x7E or 0xA0 <= keysym <= 0xFF:
+    if 0x20 <= keysym <= 0x7E:
+        return keysym
+
+    if 0xA0 <= keysym <= 0xFF:
         return keysym
 
     if 0xFFB0 <= keysym <= 0xFFB9:

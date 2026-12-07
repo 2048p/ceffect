@@ -29,7 +29,6 @@ uv run python -m examples.cefsimple
 All must pass before review:
 
 ```sh
-uv run ruff format
 uv run ruff check
 uvx pyright
 ```
