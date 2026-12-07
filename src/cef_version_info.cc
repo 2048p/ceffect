@@ -22,12 +22,19 @@ BindCefVersionInfo(py::module_& m)
         .def_readwrite("chrome_version_minor", &cef_version_info_t::chrome_version_minor)
         .def_readwrite("chrome_version_build", &cef_version_info_t::chrome_version_build)
         .def_readwrite("chrome_version_patch", &cef_version_info_t::chrome_version_patch)
-        .def_property ("sandbox_compat_hash",
-                       [](const cef_version_info_t& self) { return std::string(self.sandbox_compat_hash); },
-                       [](cef_version_info_t& self, const std::string& value)
-                       {
-                           std::strncpy(self.sandbox_compat_hash, value.c_str(), sizeof(self.sandbox_compat_hash) - 1);
-                       });
+        .def_property(
+            "sandbox_compat_hash",
+            [](const cef_version_info_t& self)
+            {
+                return std::string(self.sandbox_compat_hash);
+            },
+            [](cef_version_info_t& self, const std::string& value)
+            {
+                std::strncpy(
+                    self.sandbox_compat_hash,
+                    value.c_str(),
+                    sizeof(self.sandbox_compat_hash) - 1);
+            });
 
     m.def("cef_version_info_all", &cef_version_info_all);
 }

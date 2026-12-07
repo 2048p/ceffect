@@ -117,8 +117,13 @@ public:
 
 // The buffer holds width * height BGRA pixels.
 static void
-OnPaint(CefRenderHandler& self, CefRefPtr<CefBrowser> browser, CefRenderHandler::PaintElementType type,
-        const CefRenderHandler::RectList& dirtyRects, CefPyBuffer<const void> buffer, int width, int height)
+OnPaint(CefRenderHandler&                  self,
+        CefRefPtr<CefBrowser>              browser,
+        CefRenderHandler::PaintElementType type,
+        const CefRenderHandler::RectList&  dirtyRects,
+        CefPyBuffer<const void>            buffer,
+        int                                width,
+        int                                height)
 {
     buffer.CheckSize(static_cast<size_t>(width) * height * 4);
     self.OnPaint(browser, type, dirtyRects, buffer, width, height);
@@ -148,5 +153,6 @@ BindCefRenderHandler(py::module_& m)
     handler.attr("DragOperation")      = m.attr("cef_drag_operations_mask_t");
     handler.attr("DragOperationsMask") = m.attr("cef_drag_operations_mask_t");
     handler.attr("PaintElementType")   = m.attr("cef_paint_element_type_t");
-    handler.attr("RectList")           = py::module_::import("builtins").attr("list")[m.attr("CefRect")];
+    handler.attr("RectList")           = py::module_::import("builtins")
+        .attr("list")[m.attr("CefRect")];
 }

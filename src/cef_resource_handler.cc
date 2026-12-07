@@ -14,7 +14,11 @@ public:
          bool&                  handle_request,
          CefRefPtr<CefCallback> callback) override
     {
-        if (auto result = Override<bool>("Open", request, CefPyOut(handle_request), callback))
+        if (auto result = Override<bool>(
+                "Open",
+                request,
+                CefPyOut(handle_request),
+                callback))
             return *result;
 
         return CefResourceHandler::Open(request, handle_request, callback);
@@ -48,7 +52,11 @@ public:
          int64_t&                           bytes_skipped,
          CefRefPtr<CefResourceSkipCallback> callback) override
     {
-        if (auto result = Override<bool>("Skip", bytes_to_skip, CefPyOut(bytes_skipped), callback))
+        if (auto result = Override<bool>(
+                "Skip",
+                bytes_to_skip,
+                CefPyOut(bytes_skipped),
+                callback))
             return *result;
 
         return CefResourceHandler::Skip(bytes_to_skip, bytes_skipped, callback);
@@ -60,8 +68,12 @@ public:
          int&                               bytes_read,
          CefRefPtr<CefResourceReadCallback> callback) override
     {
-        if (auto result = Override<bool>("Read", CefPyMemory{data_out, static_cast<size_t>(bytes_to_read)}, bytes_to_read,
-                                         CefPyOut(bytes_read), callback))
+        if (auto result = Override<bool>(
+                "Read",
+                CefPyMemory{data_out, static_cast<size_t>(bytes_to_read)},
+                bytes_to_read,
+                CefPyOut(bytes_read),
+                callback))
             return *result;
 
         return CefResourceHandler::Read(data_out, bytes_to_read, bytes_read, callback);
@@ -73,11 +85,19 @@ public:
                  int&                   bytes_read,
                  CefRefPtr<CefCallback> callback) override
     {
-        if (auto result = Override<bool>("ReadResponse", CefPyMemory{data_out, static_cast<size_t>(bytes_to_read)},
-                                         bytes_to_read, CefPyOut(bytes_read), callback))
+        if (auto result = Override<bool>(
+                "ReadResponse",
+                CefPyMemory{data_out, static_cast<size_t>(bytes_to_read)},
+                bytes_to_read,
+                CefPyOut(bytes_read),
+                callback))
             return *result;
 
-        return CefResourceHandler::ReadResponse(data_out, bytes_to_read, bytes_read, callback);
+        return CefResourceHandler::ReadResponse(
+            data_out,
+            bytes_to_read,
+            bytes_read,
+            callback);
     }
 
     void
