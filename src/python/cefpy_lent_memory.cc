@@ -108,8 +108,7 @@ CefPyLendMemory(const void* data, size_t size, bool readonly)
 bool
 CefPyReturnMemory(py::handle lent_view)
 {
-    auto* lent_memory = reinterpret_cast<CefPyLentMemory*>(
-        PyMemoryView_GET_BASE(lent_view.ptr()));
+    auto* lent_memory = reinterpret_cast<CefPyLentMemory*>(PyMemoryView_GET_BASE(lent_view.ptr()));
 
     // Views made from this one keep it from being released, they're counted below.
     try

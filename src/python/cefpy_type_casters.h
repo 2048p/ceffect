@@ -43,9 +43,7 @@ namespace pybind11::detail
         load(handle source, bool)
         {
             Py_ssize_t wide_length;
-            wchar_t*   wide_string = PyUnicode_AsWideCharString(
-                source.ptr(),
-                &wide_length);
+            wchar_t*   wide_string = PyUnicode_AsWideCharString(source.ptr(), &wide_length);
 
             if (!wide_string)
             {
@@ -79,11 +77,8 @@ namespace pybind11::detail
 
         PYBIND11_TYPE_CASTER(
             Callback,
-            const_name("Callable[[") +
-                concat(make_caster<Args>::name...) +
-                const_name("], ") +
-                make_caster<Return>::name +
-                const_name("]"));
+            const_name("Callable[[") + concat(make_caster<Args>::name...) +
+                const_name("], ") + make_caster<Return>::name + const_name("]"));
 
         bool
         load(handle source, bool)
@@ -151,9 +146,7 @@ namespace pybind11::detail
         using Map  = std::multimap<Key, Value, Compare, Alloc>;
         using Pair = std::pair<Key, Value>;
 
-        PYBIND11_TYPE_CASTER(
-            Map,
-            const_name("list[") + make_caster<Pair>::name + const_name("]"));
+        PYBIND11_TYPE_CASTER(Map, const_name("list[") + make_caster<Pair>::name + const_name("]"));
 
         bool
         load(handle source, bool convert)

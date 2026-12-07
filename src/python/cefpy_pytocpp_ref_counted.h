@@ -22,10 +22,7 @@ CefPyCallOverride(const Self* self, const char* name, Args&&... call_arguments)
     if (!python_override)
         return CefPyResult<Return>();
 
-    return CefPyCall<Return>(
-        python_override,
-        name,
-        std::forward<Args>(call_arguments)...);
+    return CefPyCall<Return>(python_override, name, std::forward<Args>(call_arguments)...);
 }
 
 // A CEF class implemented in Python, CEF's references keep its Python object alive.

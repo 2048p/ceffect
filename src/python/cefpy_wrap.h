@@ -68,10 +68,7 @@ template <class T>
 class CefPyContainerArgument
 {
 public:
-    using Python = std::conditional_t<
-        kIsCefPyDict<T>,
-        pybind11::dict,
-        pybind11::list>;
+    using Python = std::conditional_t<kIsCefPyDict<T>, pybind11::dict, pybind11::list>;
 
     explicit CefPyContainerArgument(Python container)
         : container_(std::move(container)), value_(container_.template cast<T>())
@@ -182,9 +179,7 @@ CefPyInvoke(
     {
         [[maybe_unused]] Guard guard;
 
-        return std::apply(
-            std::forward<Function>(function),
-            std::move(passed_arguments));
+        return std::apply(std::forward<Function>(function), std::move(passed_arguments));
     };
 
     auto finish_arguments = [&]
@@ -224,8 +219,7 @@ CefPyWrap(Return (Class::*method)(Args...))
         return CefPyInvoke<Guard, Return, Args...>(
             [&](auto&&... cef_arguments) -> Return
             {
-                return (self.*method)(
-                    std::forward<decltype(cef_arguments)>(cef_arguments)...);
+                return (self.*method)(std::forward<decltype(cef_arguments)>(cef_arguments)...);
             },
             python_arguments...);
     };
@@ -238,8 +232,6 @@ CefPyWrap(Return (*function)(Args...))
     return [function](
                typename CefPyArgument<Args>::Type... python_arguments) -> Return
     {
-        return CefPyInvoke<Guard, Return, Args...>(
-            function,
-            python_arguments...);
+        return CefPyInvoke<Guard, Return, Args...>(function, python_arguments...);
     };
 }
