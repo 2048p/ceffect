@@ -15,7 +15,9 @@ class Cli(argparse.ArgumentParser):
 
         self.binary = binary
 
-        self.add_argument('-V', '--version', action='version', version=f'{__title__} {__version__}, {binary.name}')
+        version_text = f'{__title__} {__version__}, {binary.name}'
+
+        self.add_argument('-V', '--version', action='version', version=version_text)
 
         commands = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 

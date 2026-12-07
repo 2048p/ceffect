@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import _winapi
 import os
 import subprocess
 import sys
@@ -27,9 +26,15 @@ class Bootstrap:
 
     @property
     def environment(self) -> dict[str, str]:
-        python_dll_path = _winapi.GetModuleFileName(sys.dllhandle)
+        import _winapi
 
-        return os.environ | {'CEFFECT_BOOTSTRAP': f'{python_dll_path}|{sys.executable}|{os.getcwd()}|{self.module}'}
+        python_dll_path = _winapi.GetModuleFileName(sys.dllhandle)
+        bootstrap_value = f'{python_dll_path}|{sys.executable}|{os.getcwd()}|{self.module}'
+
+        return os.environ | {'CEFFECT_BOOTSTRAP': bootstrap_value}
 
     def run(self) -> int:
-        return subprocess.run([self.executable_path, '--module=ceffect', *sys.argv[1:]], env=self.environment).returncode
+        arguments = [self.executable_path, '--module=ceffect', *sys.argv[1:]]
+        process = subprocess.run(arguments, env=self.environment)
+
+        return process.returncode
