@@ -14,9 +14,11 @@ gdi32 = ctypes.WinDLL('gdi32')
 
 
 def Function(dll: ctypes.WinDLL, name: str, restype: Any, *argtypes: Any) -> Callable[..., Any]:
-    function = getattr(dll, name)
-    function.restype, function.argtypes = restype, argtypes
-    return function
+    dll_function = getattr(dll, name)
+
+    dll_function.restype, dll_function.argtypes = restype, argtypes
+
+    return dll_function
 
 
 WNDPROC = ctypes.WINFUNCTYPE(w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
@@ -40,11 +42,21 @@ class WNDCLASSEXW(ctypes.Structure):
 
 
 class TRACKMOUSEEVENT(ctypes.Structure):
-    _fields_ = [('cbSize', w.DWORD), ('dwFlags', w.DWORD), ('hwndTrack', w.HWND), ('dwHoverTime', w.DWORD)]
+    _fields_ = [
+        ('cbSize', w.DWORD),
+        ('dwFlags', w.DWORD),
+        ('hwndTrack', w.HWND),
+        ('dwHoverTime', w.DWORD),
+    ]
 
 
 class BLENDFUNCTION(ctypes.Structure):
-    _fields_ = [('BlendOp', w.BYTE), ('BlendFlags', w.BYTE), ('SourceConstantAlpha', w.BYTE), ('AlphaFormat', w.BYTE)]
+    _fields_ = [
+        ('BlendOp', w.BYTE),
+        ('BlendFlags', w.BYTE),
+        ('SourceConstantAlpha', w.BYTE),
+        ('AlphaFormat', w.BYTE),
+    ]
 
 
 class BITMAPINFOHEADER(ctypes.Structure):
@@ -87,10 +99,21 @@ PostMessageW = Function(user32, 'PostMessageW', w.BOOL, w.HWND, w.UINT, w.WPARAM
 ShowWindow = Function(user32, 'ShowWindow', w.BOOL, w.HWND, ctypes.c_int)
 DestroyWindow = Function(user32, 'DestroyWindow', w.BOOL, w.HWND)
 SetWindowPos = Function(
-    user32, 'SetWindowPos', w.BOOL, w.HWND, w.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, w.UINT
+    user32,
+    'SetWindowPos',
+    w.BOOL,
+    w.HWND,
+    w.HWND,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    w.UINT,
 )
 GetDpiForWindow = Function(user32, 'GetDpiForWindow', w.UINT, w.HWND)
-SystemParametersInfoW = Function(user32, 'SystemParametersInfoW', w.BOOL, w.UINT, w.UINT, w.LPVOID, w.UINT)
+SystemParametersInfoW = Function(
+    user32, 'SystemParametersInfoW', w.BOOL, w.UINT, w.UINT, w.LPVOID, w.UINT
+)
 SetCapture = Function(user32, 'SetCapture', w.HWND, w.HWND)
 ReleaseCapture = Function(user32, 'ReleaseCapture', w.BOOL)
 TrackMouseEvent = Function(user32, 'TrackMouseEvent', w.BOOL, ctypes.POINTER(TRACKMOUSEEVENT))
@@ -148,7 +171,14 @@ VK_SHIFT, VK_CONTROL, VK_MENU, VK_CAPITAL, VK_NUMLOCK = 0x10, 0x11, 0x12, 0x14, 
 
 WM_SETFOCUS, WM_KILLFOCUS, WM_CLOSE, WM_SETCURSOR = 0x7, 0x8, 0x10, 0x20
 WM_NCLBUTTONDOWN = 0xA1
-WM_KEYDOWN, WM_KEYUP, WM_CHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR = 0x100, 0x101, 0x102, 0x104, 0x105, 0x106
+WM_KEYDOWN, WM_KEYUP, WM_CHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_SYSCHAR = (
+    0x100,
+    0x101,
+    0x102,
+    0x104,
+    0x105,
+    0x106,
+)
 WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_MOUSELEAVE = 0x200, 0x20A, 0x20E, 0x2A3
 WM_LBUTTONDOWN, WM_LBUTTONUP, WM_LBUTTONDBLCLK = 0x201, 0x202, 0x203
 WM_RBUTTONDOWN, WM_RBUTTONUP, WM_RBUTTONDBLCLK = 0x204, 0x205, 0x206
@@ -193,23 +223,36 @@ def HighWord(value: int) -> int:
 
 def Modifiers(buttons: int = 0) -> int:
     modifiers = 0
+
     for key, flag in (
         (VK_SHIFT, cef.EVENTFLAG_SHIFT_DOWN),
         (VK_CONTROL, cef.EVENTFLAG_CONTROL_DOWN),
         (VK_MENU, cef.EVENTFLAG_ALT_DOWN),
     ):
-        if GetKeyState(key) & 0x8000:
-            modifiers |= flag
-    for key, flag in ((VK_CAPITAL, cef.EVENTFLAG_CAPS_LOCK_ON), (VK_NUMLOCK, cef.EVENTFLAG_NUM_LOCK_ON)):
-        if GetKeyState(key) & 1:
-            modifiers |= flag
+        if not GetKeyState(key) & 0x8000:
+            continue
+
+        modifiers |= flag
+
+    for key, flag in (
+        (VK_CAPITAL, cef.EVENTFLAG_CAPS_LOCK_ON),
+        (VK_NUMLOCK, cef.EVENTFLAG_NUM_LOCK_ON),
+    ):
+        if not GetKeyState(key) & 1:
+            continue
+
+        modifiers |= flag
+
     for button, flag in (
         (MK_LBUTTON, cef.EVENTFLAG_LEFT_MOUSE_BUTTON),
         (MK_RBUTTON, cef.EVENTFLAG_RIGHT_MOUSE_BUTTON),
         (MK_MBUTTON, cef.EVENTFLAG_MIDDLE_MOUSE_BUTTON),
     ):
-        if buttons & button:
-            modifiers |= flag
+        if not buttons & button:
+            continue
+
+        modifiers |= flag
+
     return modifiers
 
 
