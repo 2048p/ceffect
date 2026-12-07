@@ -426,22 +426,39 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             # Windows still turns Alt+F4 into WM_CLOSE.
             if message == WM_SYSKEYDOWN:
                 return DefWindowProcW(hwnd, message, wParam, lParam)
-        elif message in (WM_SETFOCUS, WM_KILLFOCUS):
+
+            return 0
+
+        if message in (WM_SETFOCUS, WM_KILLFOCUS):
             host.SetFocus(message == WM_SETFOCUS)
-        elif message == WM_SETCURSOR and LowWord(lParam) == HTCLIENT:
+            return 0
+
+        if message == WM_SETCURSOR and LowWord(lParam) == HTCLIENT:
             SetCursor(self.cursor)
             return 1
-        elif message == WM_DPICHANGED:
+
+        if message == WM_DPICHANGED:
             # Moved to a monitor with another scale, Windows suggests where the window goes.
             self.scale = LowWord(wParam) / 96
-            rect = w.RECT.from_address(lParam)
-            SetWindowPos(hwnd, None, rect.left, rect.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+            suggested_rect = w.RECT.from_address(lParam)
+
+            SetWindowPos(
+                hwnd,
+                None,
+                suggested_rect.left,
+                suggested_rect.top,
+                0,
+                0,
+                SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+            )
             host.NotifyScreenInfoChanged()
-        elif message == WM_CLOSE:
+            return 0
+
+        if message == WM_CLOSE:
             host.CloseBrowser(False)
-        else:
-            return DefWindowProcW(hwnd, message, wParam, lParam)
-        return 0
+            return 0
+
+        return DefWindowProcW(hwnd, message, wParam, lParam)
 
     # Commands from the page, see WidgetHandler.
     def OnProcessMessageReceived(
@@ -452,17 +469,34 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         message: cef.CefProcessMessage,
     ) -> bool:
         command = message.GetName()
+
         if command == 'drag':
             # Windows moves the window as if the clock was its title bar.
             ReleaseCapture()
             PostMessageW(self.hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0)
-        elif command == 'pin' and (arguments := message.GetArgumentList()):
-            after = HWND_TOPMOST if arguments.GetBool(0) else HWND_NOTOPMOST
-            SetWindowPos(self.hwnd, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
-        elif command == 'close':
+            return True
+
+        if command == 'close':
             browser.GetHost().CloseBrowser(False)
-        else:
+            return True
+
+        if command != 'pin':
             return False
+
+        pin_arguments = message.GetArgumentList()
+
+        if not pin_arguments:
+            return False
+
+        SetWindowPos(
+            self.hwnd,
+            HWND_TOPMOST if pin_arguments.GetBool(0) else HWND_NOTOPMOST,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+        )
         return True
 
     # CefLifeSpanHandler methods:
@@ -471,6 +505,7 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         self.browser = None
+
         DestroyWindow(self.hwnd)
         DeleteDC(self.dc)
         DeleteObject(self.bitmap)
@@ -478,9 +513,14 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     # CefDisplayHandler methods:
     def OnCursorChange(
-        self, browser: cef.CefBrowser, cursor: int | None, type: cef.cef_cursor_type_t, custom_cursor_info: cef.CefCursorInfo
+        self,
+        browser: cef.CefBrowser,
+        cursor: int | None,
+        type: cef.cef_cursor_type_t,
+        custom_cursor_info: cef.CefCursorInfo,
     ) -> bool:
         self.cursor = cursor
+
         SetCursor(cursor)
         return True
 
@@ -490,14 +530,23 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
     def GetScreenInfo(self, browser: cef.CefBrowser, screen_info: cef.CefScreenInfo) -> bool:
         screen_info.device_scale_factor = self.scale
+
         return True
 
     def GetScreenPoint(
-        self, browser: cef.CefBrowser, viewX: int, viewY: int, screenX: ctypes.c_int, screenY: ctypes.c_int
+        self,
+        browser: cef.CefBrowser,
+        viewX: int,
+        viewY: int,
+        screenX: ctypes.c_int,
+        screenY: ctypes.c_int,
     ) -> bool:
-        point = w.POINT(round(viewX * self.scale), round(viewY * self.scale))
-        ClientToScreen(self.hwnd, ctypes.byref(point))
-        screenX.value, screenY.value = point.x, point.y
+        screen_point = w.POINT(round(viewX * self.scale), round(viewY * self.scale))
+
+        ClientToScreen(self.hwnd, ctypes.byref(screen_point))
+
+        screenX.value, screenY.value = screen_point.x, screen_point.y
+
         return True
 
     def OnPaint(
@@ -514,23 +563,35 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             return
 
         if len(self.pixels) != len(buffer):
-            header = BITMAPINFOHEADER(ctypes.sizeof(BITMAPINFOHEADER), width, -height, 1, 32)
             bits = ctypes.c_void_p()
-            bitmap = CreateDIBSection(self.dc, ctypes.byref(header), 0, ctypes.byref(bits), None, 0)
+            bitmap = CreateDIBSection(
+                self.dc,
+                ctypes.byref(
+                    BITMAPINFOHEADER(ctypes.sizeof(BITMAPINFOHEADER), width, -height, 1, 32)
+                ),
+                0,
+                ctypes.byref(bits),
+                None,
+                0,
+            )
+
             SelectObject(self.dc, bitmap)
             DeleteObject(self.bitmap)
+
             self.bitmap = bitmap
-            self.pixels = memoryview((ctypes.c_ubyte * len(buffer)).from_address(bits.value or 0)).cast('B')
+            self.pixels = memoryview(
+                (ctypes.c_ubyte * len(buffer)).from_address(bits.value or 0)
+            ).cast('B')
 
         # The layered window takes the whole image each time. It wants premultiplied
         # BGRA, which is what the browser paints.
         self.pixels[:] = buffer
-        size = w.SIZE(width, height)
+
         UpdateLayeredWindow(
             self.hwnd,
             None,
             None,
-            ctypes.byref(size),
+            ctypes.byref(w.SIZE(width, height)),
             self.dc,
             ctypes.byref(w.POINT()),
             0,
