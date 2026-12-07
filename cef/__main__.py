@@ -16,38 +16,32 @@ class Cli(argparse.ArgumentParser):
         self.binary = binary
 
         self.add_argument(
-            '-V',
-            '--version',
-            action='version',
-            version=f'{__title__} {__version__}, {binary.distribution.name}',
+            '-V', '--version', action='version', version=f'{__title__} {__version__}, {binary.distribution.name}'
         )
 
         commands = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 
-        commands.add_parser(
-            'install',
-            help='Downloads the CEF build ceffect was made with into the package.',
-        ).set_defaults(command=self.install)
-
-        commands.add_parser(
-            'uninstall',
-            help='Removes CEF from the package, ceffect stays.',
-        ).set_defaults(command=self.uninstall)
+        for command in (self.install, self.uninstall):
+            commands.add_parser(command.__name__, help=command.__doc__).set_defaults(command=command)
 
     def run(self) -> None:
         self.parse_args().command()
 
     def install(self) -> None:
+        """Downloads the CEF build ceffect was made with into the package."""
+
         if not self.binary.is_downloaded:
             self.binary.download()
 
-        self.print_state('is in')
+        self.print_binary_state('is in')
 
     def uninstall(self) -> None:
-        self.binary.delete()
-        self.print_state('was removed from')
+        """Removes CEF from the package, ceffect stays."""
 
-    def print_state(self, state: str) -> None:
+        self.binary.delete()
+        self.print_binary_state('was removed from')
+
+    def print_binary_state(self, state: str) -> None:
         print(f'{self.binary.distribution.name} {state} {self.binary.package.path}')
 
 

@@ -10,7 +10,6 @@ import sys
 import tarfile
 import tempfile
 from collections.abc import Iterable, Iterator
-from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
 from tarfile import TarFile, TarInfo
 from typing import ClassVar
@@ -136,12 +135,12 @@ class BinaryDistribution:
 
     def binary_members(self, archive: TarFile) -> Iterator[TarInfo]:
         for member in archive:
+            if '..' in member.name:
+                continue
+
             name_parts = member.name.split('/')
 
             if len(name_parts) < 3:
-                continue
-
-            if '..' in name_parts:
                 continue
 
             if name_parts[1] not in ('Release', 'Resources'):
@@ -205,20 +204,20 @@ class Package:
         return [path]
 
     def record_files(self, names: Iterable[str]) -> None:
-        package_record = PackageRecord.of(__title__)
+        package_record = PackageRecord.of_package(self)
 
         if not package_record:
             return
 
-        package_record.add(self.file_paths(names))
+        package_record.add_files(self.file_paths(names))
 
     def unrecord_files(self, names: Iterable[str]) -> None:
-        package_record = PackageRecord.of(__title__)
+        package_record = PackageRecord.of_package(self)
 
         if not package_record:
             return
 
-        package_record.remove(self.file_paths(names))
+        package_record.remove_files(self.file_paths(names))
 
 
 class PackageRecord:
@@ -228,42 +227,26 @@ class PackageRecord:
         self.path = path
 
     @classmethod
-    def of(cls, package_name: str) -> PackageRecord | None:
-        try:
-            package = distribution(package_name)
-        except PackageNotFoundError:
-            return None
-
-        if not package.files:
-            return None
-
-        for package_file in package.files:
-            if package_file.name != 'RECORD':
-                continue
-
-            return cls(Path(str(package.locate_file(package_file))))
+    def of_package(cls, package: Package) -> PackageRecord | None:
+        for record_path in package.path.parent.glob(f'{__title__}-*.dist-info/RECORD'):
+            return cls(record_path)
 
         return None
 
-    @property
-    def site_packages_path(self) -> Path:
-        return self.path.parent.parent
+    def add_files(self, file_paths: list[Path]) -> None:
+        self.write_rows(self.rows_without(file_paths) + [[self.name_of(file_path), '', ''] for file_path in file_paths])
 
-    def add(self, file_paths: list[Path]) -> None:
-        added_names = self.names_of(file_paths)
-        added_rows = [[added_name, '', ''] for added_name in sorted(added_names)]
+    def remove_files(self, file_paths: list[Path]) -> None:
+        self.write_rows(self.rows_without(file_paths))
 
-        self.write_rows(self.rows_without(added_names) + added_rows)
+    def name_of(self, file_path: Path) -> str:
+        return file_path.relative_to(self.path.parent.parent).as_posix()
 
-    def remove(self, file_paths: list[Path]) -> None:
-        self.write_rows(self.rows_without(self.names_of(file_paths)))
+    def rows_without(self, file_paths: list[Path]) -> list[list[str]]:
+        file_names = {self.name_of(file_path) for file_path in file_paths}
 
-    def names_of(self, file_paths: list[Path]) -> set[str]:
-        return {file_path.relative_to(self.site_packages_path).as_posix() for file_path in file_paths}
-
-    def rows_without(self, names: set[str]) -> list[list[str]]:
         with self.path.open(newline='') as record_file:
-            return [record_row for record_row in csv.reader(record_file) if record_row[0] not in names]
+            return [record_row for record_row in csv.reader(record_file) if record_row[0] not in file_names]
 
     def write_rows(self, rows: list[list[str]]) -> None:
         with self.path.open('w', newline='') as record_file:
