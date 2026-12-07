@@ -63,7 +63,6 @@ repair-wheel-command = "auditwheel repair --exclude libcef.so -w {dest_dir} {whe
 line-length = 100
 # Not reformatted to the new line length yet.
 extend-exclude = [
-    "cef/_cef/*.pyi",
     "cef/_cef/internal/*",
     "cef/_cef/views/*",
     "cef/_cef/wrapper/*",
