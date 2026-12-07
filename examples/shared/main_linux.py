@@ -54,11 +54,8 @@ def main(argc: int, argv: list[str]) -> int:
     # Provide CEF with command-line arguments.
     main_args = cef.CefMainArgs(argc, argv)
 
-    # Create a temporary CommandLine object.
-    command_line = CreateCommandLine(main_args)
-
     # Create a CefApp of the correct process type.
-    match GetProcessType(command_line):
+    match GetProcessType(CreateCommandLine(main_args)):
         case ProcessType.PROCESS_TYPE_BROWSER:
             app = app_factory.CreateBrowserProcessApp()
         case ProcessType.PROCESS_TYPE_RENDERER:
@@ -70,6 +67,7 @@ def main(argc: int, argv: list[str]) -> int:
     # that share the same executable. This function checks the command-line and,
     # if this is a sub-process, executes the appropriate logic.
     exit_code = cef.CefExecuteProcess(main_args, app, None)
+
     if exit_code >= 0:
         # The sub-process has completed so return here.
         return exit_code
@@ -82,14 +80,11 @@ def main(argc: int, argv: list[str]) -> int:
     # Create the singleton manager instance.
     manager = ClientManager()
 
-    # Specify CEF global settings here.
-    settings = cef.CefSettings()
-
     # Initialize the CEF browser process. The first browser instance will be
     # created in CefBrowserProcessHandler::OnContextInitialized() after CEF has
     # been initialized. May return false if initialization fails or if early exit
     # is desired (for example, due to process singleton relaunch behavior).
-    if not cef.CefInitialize(main_args, settings, app, None):
+    if not cef.CefInitialize(main_args, cef.CefSettings(), app, None):
         return 1
 
     # Run the CEF message loop. This will block until CefQuitMessageLoop() is

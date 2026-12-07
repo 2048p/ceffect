@@ -67,38 +67,59 @@ def OnBeforeClose(browser: cef.CefBrowser) -> None:
 
 # Returns the contents of |request| as a string.
 def DumpRequestContents(request: cef.CefRequest) -> str:
-    ss = 'URL: ' + request.GetURL()
-    ss += '\nMethod: ' + request.GetMethod()
+    dump_text = 'URL: ' + request.GetURL()
+    dump_text += '\nMethod: ' + request.GetMethod()
 
     headerMap: cef.CefRequest.HeaderMap = []
+
     request.GetHeaderMap(headerMap)
+
     if headerMap:
-        ss += '\nHeaders:'
-        for key, value in headerMap:
-            ss += '\n\t' + key + ': ' + value
+        dump_text += '\nHeaders:'
+
+        for header_name, header_value in headerMap:
+            dump_text += '\n\t' + header_name + ': ' + header_value
 
     postData = request.GetPostData()
-    if postData:
-        elements: cef.CefPostData.ElementVector = []
-        postData.GetElements(elements)
-        if elements:
-            ss += '\nPost Data:'
-            for element in elements:
-                if element.GetType() == cef.PDE_TYPE_BYTES:
-                    # the element is composed of bytes
-                    ss += '\n\tBytes: '
-                    if element.GetBytesCount() == 0:
-                        ss += '(empty)'
-                    else:
-                        # retrieve the data.
-                        size = element.GetBytesCount()
-                        bytes = bytearray(size)
-                        element.GetBytes(size, bytes)
-                        ss += bytes.decode()
-                elif element.GetType() == cef.PDE_TYPE_FILE:
-                    ss += '\n\tFile: ' + element.GetFile()
 
-    return ss
+    if not postData:
+        return dump_text
+
+    elements: cef.CefPostData.ElementVector = []
+
+    postData.GetElements(elements)
+
+    if not elements:
+        return dump_text
+
+    dump_text += '\nPost Data:'
+
+    for element in elements:
+        if element.GetType() == cef.PDE_TYPE_FILE:
+            dump_text += '\n\tFile: ' + element.GetFile()
+
+            continue
+
+        if element.GetType() != cef.PDE_TYPE_BYTES:
+            continue
+
+        # the element is composed of bytes
+        dump_text += '\n\tBytes: '
+
+        if element.GetBytesCount() == 0:
+            dump_text += '(empty)'
+
+            continue
+
+        # retrieve the data.
+        bytes_count = element.GetBytesCount()
+        post_data_bytes = bytearray(bytes_count)
+
+        element.GetBytes(bytes_count, post_data_bytes)
+
+        dump_text += post_data_bytes.decode()
+
+    return dump_text
 
 
 # Returns true if use of the Views framework is enabled. Otherwise, a native

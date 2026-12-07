@@ -17,16 +17,22 @@ kTestOrigin = 'https://example.com/'
 # Returns the directory containing resource files: the resources/ folder next to
 # the example being run, like C++ finds them next to its executable.
 def GetResourceDir() -> str | None:
-    main = Path(sys.argv[0])
-    return str(main.parent / 'resources') if main.is_file() else None
+    main_script = Path(sys.argv[0])
+
+    if not main_script.is_file():
+        return None
+
+    return str(main_script.parent / 'resources')
 
 
 def GetUrlWithoutQueryOrFragment(url: str) -> str:
     # Find the first instance of '?' or '#'.
     positions = [position for position in (url.find('?'), url.find('#')) if position >= 0]
-    if positions:
-        return url[: min(positions)]
-    return url
+
+    if not positions:
+        return url
+
+    return url[: min(positions)]
 
 
 # Returns the resource path for |url|. Returns None if |url| is not a resource.
@@ -34,8 +40,7 @@ def GetResourcePath(url: str) -> str | None:
     if not url.startswith(kTestOrigin):
         return None
 
-    url_no_query = GetUrlWithoutQueryOrFragment(url)
-    return url_no_query[len(kTestOrigin) :]
+    return GetUrlWithoutQueryOrFragment(url)[len(kTestOrigin) :]
 
 
 # Determine the mime type based on |resource_path|'s file extension.
