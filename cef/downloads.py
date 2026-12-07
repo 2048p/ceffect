@@ -8,12 +8,12 @@ import tarfile
 from pathlib import Path
 from tarfile import TarFile, TarInfo
 
-from .build import Build
+from .distributions import BinaryDistribution
 from .folders import Folder
 
 __all__ = (
     'ArchiveDownload',
-    'BuildDownload',
+    'DistributionDownload',
     'Download',
 )
 
@@ -25,41 +25,42 @@ class Download:
         self.url = url
         self.sha1 = sha1
 
-    def save_into(self, folder: Folder) -> Path:
+    def download_into(self, folder: Folder) -> Path:
         import pooch
 
-        return Path(
-            pooch.retrieve(
-                self.url,
-                f'sha1:{self.sha1}',
-                path=folder.path,
-                progressbar=True,
-            )
-        )
+        return Path(pooch.retrieve(self.url, f'sha1:{self.sha1}', path=folder.path, progressbar=True))
 
 
 class ArchiveDownload(Download):
     __slots__ = ()
 
     def extract_into(self, folder: Folder) -> None:
-        archive_path = self.save_into(folder)
+        archive_path = self.download_into(folder)
 
         with tarfile.open(archive_path) as archive_file:
-            self.extract_members(archive_file, folder)
+            self.extract_members_into(archive_file, folder)
 
         archive_path.unlink()
 
-    def extract_members(self, archive_file: TarFile, folder: Folder) -> None:
+    def extract_members_into(self, archive_file: TarFile, folder: Folder) -> None:
         if not hasattr(tarfile, 'data_filter'):
-            archive_file.extractall(folder.path, self.members(archive_file, str(folder.path)))
+            archive_file.extractall(folder.path, self.members_to_extract(archive_file, str(folder.path)))
             return
 
         archive_file.extractall(folder.path, filter=self.member_to_extract)
 
-    def members(self, archive_file: TarFile, extract_path: str) -> list[TarInfo]:
-        return list(
-            filter(None, (self.member_to_extract(member, extract_path) for member in archive_file))
-        )
+    def members_to_extract(self, archive_file: TarFile, extract_path: str) -> list[TarInfo]:
+        extracted_members: list[TarInfo] = []
+
+        for member in archive_file:
+            extracted_member = self.member_to_extract(member, extract_path)
+
+            if not extracted_member:
+                continue
+
+            extracted_members.append(extracted_member)
+
+        return extracted_members
 
     def member_to_extract(self, member: TarInfo, extract_path: str) -> TarInfo | None:
         if hasattr(tarfile, 'data_filter'):
@@ -71,13 +72,13 @@ class ArchiveDownload(Download):
         return member
 
 
-class BuildDownload(ArchiveDownload):
-    __slots__ = ('files',)
+class DistributionDownload(ArchiveDownload):
+    __slots__ = ('file_names',)
 
-    def __init__(self, build: Build) -> None:
-        super().__init__(build.url, build.sha1)
+    def __init__(self, distribution: BinaryDistribution) -> None:
+        super().__init__(distribution.url, distribution.sha1)
 
-        self.files = build.files
+        self.file_names = distribution.file_names
 
     def member_to_extract(self, member: TarInfo, extract_path: str) -> TarInfo | None:
         name_parts = member.name.split('/')
@@ -88,10 +89,10 @@ class BuildDownload(ArchiveDownload):
         if name_parts[1] not in ('Release', 'Resources'):
             return None
 
-        if name_parts[2] not in self.files:
+        if name_parts[2] not in self.file_names:
             return None
 
-        member = copy.copy(member)
-        member.name = '/'.join(name_parts[2:])
+        package_member = copy.copy(member)
+        package_member.name = '/'.join(name_parts[2:])
 
-        return super().member_to_extract(member, extract_path)
+        return super().member_to_extract(package_member, extract_path)
