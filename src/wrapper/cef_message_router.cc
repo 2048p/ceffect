@@ -92,14 +92,18 @@ BindCefMessageRouter(py::module_& m)
         .def("GetData", [](py::object self) { return py::memoryview(self); })
         .def("GetSize", &CefBinaryBuffer::GetSize);
 
-    py::class_<BrowserSide, CefRefPtr<BrowserSide>> browser(m, "CefMessageRouterBrowserSide");
+    py::class_<BrowserSide, CefRefPtr<BrowserSide>> browser_side(
+        m,
+        "CefMessageRouterBrowserSide");
 
-    py::class_<Callback, CefRefPtr<Callback>>(browser, "Callback")
+    py::class_<Callback, CefRefPtr<Callback>>(browser_side, "Callback")
         .def("Success", py::overload_cast<const CefString&>(&Callback::Success))
-        .def("Success", CefPyWrap(py::overload_cast<const void*, size_t>(&Callback::Success)))
+        .def(
+            "Success",
+            CefPyWrap(py::overload_cast<const void*, size_t>(&Callback::Success)))
         .def("Failure", &Callback::Failure);
 
-    py::class_<Handler, HandlerPyToCpp> handler(browser, "Handler");
+    py::class_<Handler, HandlerPyToCpp> handler(browser_side, "Handler");
 
     handler
         .def(py::init<>())
@@ -132,10 +136,10 @@ BindCefMessageRouter(py::module_& m)
             })
         .def("OnQueryCanceled", &Handler::OnQueryCanceled);
 
-    handler.attr("Callback") = browser.attr("Callback");
+    handler.attr("Callback") = browser_side.attr("Callback");
 
     // Handlers have to outlive the router, like in C++.
-    browser
+    browser_side
         .def_static("Create",             &BrowserSide::Create)
         .def("AddHandler",                &BrowserSide::AddHandler, py::keep_alive<1, 2>())
         .def("RemoveHandler",             &BrowserSide::RemoveHandler)

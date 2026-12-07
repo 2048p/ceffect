@@ -17,6 +17,7 @@ public:
     ~CefPyBytesSource() override
     {
         py::gil_scoped_acquire gil;
+
         bytes_  = {};
         source_ = {};
     }
@@ -31,13 +32,14 @@ private:
 static CefRefPtr<CefByteReadHandler>
 CreateByteReadHandler(py::buffer bytes, size_t size, py::object source)
 {
-    CefPyBuffer<const void> data = bytes.cast<CefPyBuffer<const void>>();
-    data.CheckSize(size);
+    CefPyBuffer<const void> bytes_buffer = bytes.cast<CefPyBuffer<const void>>();
+
+    bytes_buffer.CheckSize(size);
 
     return new CefByteReadHandler(
-        static_cast<const unsigned char*>(data.data),
+        static_cast<const unsigned char*>(bytes_buffer.data),
         size,
-        new CefPyBytesSource(std::move(data), source));
+        new CefPyBytesSource(std::move(bytes_buffer), source));
 }
 
 void
