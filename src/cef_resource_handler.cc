@@ -14,17 +14,10 @@ public:
          bool&                  handle_request,
          CefRefPtr<CefCallback> callback) override
     {
-        auto python_open = Override<bool>(
-            "Open",
-            request,
-            CefPyOut(handle_request),
-            callback);
+        auto python_open = Override<bool>("Open", request, CefPyOut(handle_request), callback);
 
         if (!python_open)
-            return CefResourceHandler::Open(
-                request,
-                handle_request,
-                callback);
+            return CefResourceHandler::Open(request, handle_request, callback);
 
         return *python_open;
     }
@@ -33,11 +26,7 @@ public:
     ProcessRequest(CefRefPtr<CefRequest>  request,
                    CefRefPtr<CefCallback> callback) override
     {
-        return Override<bool>(
-            "ProcessRequest",
-            request,
-            callback)
-            .value_or(false);
+        return Override<bool>("ProcessRequest", request, callback).value_or(false);
     }
 
     void
@@ -45,11 +34,7 @@ public:
                        int64_t&               response_length,
                        CefString&             redirectUrl) override
     {
-        Override(
-            "GetResponseHeaders",
-            response,
-            CefPyOut(response_length),
-            CefPyOut(redirectUrl));
+        Override("GetResponseHeaders", response, CefPyOut(response_length), CefPyOut(redirectUrl));
     }
 
     bool
@@ -57,17 +42,10 @@ public:
          int64_t&                           bytes_skipped,
          CefRefPtr<CefResourceSkipCallback> callback) override
     {
-        auto python_skip = Override<bool>(
-            "Skip",
-            bytes_to_skip,
-            CefPyOut(bytes_skipped),
-            callback);
+        auto python_skip = Override<bool>("Skip", bytes_to_skip, CefPyOut(bytes_skipped), callback);
 
         if (!python_skip)
-            return CefResourceHandler::Skip(
-                bytes_to_skip,
-                bytes_skipped,
-                callback);
+            return CefResourceHandler::Skip(bytes_to_skip, bytes_skipped, callback);
 
         return *python_skip;
     }
@@ -86,11 +64,7 @@ public:
             callback);
 
         if (!python_read)
-            return CefResourceHandler::Read(
-                data_out,
-                bytes_to_read,
-                bytes_read,
-                callback);
+            return CefResourceHandler::Read(data_out, bytes_to_read, bytes_read, callback);
 
         return *python_read;
     }
@@ -109,11 +83,7 @@ public:
             callback);
 
         if (!python_read_response)
-            return CefResourceHandler::ReadResponse(
-                data_out,
-                bytes_to_read,
-                bytes_read,
-                callback);
+            return CefResourceHandler::ReadResponse(data_out, bytes_to_read, bytes_read, callback);
 
         return *python_read_response;
     }

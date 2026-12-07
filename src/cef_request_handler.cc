@@ -132,11 +132,7 @@ public:
     OnRenderProcessUnresponsive(CefRefPtr<CefBrowser>                     browser,
                                 CefRefPtr<CefUnresponsiveProcessCallback> callback) override
     {
-        return Override<bool>(
-            "OnRenderProcessUnresponsive",
-            browser,
-            callback)
-            .value_or(false);
+        return Override<bool>("OnRenderProcessUnresponsive", browser, callback).value_or(false);
     }
 
     void
@@ -151,12 +147,7 @@ public:
                               int                   error_code,
                               const CefString&      error_string) override
     {
-        Override(
-            "OnRenderProcessTerminated",
-            browser,
-            status,
-            error_code,
-            error_string);
+        Override("OnRenderProcessTerminated", browser, status, error_code, error_string);
     }
 
     void

@@ -53,11 +53,7 @@ public:
     bool
     FormatLabel(CefRefPtr<CefMenuModel> menu_model, CefString& label) override
     {
-        return Override<bool>(
-            "FormatLabel",
-            menu_model,
-            CefPyOut(label))
-            .value_or(false);
+        return Override<bool>("FormatLabel", menu_model, CefPyOut(label)).value_or(false);
     }
 };
 

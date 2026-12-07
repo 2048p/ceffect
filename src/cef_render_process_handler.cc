@@ -30,8 +30,7 @@ public:
     CefRefPtr<CefLoadHandler>
     GetLoadHandler() override
     {
-        return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler")
-            .value_or(nullptr);
+        return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler").value_or(nullptr);
     }
 
     void
@@ -57,13 +56,7 @@ public:
                         CefRefPtr<CefV8Exception>  exception,
                         CefRefPtr<CefV8StackTrace> stackTrace) override
     {
-        Override(
-            "OnUncaughtException",
-            browser,
-            frame,
-            context,
-            exception,
-            stackTrace);
+        Override("OnUncaughtException", browser, frame, context, exception, stackTrace);
     }
 
     void
