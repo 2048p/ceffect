@@ -109,7 +109,9 @@ def CefPostDelayedTask(threadId: cef_thread_id_t, task: CefTask | None, delay_ms
 
 # wrapper/cef_closure_task.h adds this overload, Python keeps all of a function's overloads in one file.
 @overload
-def CefPostDelayedTask(threadId: cef_thread_id_t, closure: Callable[[], object], delay_ms: int, /) -> bool:
+def CefPostDelayedTask(
+    threadId: cef_thread_id_t, closure: Callable[[], object], delay_ms: int, /
+) -> bool:
     """
     Post a base::[Once|Repeating]Closure for delayed execution on the specified
     thread.

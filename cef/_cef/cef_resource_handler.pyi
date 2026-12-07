@@ -43,7 +43,9 @@ class CefResourceHandler:
     """
 
     def __init__(self, /) -> None: ...
-    def Open(self, request: CefRequest, handle_request: ctypes.c_bool, callback: CefCallback, /) -> bool:
+    def Open(
+        self, request: CefRequest, handle_request: ctypes.c_bool, callback: CefCallback, /
+    ) -> bool:
         """
         Open the response stream. To handle the request immediately set
         |handle_request| to true and return true. To decide at a later time set
@@ -66,7 +68,9 @@ class CefResourceHandler:
         WARNING: This method is deprecated. Use Open instead.
         """
 
-    def GetResponseHeaders(self, response: CefResponse, response_length: ctypes.c_int64, redirectUrl: CefString, /) -> None:
+    def GetResponseHeaders(
+        self, response: CefResponse, response_length: ctypes.c_int64, redirectUrl: CefString, /
+    ) -> None:
         """
         Retrieve response header information. If the response length is not known
         set |response_length| to -1 and ReadResponse() will be called until it
@@ -83,7 +87,13 @@ class CefResourceHandler:
         SetError() on |response| to indicate the error condition.
         """
 
-    def Skip(self, bytes_to_skip: int, bytes_skipped: ctypes.c_int64, callback: CefResourceSkipCallback, /) -> bool:
+    def Skip(
+        self,
+        bytes_to_skip: int,
+        bytes_skipped: ctypes.c_int64,
+        callback: CefResourceSkipCallback,
+        /,
+    ) -> bool:
         """
         Skip response data when requested by a Range header. Skip over and discard
         |bytes_to_skip| bytes of response data. If data is available immediately
@@ -95,7 +105,12 @@ class CefResourceHandler:
         """
 
     def Read(
-        self, data_out: memoryview, bytes_to_read: int, bytes_read: ctypes.c_int, callback: CefResourceReadCallback, /
+        self,
+        data_out: memoryview,
+        bytes_to_read: int,
+        bytes_read: ctypes.c_int,
+        callback: CefResourceReadCallback,
+        /,
     ) -> bool:
         """
         Read response data. If data is available immediately copy up to
@@ -112,7 +127,12 @@ class CefResourceHandler:
         """
 
     def ReadResponse(
-        self, data_out: memoryview, bytes_to_read: int, bytes_read: ctypes.c_int, callback: CefCallback, /
+        self,
+        data_out: memoryview,
+        bytes_to_read: int,
+        bytes_read: ctypes.c_int,
+        callback: CefCallback,
+        /,
     ) -> bool:
         """
         Read response data. If data is available immediately copy up to

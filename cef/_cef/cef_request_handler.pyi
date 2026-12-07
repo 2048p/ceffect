@@ -13,7 +13,11 @@ from .cef_resource_request_handler import CefResourceRequestHandler
 from .cef_ssl_info import CefSSLInfo
 from .cef_unresponsive_process_callback import CefUnresponsiveProcessCallback
 from .cef_x509_certificate import CefX509Certificate
-from .internal.cef_types import cef_errorcode_t, cef_termination_status_t, cef_window_open_disposition_t
+from .internal.cef_types import (
+    cef_errorcode_t,
+    cef_termination_status_t,
+    cef_window_open_disposition_t,
+)
 
 class CefSelectClientCertificateCallback:
     """
@@ -38,7 +42,13 @@ class CefRequestHandler:
 
     def __init__(self, /) -> None: ...
     def OnBeforeBrowse(
-        self, browser: CefBrowser, frame: CefFrame, request: CefRequest, user_gesture: bool, is_redirect: bool, /
+        self,
+        browser: CefBrowser,
+        frame: CefFrame,
+        request: CefRequest,
+        user_gesture: bool,
+        is_redirect: bool,
+        /,
     ) -> bool:
         """
         Called on the UI thread before browser navigation. Return true to cancel
@@ -183,7 +193,9 @@ class CefRequestHandler:
         process.
         """
 
-    def OnRenderProcessUnresponsive(self, browser: CefBrowser, callback: CefUnresponsiveProcessCallback, /) -> bool:
+    def OnRenderProcessUnresponsive(
+        self, browser: CefBrowser, callback: CefUnresponsiveProcessCallback, /
+    ) -> bool:
         """
         Called on the browser process UI thread when the render process is
         unresponsive as indicated by a lack of input event processing for at
@@ -211,7 +223,12 @@ class CefRequestHandler:
         """
 
     def OnRenderProcessTerminated(
-        self, browser: CefBrowser, status: cef_termination_status_t, error_code: int, error_string: str, /
+        self,
+        browser: CefBrowser,
+        status: cef_termination_status_t,
+        error_code: int,
+        error_string: str,
+        /,
     ) -> None:
         """
         Called on the browser process UI thread when the render process
