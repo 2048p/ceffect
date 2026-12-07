@@ -34,6 +34,13 @@ uv run ruff check
 uvx pyright
 ```
 
+The tests check that each function the stubs declare is bound, on the installed CEF:
+
+```sh
+uv run python -m cef install
+uv run --with pytest pytest tests -v
+```
+
 ## Pull requests
 
 - Title in the imperative, like the history: `Bind CefCookieManager`, `Fix crash on close`.

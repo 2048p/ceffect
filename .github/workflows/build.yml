@@ -30,3 +30,14 @@ jobs:
 
       - name: Build the wheel
         run: uv build --wheel -C cmake.define.CEF_BUNDLE=OFF
+
+      # On the installed wheel: Python doesn't look in the checkout, its cef/ has no _cef.
+      - name: Test the bindings
+        shell: bash
+        env:
+          PYTHONSAFEPATH: 1
+        run: |
+          uv venv
+          uv pip install dist/*.whl pytest
+          uv run --no-project python -m cef install
+          uv run --no-project pytest tests -v

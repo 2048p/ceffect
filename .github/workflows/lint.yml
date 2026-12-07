@@ -29,5 +29,5 @@ jobs:
       - name: Pyright
         run: |
           uv venv
-          uv pip install typing_extensions pooch tqdm
+          uv pip install typing_extensions pooch tqdm pytest
           uvx pyright --pythonplatform Windows
