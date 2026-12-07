@@ -21,13 +21,20 @@ else:
 def OnTitleChange(browser: cef.CefBrowser, title: str) -> None:
     assert cef.CefCurrentlyOn(cef.TID_UI)
 
-    if browser_view := cef.CefBrowserView.GetForBrowser(browser):
-        # Set the title of the window using the Views framework.
-        if window := browser_view.GetWindow():
-            window.SetTitle(title)
-    else:
+    browser_view = cef.CefBrowserView.GetForBrowser(browser)
+
+    if not browser_view:
         # Set the title of the window using platform APIs.
         PlatformTitleChange(browser, title)
+        return
+
+    # Set the title of the window using the Views framework.
+    window = browser_view.GetWindow()
+
+    if not window:
+        return
+
+    window.SetTitle(title)
 
 
 # Called from CefLifeSpanHandler methods:

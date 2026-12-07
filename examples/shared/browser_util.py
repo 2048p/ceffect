@@ -10,7 +10,9 @@ from examples.shared.client_util import IsAlloyStyleEnabled, IsViewsEnabled
 # When using the Views framework this object provides the delegate
 # implementation for the CefWindow that hosts the Views-based browser.
 class WindowDelegate(cef.CefWindowDelegate):
-    def __init__(self, browser_view: cef.CefBrowserView, runtime_style: cef.cef_runtime_style_t) -> None:
+    def __init__(
+        self, browser_view: cef.CefBrowserView, runtime_style: cef.cef_runtime_style_t
+    ) -> None:
         super().__init__()
 
         self.browser_view: cef.CefBrowserView | None = browser_view
@@ -22,18 +24,25 @@ class WindowDelegate(cef.CefWindowDelegate):
         window.Show()
 
         # Give keyboard focus to the browser view.
-        if self.browser_view:
-            self.browser_view.RequestFocus()
+        if not self.browser_view:
+            return
+
+        self.browser_view.RequestFocus()
 
     def OnWindowDestroyed(self, window: cef.CefWindow) -> None:
         self.browser_view = None
 
     def CanClose(self, window: cef.CefWindow) -> bool:
         # Allow the window to close if the browser says it's OK.
-        browser = self.browser_view.GetBrowser() if self.browser_view else None
-        if browser:
-            return browser.GetHost().TryCloseBrowser()
-        return True
+        if not self.browser_view:
+            return True
+
+        browser = self.browser_view.GetBrowser()
+
+        if not browser:
+            return True
+
+        return browser.GetHost().TryCloseBrowser()
 
     def GetPreferredSize(self, view: cef.CefView) -> cef.CefSize:
         # Preferred window size.
@@ -54,7 +63,10 @@ class BrowserViewDelegate(cef.CefBrowserViewDelegate):
         self.runtime_style = runtime_style
 
     def OnPopupBrowserViewCreated(
-        self, browser_view: cef.CefBrowserView, popup_browser_view: cef.CefBrowserView, is_devtools: bool
+        self,
+        browser_view: cef.CefBrowserView,
+        popup_browser_view: cef.CefBrowserView,
+        is_devtools: bool,
     ) -> bool:
         # Create a new top-level Window for the popup. It will show itself after
         # creation.
@@ -71,34 +83,41 @@ class BrowserViewDelegate(cef.CefBrowserViewDelegate):
 # CefBrowserProcessHandler::OnContextInitialized method. Respects the
 # "--use-views" command-line flag if specified. Must be called on the browser
 # process UI thread.
-def CreateBrowser(client: cef.CefClient, startup_url: str, settings: cef.CefBrowserSettings) -> None:
+def CreateBrowser(
+    client: cef.CefClient, startup_url: str, settings: cef.CefBrowserSettings
+) -> None:
     assert cef.CefCurrentlyOn(cef.TID_UI)
 
-    runtime_style = cef.CEF_RUNTIME_STYLE_ALLOY if IsAlloyStyleEnabled() else cef.CEF_RUNTIME_STYLE_DEFAULT
+    runtime_style = (
+        cef.CEF_RUNTIME_STYLE_ALLOY if IsAlloyStyleEnabled() else cef.CEF_RUNTIME_STYLE_DEFAULT
+    )
 
     # Create the browser using the Views framework if "--use-views"  or
     # "--enable-chrome-runtime" is specified via the command-line. Otherwise,
     # create the browser using the native platform framework.
     if IsViewsEnabled():
-        # Create the BrowserView.
-        browser_view = cef.CefBrowserView.CreateBrowserView(
-            client, startup_url, settings, None, None, BrowserViewDelegate(runtime_style)
-        )
-
         # Create the Window. It will show itself after creation.
-        cef.CefWindow.CreateTopLevelWindow(WindowDelegate(browser_view, runtime_style))
-    else:
-        # Information used when creating the native window.
-        window_info = cef.CefWindowInfo()
+        cef.CefWindow.CreateTopLevelWindow(
+            WindowDelegate(
+                cef.CefBrowserView.CreateBrowserView(
+                    client, startup_url, settings, None, None, BrowserViewDelegate(runtime_style)
+                ),
+                runtime_style,
+            )
+        )
+        return
 
-        if sys.platform == 'win32':
-            # On Windows we need to specify certain flags that will be passed to
-            # CreateWindowEx().
-            window_info.SetAsPopup(None, 'examples')
+    # Information used when creating the native window.
+    window_info = cef.CefWindowInfo()
 
-        # Alloy style will create a basic native window. Chrome style will create a
-        # fully styled Chrome UI window.
-        window_info.runtime_style = runtime_style
+    if sys.platform == 'win32':
+        # On Windows we need to specify certain flags that will be passed to
+        # CreateWindowEx().
+        window_info.SetAsPopup(None, 'examples')
 
-        # Create the browser window.
-        cef.CefBrowserHost.CreateBrowser(window_info, client, startup_url, settings, None, None)
+    # Alloy style will create a basic native window. Chrome style will create a
+    # fully styled Chrome UI window.
+    window_info.runtime_style = runtime_style
+
+    # Create the browser window.
+    cef.CefBrowserHost.CreateBrowser(window_info, client, startup_url, settings, None, None)
