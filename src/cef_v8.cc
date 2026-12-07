@@ -146,8 +146,10 @@ public:
 
         Override("ReleaseBuffer", view ? view.attr("obj") : py::none());
 
-        if (view)
-            view.attr("release")();
+        if (!view)
+            return;
+
+        view.attr("release")();
     }
 
     void
