@@ -4661,39 +4661,71 @@ CEF_CPAIT_PAYMENTS_OFFER_NOTIFICATION: Final = (
 )
 CEF_CPAIT_PRICE_TRACKING: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRICE_TRACKING
 CEF_CPAIT_PWA_INSTALL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PWA_INSTALL
-CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED
-CEF_CPAIT_READER_MODE_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_READER_MODE_DEPRECATED
-CEF_CPAIT_SAVE_AUTOFILL_ADDRESS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_AUTOFILL_ADDRESS
+CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_QR_CODE_GENERATOR_DEPRECATED
+)
+CEF_CPAIT_READER_MODE_DEPRECATED: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_READER_MODE_DEPRECATED
+)
+CEF_CPAIT_SAVE_AUTOFILL_ADDRESS: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_AUTOFILL_ADDRESS
+)
 CEF_CPAIT_SAVE_CARD: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_CARD
-CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED
+CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_SEND_TAB_TO_SELF_DEPRECATED
+)
 CEF_CPAIT_SHARING_HUB: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SHARING_HUB
-CEF_CPAIT_SIDE_SEARCH_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SIDE_SEARCH_DEPRECATED
-CEF_CPAIT_SMS_REMOTE_FETCHER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SMS_REMOTE_FETCHER
+CEF_CPAIT_SIDE_SEARCH_DEPRECATED: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_SIDE_SEARCH_DEPRECATED
+)
+CEF_CPAIT_SMS_REMOTE_FETCHER: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_SMS_REMOTE_FETCHER
+)
 CEF_CPAIT_TRANSLATE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_TRANSLATE
-CEF_CPAIT_VIRTUAL_CARD_ENROLL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_VIRTUAL_CARD_ENROLL
-CEF_CPAIT_VIRTUAL_CARD_INFORMATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_VIRTUAL_CARD_INFORMATION
+CEF_CPAIT_VIRTUAL_CARD_ENROLL: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_VIRTUAL_CARD_ENROLL
+)
+CEF_CPAIT_VIRTUAL_CARD_INFORMATION: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_VIRTUAL_CARD_INFORMATION
+)
 CEF_CPAIT_ZOOM: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_ZOOM
 CEF_CPAIT_SAVE_IBAN: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_SAVE_IBAN
 CEF_CPAIT_MANDATORY_REAUTH: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MANDATORY_REAUTH
 CEF_CPAIT_PRICE_INSIGHTS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRICE_INSIGHTS
-CEF_CPAIT_READ_ANYTHING_DEPRECATED: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_READ_ANYTHING_DEPRECATED
-CEF_CPAIT_PRODUCT_SPECIFICATIONS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRODUCT_SPECIFICATIONS
+CEF_CPAIT_READ_ANYTHING_DEPRECATED: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_READ_ANYTHING_DEPRECATED
+)
+CEF_CPAIT_PRODUCT_SPECIFICATIONS: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_PRODUCT_SPECIFICATIONS
+)
 CEF_CPAIT_LENS_OVERLAY: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_LENS_OVERLAY
 CEF_CPAIT_DISCOUNTS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_DISCOUNTS
-CEF_CPAIT_OPTIMIZATION_GUIDE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_OPTIMIZATION_GUIDE
-CEF_CPAIT_COLLABORATION_MESSAGING: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_COLLABORATION_MESSAGING
+CEF_CPAIT_OPTIMIZATION_GUIDE: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_OPTIMIZATION_GUIDE
+)
+CEF_CPAIT_COLLABORATION_MESSAGING: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_COLLABORATION_MESSAGING
+)
 CEF_CPAIT_CHANGE_PASSWORD: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_CHANGE_PASSWORD
-CEF_CPAIT_LENS_OVERLAY_HOMEWORK: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_LENS_OVERLAY_HOMEWORK
+CEF_CPAIT_LENS_OVERLAY_HOMEWORK: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_LENS_OVERLAY_HOMEWORK
+)
 CEF_CPAIT_AI_MODE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_AI_MODE
 CEF_CPAIT_READING_MODE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_READING_MODE
-CEF_CPAIT_CONTEXTUAL_SIDE_PANEL: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_CONTEXTUAL_SIDE_PANEL
+CEF_CPAIT_CONTEXTUAL_SIDE_PANEL: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_CONTEXTUAL_SIDE_PANEL
+)
 CEF_CPAIT_JS_OPTIMIZATIONS: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_JS_OPTIMIZATIONS
 CEF_CPAIT_RECORD_REPLAY: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_RECORD_REPLAY
 CEF_CPAIT_INDIGO: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_INDIGO
 CEF_CPAIT_FEDERATION: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_FEDERATION
 CEF_CPAIT_GLIC: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_GLIC
-CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE
-CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN
+CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_ANCHORED_CONTEXTUAL_CUE
+)
+CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN: Final = (
+    cef_chrome_page_action_icon_type_t.CEF_CPAIT_WEB_AUTHN_AMBIENT_SIGNIN
+)
 CEF_CPAIT_AUTOFILL_PAYMENT: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_AUTOFILL_PAYMENT
 CEF_CPAIT_MULTISTEP_FILTER: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_MULTISTEP_FILTER
 CEF_CPAIT_NUM_VALUES: Final = cef_chrome_page_action_icon_type_t.CEF_CPAIT_NUM_VALUES
@@ -4724,8 +4756,12 @@ class cef_chrome_toolbar_button_type_t(enum.IntEnum):
 
 CEF_CTBT_CAST_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_CAST_DEPRECATED
 CEF_CTBT_DOWNLOAD_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_DOWNLOAD_DEPRECATED
-CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED
-CEF_CTBT_SIDE_PANEL_DEPRECATED: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_SIDE_PANEL_DEPRECATED
+CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED: Final = (
+    cef_chrome_toolbar_button_type_t.CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED
+)
+CEF_CTBT_SIDE_PANEL_DEPRECATED: Final = (
+    cef_chrome_toolbar_button_type_t.CEF_CTBT_SIDE_PANEL_DEPRECATED
+)
 CEF_CTBT_MEDIA: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_MEDIA
 CEF_CTBT_TAB_SEARCH: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_TAB_SEARCH
 CEF_CTBT_BATTERY_SAVER: Final = cef_chrome_toolbar_button_type_t.CEF_CTBT_BATTERY_SAVER
@@ -4844,9 +4880,15 @@ class cef_permission_request_types_t(enum.IntFlag):
     CEF_PERMISSION_TYPE_SENSORS = 0x10000000
 
 CEF_PERMISSION_TYPE_NONE: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_NONE
-CEF_PERMISSION_TYPE_AR_SESSION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_AR_SESSION
-CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM
-CEF_PERMISSION_TYPE_CAMERA_STREAM: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAMERA_STREAM
+CEF_PERMISSION_TYPE_AR_SESSION: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_AR_SESSION
+)
+CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM
+)
+CEF_PERMISSION_TYPE_CAMERA_STREAM: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAMERA_STREAM
+)
 CEF_PERMISSION_TYPE_CAPTURED_SURFACE_CONTROL: Final = (
     cef_permission_request_types_t.CEF_PERMISSION_TYPE_CAPTURED_SURFACE_CONTROL
 )
@@ -4854,18 +4896,42 @@ CEF_PERMISSION_TYPE_CLIPBOARD: Final = cef_permission_request_types_t.CEF_PERMIS
 CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS: Final = (
     cef_permission_request_types_t.CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS
 )
-CEF_PERMISSION_TYPE_DISK_QUOTA: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_DISK_QUOTA
-CEF_PERMISSION_TYPE_LOCAL_FONTS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_LOCAL_FONTS
-CEF_PERMISSION_TYPE_GEOLOCATION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_GEOLOCATION
-CEF_PERMISSION_TYPE_HAND_TRACKING: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_HAND_TRACKING
-CEF_PERMISSION_TYPE_IDENTITY_PROVIDER: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_IDENTITY_PROVIDER
-CEF_PERMISSION_TYPE_IDLE_DETECTION: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_IDLE_DETECTION
-CEF_PERMISSION_TYPE_MIC_STREAM: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_MIC_STREAM
-CEF_PERMISSION_TYPE_MIDI_SYSEX: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_MIDI_SYSEX
-CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS
-CEF_PERMISSION_TYPE_NOTIFICATIONS: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_NOTIFICATIONS
-CEF_PERMISSION_TYPE_KEYBOARD_LOCK: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_KEYBOARD_LOCK
-CEF_PERMISSION_TYPE_POINTER_LOCK: Final = cef_permission_request_types_t.CEF_PERMISSION_TYPE_POINTER_LOCK
+CEF_PERMISSION_TYPE_DISK_QUOTA: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_DISK_QUOTA
+)
+CEF_PERMISSION_TYPE_LOCAL_FONTS: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_LOCAL_FONTS
+)
+CEF_PERMISSION_TYPE_GEOLOCATION: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_GEOLOCATION
+)
+CEF_PERMISSION_TYPE_HAND_TRACKING: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_HAND_TRACKING
+)
+CEF_PERMISSION_TYPE_IDENTITY_PROVIDER: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_IDENTITY_PROVIDER
+)
+CEF_PERMISSION_TYPE_IDLE_DETECTION: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_IDLE_DETECTION
+)
+CEF_PERMISSION_TYPE_MIC_STREAM: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_MIC_STREAM
+)
+CEF_PERMISSION_TYPE_MIDI_SYSEX: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_MIDI_SYSEX
+)
+CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS
+)
+CEF_PERMISSION_TYPE_NOTIFICATIONS: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_NOTIFICATIONS
+)
+CEF_PERMISSION_TYPE_KEYBOARD_LOCK: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_KEYBOARD_LOCK
+)
+CEF_PERMISSION_TYPE_POINTER_LOCK: Final = (
+    cef_permission_request_types_t.CEF_PERMISSION_TYPE_POINTER_LOCK
+)
 CEF_PERMISSION_TYPE_PROTECTED_MEDIA_IDENTIFIER: Final = (
     cef_permission_request_types_t.CEF_PERMISSION_TYPE_PROTECTED_MEDIA_IDENTIFIER
 )
