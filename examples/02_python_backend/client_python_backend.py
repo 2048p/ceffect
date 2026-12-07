@@ -17,34 +17,45 @@ EXPOSED: dict[str, Callable[..., object]] = {}
 
 def expose(function: Callable[..., object]) -> Callable[..., object]:
     EXPOSED[function.__name__] = function
+
     return function
 
 
 @expose
 def system_info() -> dict[str, str]:
-    return {'python': platform.python_version(), 'system': platform.platform(), 'home': str(Path.home())}
+    return {
+        'python': platform.python_version(),
+        'system': platform.platform(),
+        'home': str(Path.home()),
+    }
 
 
 @expose
 def list_directory(path: str) -> dict[str, object]:
     folder = Path(path).resolve()
-    entries = []
-    with os.scandir(folder) as iterator:
-        for entry in iterator:
+    child_entries = []
+
+    with os.scandir(folder) as folder_iterator:
+        for dir_entry in folder_iterator:
             try:
-                is_dir = entry.is_dir()
-                size = 0 if is_dir else entry.stat().st_size
+                is_dir = dir_entry.is_dir()
+                byte_size = 0 if is_dir else dir_entry.stat().st_size
             except OSError:
                 continue
-            entries.append({'name': entry.name, 'is_dir': is_dir, 'size': size})
-    entries.sort(key=lambda entry: (not entry['is_dir'], str(entry['name']).lower()))
-    return {'path': str(folder), 'parent': str(folder.parent), 'entries': entries}
+
+            child_entries.append({'name': dir_entry.name, 'is_dir': is_dir, 'size': byte_size})
+
+    child_entries.sort(
+        key=lambda child_entry: (not child_entry['is_dir'], str(child_entry['name']).lower())
+    )
+
+    return {'path': str(folder), 'parent': str(folder.parent), 'entries': child_entries}
 
 
 @expose
 def read_text(path: str) -> str:
-    with open(path, encoding='utf-8', errors='replace') as file:
-        return file.read(20000)
+    with open(path, encoding='utf-8', errors='replace') as text_file:
+        return text_file.read(20000)
 
 
 class QueryHandler(cef.CefMessageRouterBrowserSide.Handler):
@@ -69,20 +80,21 @@ class QueryHandler(cef.CefMessageRouterBrowserSide.Handler):
             return False
 
         query = json.loads(request)
-        name, args = query['name'], query.get('args', [])
+        function_name, function_args = query['name'], query.get('args', [])
 
-        if name == 'clock' and persistent:
+        if function_name == 'clock' and persistent:
             self.clocks[query_id] = callback
+
             self.Tick(query_id)
             return True
 
-        if name not in EXPOSED:
+        if function_name not in EXPOSED:
             return False
 
         # Callback methods can be executed on any browser process thread.
         def Run() -> None:
             try:
-                callback.Success(json.dumps(EXPOSED[name](*args)))
+                callback.Success(json.dumps(EXPOSED[function_name](*function_args)))
             except Exception as error:
                 callback.Failure(1, f'{type(error).__name__}: {error}')
 
@@ -94,9 +106,13 @@ class QueryHandler(cef.CefMessageRouterBrowserSide.Handler):
         self.clocks.pop(query_id, None)
 
     def Tick(self, query_id: int) -> None:
-        if callback := self.clocks.get(query_id):
-            callback.Success(json.dumps(time.strftime('%H:%M:%S')))
-            cef.CefPostDelayedTask(cef.TID_UI, lambda: self.Tick(query_id), 1000)
+        callback = self.clocks.get(query_id)
+
+        if not callback:
+            return
+
+        callback.Success(json.dumps(time.strftime('%H:%M:%S')))
+        cef.CefPostDelayedTask(cef.TID_UI, lambda: self.Tick(query_id), 1000)
 
 
 class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.CefRequestHandler):
@@ -107,9 +123,10 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         cef.CefRequestHandler.__init__(self)
 
         self.handler = QueryHandler()
-        self.message_router: cef.CefMessageRouterBrowserSide | None = cef.CefMessageRouterBrowserSide.Create(
-            cef.CefMessageRouterConfig()
+        self.message_router: cef.CefMessageRouterBrowserSide | None = (
+            cef.CefMessageRouterBrowserSide.Create(cef.CefMessageRouterConfig())
         )
+
         self.message_router.AddHandler(self.handler, False)
 
     def GetDisplayHandler(self) -> cef.CefDisplayHandler:
@@ -129,22 +146,36 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         source_process: cef.cef_process_id_t,
         message: cef.CefProcessMessage,
     ) -> bool:
-        return bool(self.message_router) and self.message_router.OnProcessMessageReceived(
-            browser, frame, source_process, message
-        )
+        if not self.message_router:
+            return False
+
+        return self.message_router.OnProcessMessageReceived(browser, frame, source_process, message)
 
     def OnBeforeBrowse(
-        self, browser: cef.CefBrowser, frame: cef.CefFrame, request: cef.CefRequest, user_gesture: bool, is_redirect: bool
+        self,
+        browser: cef.CefBrowser,
+        frame: cef.CefFrame,
+        request: cef.CefRequest,
+        user_gesture: bool,
+        is_redirect: bool,
     ) -> bool:
-        if self.message_router:
-            self.message_router.OnBeforeBrowse(browser, frame)
+        if not self.message_router:
+            return False
+
+        self.message_router.OnBeforeBrowse(browser, frame)
         return False
 
     def OnRenderProcessTerminated(
-        self, browser: cef.CefBrowser, status: cef.cef_termination_status_t, error_code: int, error_string: str
+        self,
+        browser: cef.CefBrowser,
+        status: cef.cef_termination_status_t,
+        error_code: int,
+        error_string: str,
     ) -> None:
-        if self.message_router:
-            self.message_router.OnRenderProcessTerminated(browser)
+        if not self.message_router:
+            return
+
+        self.message_router.OnRenderProcessTerminated(browser)
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
         if (browser_view := cef.CefBrowserView.GetForBrowser(browser)) and (window := browser_view.GetWindow()):
