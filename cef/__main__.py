@@ -22,7 +22,7 @@ class Cli(argparse.ArgumentParser):
             version=f'{__title__} {__version__}, {installer.distribution.name}',
         )
 
-        commands = self.add_subparsers(required=True)
+        commands = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 
         commands.add_parser(
             'install',
