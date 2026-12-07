@@ -67,11 +67,7 @@ public:
     bool
     OnTooltip(CefRefPtr<CefBrowser> browser, CefString& text) override
     {
-        return Override<bool>(
-            "OnTooltip",
-            browser,
-            CefPyOut(text))
-            .value_or(false);
+        return Override<bool>("OnTooltip", browser, CefPyOut(text)).value_or(false);
     }
 
     void
@@ -102,11 +98,7 @@ public:
     OnAutoResize(CefRefPtr<CefBrowser> browser,
                  const CefSize&        new_size) override
     {
-        return Override<bool>(
-            "OnAutoResize",
-            browser,
-            new_size)
-            .value_or(false);
+        return Override<bool>("OnAutoResize", browser, new_size).value_or(false);
     }
 
     void
@@ -121,33 +113,21 @@ public:
                         bool                  has_video_access,
                         bool                  has_audio_access) override
     {
-        Override(
-            "OnMediaAccessChange",
-            browser,
-            has_video_access,
-            has_audio_access);
+        Override("OnMediaAccessChange", browser, has_video_access, has_audio_access);
     }
 
     bool
     OnContentsBoundsChange(CefRefPtr<CefBrowser> browser,
                            const CefRect&        new_bounds) override
     {
-        return Override<bool>(
-            "OnContentsBoundsChange",
-            browser,
-            new_bounds)
-            .value_or(false);
+        return Override<bool>("OnContentsBoundsChange", browser, new_bounds).value_or(false);
     }
 
     bool
     GetRootWindowScreenRect(CefRefPtr<CefBrowser> browser,
                             CefRect&              rect) override
     {
-        return Override<bool>(
-            "GetRootWindowScreenRect",
-            browser,
-            CefPyOut(rect))
-            .value_or(false);
+        return Override<bool>("GetRootWindowScreenRect", browser, CefPyOut(rect)).value_or(false);
     }
 
     bool

@@ -28,12 +28,7 @@ public:
                const CefKeyEvent&    event,
                CefEventHandle        os_event) override
     {
-        return Override<bool>(
-            "OnKeyEvent",
-            browser,
-            event,
-            os_event)
-            .value_or(false);
+        return Override<bool>("OnKeyEvent", browser, event, os_event).value_or(false);
     }
 };
 

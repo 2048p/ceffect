@@ -26,13 +26,7 @@ public:
           int                           index,
           int                           total) override
     {
-        return Override<bool>(
-            "Visit",
-            entry,
-            current,
-            index,
-            total)
-            .value_or(false);
+        return Override<bool>("Visit", entry, current, index, total).value_or(false);
     }
 };
 

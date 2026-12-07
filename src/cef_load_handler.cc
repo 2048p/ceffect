@@ -14,12 +14,7 @@ public:
                          bool                  canGoBack,
                          bool                  canGoForward) override
     {
-        Override(
-            "OnLoadingStateChange",
-            browser,
-            isLoading,
-            canGoBack,
-            canGoForward);
+        Override("OnLoadingStateChange", browser, isLoading, canGoBack, canGoForward);
     }
 
     void
@@ -45,13 +40,7 @@ public:
                 const CefString&      errorText,
                 const CefString&      failedUrl) override
     {
-        Override(
-            "OnLoadError",
-            browser,
-            frame,
-            errorCode,
-            errorText,
-            failedUrl);
+        Override("OnLoadError", browser, frame, errorCode, errorText, failedUrl);
     }
 };
 

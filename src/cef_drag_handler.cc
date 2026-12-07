@@ -13,12 +13,7 @@ public:
                 CefRefPtr<CefDragData> dragData,
                 DragOperationsMask     mask) override
     {
-        return Override<bool>(
-            "OnDragEnter",
-            browser,
-            dragData,
-            mask)
-            .value_or(false);
+        return Override<bool>("OnDragEnter", browser, dragData, mask).value_or(false);
     }
 
     void

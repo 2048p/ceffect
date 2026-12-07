@@ -13,52 +13,33 @@ public:
                     int                           command_id,
                     cef_window_open_disposition_t disposition) override
     {
-        return Override<bool>(
-            "OnChromeCommand",
-            browser,
-            command_id,
-            disposition)
-            .value_or(false);
+        return Override<bool>("OnChromeCommand", browser, command_id, disposition).value_or(false);
     }
 
     bool
     IsChromeAppMenuItemVisible(CefRefPtr<CefBrowser> browser,
                                int                   command_id) override
     {
-        return Override<bool>(
-            "IsChromeAppMenuItemVisible",
-            browser,
-            command_id)
-            .value_or(true);
+        return Override<bool>("IsChromeAppMenuItemVisible", browser, command_id).value_or(true);
     }
 
     bool
     IsChromeAppMenuItemEnabled(CefRefPtr<CefBrowser> browser,
                                int                   command_id) override
     {
-        return Override<bool>(
-            "IsChromeAppMenuItemEnabled",
-            browser,
-            command_id)
-            .value_or(true);
+        return Override<bool>("IsChromeAppMenuItemEnabled", browser, command_id).value_or(true);
     }
 
     bool
     IsChromePageActionIconVisible(cef_chrome_page_action_icon_type_t icon_type) override
     {
-        return Override<bool>(
-            "IsChromePageActionIconVisible",
-            icon_type)
-            .value_or(true);
+        return Override<bool>("IsChromePageActionIconVisible", icon_type).value_or(true);
     }
 
     bool
     IsChromeToolbarButtonVisible(cef_chrome_toolbar_button_type_t button_type) override
     {
-        return Override<bool>(
-            "IsChromeToolbarButtonVisible",
-            button_type)
-            .value_or(true);
+        return Override<bool>("IsChromeToolbarButtonVisible", button_type).value_or(true);
     }
 };
 
