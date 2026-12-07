@@ -12,20 +12,25 @@
 static CefMainArgs
 CreateMainArgs(int argc, const std::vector<std::string>& argv)
 {
-    if (argc < 0 || static_cast<size_t>(argc) > argv.size())
+    if (argc < 0)
         throw py::value_error("argc is out of argv's range");
 
-    char** copy = new char*[argv.size() + 1]();
+    if (static_cast<size_t>(argc) > argv.size())
+        throw py::value_error("argc is out of argv's range");
+
+    char** argv_copy = new char*[argv.size() + 1]();
 
     for (size_t i = 0; i < argv.size(); ++i)
-        copy[i] = strdup(argv[i].c_str());
+        argv_copy[i] = strdup(argv[i].c_str());
 
-    return CefMainArgs(argc, copy);
+    return CefMainArgs(argc, argv_copy);
 }
 
 // X11's windows are numbers, None is kNullWindowHandle.
 static void
-SetAsChild(CefWindowInfo& self, std::optional<CefWindowHandle> parent, const CefRect& bounds)
+SetAsChild(CefWindowInfo&                 self,
+           std::optional<CefWindowHandle> parent,
+           const CefRect&                 bounds)
 {
     self.SetAsChild(parent.value_or(kNullWindowHandle), bounds);
 }

@@ -8,8 +8,8 @@
 void
 BindCefRequest(py::module_& m)
 {
-    py::module_ builtins = py::module_::import("builtins");
-    py::object  list     = builtins.attr("list");
+    py::module_ builtins     = py::module_::import("builtins");
+    py::object  builtin_list = builtins.attr("list");
 
     py::class_<CefRequest, CefRefPtr<CefRequest>> request(m, "CefRequest");
 
@@ -38,7 +38,7 @@ BindCefRequest(py::module_& m)
         .def("GetTransitionType",       &CefRequest::GetTransitionType)
         .def("GetIdentifier",           &CefRequest::GetIdentifier);
 
-    request.attr("HeaderMap")      = list[builtins.attr("tuple")[py::make_tuple(
+    request.attr("HeaderMap")      = builtin_list[builtins.attr("tuple")[py::make_tuple(
         builtins.attr("str"),
         builtins.attr("str"))]];
     request.attr("ReferrerPolicy") = m.attr("cef_referrer_policy_t");
@@ -74,5 +74,5 @@ BindCefRequest(py::module_& m)
         .def("AddElement",          &CefPostData::AddElement)
         .def("RemoveElements",      &CefPostData::RemoveElements);
 
-    post_data.attr("ElementVector") = list[element];
+    post_data.attr("ElementVector") = builtin_list[element];
 }

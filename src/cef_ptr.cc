@@ -16,9 +16,9 @@ BindCefPtr(py::module_& m)
         .def("__bool__",       [](const CefPyRefPtr& self) { return !self.value.is_none(); })
         .def(
             "swap",
-            [](CefPyRefPtr& self, CefPyRefPtr& r)
+            [](CefPyRefPtr& self, CefPyRefPtr& other)
             {
-                std::swap(self.value, r.value);
+                std::swap(self.value, other.value);
             })
         .def(
             "__eq__",

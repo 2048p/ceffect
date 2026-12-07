@@ -8,7 +8,9 @@
 void
 BindCefSharedProcessMessageBuilder(py::module_& m)
 {
-    py::class_<CefSharedProcessMessageBuilder, CefRefPtr<CefSharedProcessMessageBuilder>>(
+    py::class_<
+        CefSharedProcessMessageBuilder,
+        CefRefPtr<CefSharedProcessMessageBuilder>>(
         m, "CefSharedProcessMessageBuilder", py::buffer_protocol())
         .def_buffer(CefPyBufferOf(
             &CefSharedProcessMessageBuilder::Memory,

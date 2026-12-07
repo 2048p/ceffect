@@ -30,7 +30,8 @@ BindCefScheme(py::module_& m)
     // Lent for the call, like a CefRawPtr.
     py::class_<
         CefSchemeRegistrar,
-        std::unique_ptr<CefSchemeRegistrar, py::nodelete>>(m, "CefSchemeRegistrar")
+        std::unique_ptr<CefSchemeRegistrar, py::nodelete>>(
+        m, "CefSchemeRegistrar")
         .def("AddCustomScheme", &CefSchemeRegistrar::AddCustomScheme);
 
     py::class_<
