@@ -16,16 +16,33 @@ class SendHandler(cef.CefV8Handler):
         retval: cef.CefRefPtr[cef.CefV8Value],
         exception: cef.CefString,
     ) -> bool:
-        context = cef.CefV8Context.GetCurrentContext()
-        frame = context.GetFrame() if context else None
-        message = cef.CefProcessMessage.Create(kCommandMessage)
-        arguments_list = message.GetArgumentList() if message else None
-
         if len(arguments) != 1 or not arguments[0].IsString():
             exception.value = 'sendToPython() takes a JSON string'
-        elif frame and message and arguments_list:
-            arguments_list.SetString(0, arguments[0].GetStringValue())
-            frame.SendProcessMessage(cef.PID_BROWSER, message)
+
+            return True
+
+        context = cef.CefV8Context.GetCurrentContext()
+
+        if not context:
+            return True
+
+        frame = context.GetFrame()
+
+        if not frame:
+            return True
+
+        message = cef.CefProcessMessage.Create(kCommandMessage)
+
+        if not message:
+            return True
+
+        message_arguments = message.GetArgumentList()
+
+        if not message_arguments:
+            return True
+
+        message_arguments.SetString(0, arguments[0].GetStringValue())
+        frame.SendProcessMessage(cef.PID_BROWSER, message)
         return True
 
 
@@ -38,10 +55,19 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
         return self
 
     # CefRenderProcessHandler methods:
-    def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
-        function = cef.CefV8Value.CreateFunction('sendToPython', SendHandler())
-        if global_object := context.GetGlobal():
-            global_object.SetValue('sendToPython', function, cef.V8_PROPERTY_ATTRIBUTE_READONLY)
+    def OnContextCreated(
+        self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context
+    ) -> None:
+        global_object = context.GetGlobal()
+
+        if not global_object:
+            return
+
+        global_object.SetValue(
+            'sendToPython',
+            cef.CefV8Value.CreateFunction('sendToPython', SendHandler()),
+            cef.V8_PROPERTY_ATTRIBUTE_READONLY,
+        )
 
 
 def CreateRendererProcessApp() -> cef.CefApp | None:
