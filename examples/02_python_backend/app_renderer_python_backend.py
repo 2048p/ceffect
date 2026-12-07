@@ -41,10 +41,9 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
         source_process: cef.cef_process_id_t,
         message: cef.CefProcessMessage,
     ) -> bool:
-        if not self.message_router:
-            return False
-
-        return self.message_router.OnProcessMessageReceived(browser, frame, source_process, message)
+        return bool(self.message_router) and self.message_router.OnProcessMessageReceived(
+            browser, frame, source_process, message
+        )
 
 
 def CreateRendererProcessApp() -> cef.CefApp | None:

@@ -9,13 +9,12 @@ from .window_delegate_python_backend import WindowDelegate
 
 
 def GetDataURI(data: str, mime_type: str) -> str:
-    data_bytes = data.encode()
-
+    encoded = data.encode()
     return (
         'data:'
         + mime_type
         + ';base64,'
-        + cef.CefURIEncode(cef.CefBase64Encode(data_bytes, len(data_bytes)), False)
+        + cef.CefURIEncode(cef.CefBase64Encode(encoded, len(encoded)), False)
     )
 
 
@@ -30,7 +29,6 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
     # CefBrowserProcessHandler methods:
     def OnContextInitialized(self) -> None:
         html = resource_util.GetResourceString('python_backend.html')
-
         assert html
         cef.CefWindow.CreateTopLevelWindow(
             WindowDelegate(

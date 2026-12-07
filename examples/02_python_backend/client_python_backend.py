@@ -17,7 +17,6 @@ EXPOSED: dict[str, Callable[..., object]] = {}
 
 def expose(function: Callable[..., object]) -> Callable[..., object]:
     EXPOSED[function.__name__] = function
-
     return function
 
 
@@ -33,29 +32,23 @@ def system_info() -> dict[str, str]:
 @expose
 def list_directory(path: str) -> dict[str, object]:
     folder = Path(path).resolve()
-    child_entries = []
-
-    with os.scandir(folder) as folder_iterator:
-        for dir_entry in folder_iterator:
+    entries = []
+    with os.scandir(folder) as iterator:
+        for entry in iterator:
             try:
-                is_dir = dir_entry.is_dir()
-                byte_size = 0 if is_dir else dir_entry.stat().st_size
+                is_dir = entry.is_dir()
+                size = 0 if is_dir else entry.stat().st_size
             except OSError:
                 continue
-
-            child_entries.append({'name': dir_entry.name, 'is_dir': is_dir, 'size': byte_size})
-
-    child_entries.sort(
-        key=lambda child_entry: (not child_entry['is_dir'], str(child_entry['name']).lower())
-    )
-
-    return {'path': str(folder), 'parent': str(folder.parent), 'entries': child_entries}
+            entries.append({'name': entry.name, 'is_dir': is_dir, 'size': size})
+    entries.sort(key=lambda entry: (not entry['is_dir'], str(entry['name']).lower()))
+    return {'path': str(folder), 'parent': str(folder.parent), 'entries': entries}
 
 
 @expose
 def read_text(path: str) -> str:
-    with open(path, encoding='utf-8', errors='replace') as text_file:
-        return text_file.read(20000)
+    with open(path, encoding='utf-8', errors='replace') as file:
+        return file.read(20000)
 
 
 class QueryHandler(cef.CefMessageRouterBrowserSide.Handler):
@@ -80,21 +73,20 @@ class QueryHandler(cef.CefMessageRouterBrowserSide.Handler):
             return False
 
         query = json.loads(request)
-        function_name, function_args = query['name'], query.get('args', [])
+        name, args = query['name'], query.get('args', [])
 
-        if function_name == 'clock' and persistent:
+        if name == 'clock' and persistent:
             self.clocks[query_id] = callback
-
             self.Tick(query_id)
             return True
 
-        if function_name not in EXPOSED:
+        if name not in EXPOSED:
             return False
 
         # Callback methods can be executed on any browser process thread.
         def Run() -> None:
             try:
-                callback.Success(json.dumps(EXPOSED[function_name](*function_args)))
+                callback.Success(json.dumps(EXPOSED[name](*args)))
             except Exception as error:
                 callback.Failure(1, f'{type(error).__name__}: {error}')
 
@@ -126,7 +118,6 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         self.message_router: cef.CefMessageRouterBrowserSide | None = (
             cef.CefMessageRouterBrowserSide.Create(cef.CefMessageRouterConfig())
         )
-
         self.message_router.AddHandler(self.handler, False)
 
     def GetDisplayHandler(self) -> cef.CefDisplayHandler:
@@ -146,10 +137,9 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         source_process: cef.cef_process_id_t,
         message: cef.CefProcessMessage,
     ) -> bool:
-        if not self.message_router:
-            return False
-
-        return self.message_router.OnProcessMessageReceived(browser, frame, source_process, message)
+        return bool(self.message_router) and self.message_router.OnProcessMessageReceived(
+            browser, frame, source_process, message
+        )
 
     def OnBeforeBrowse(
         self,
@@ -159,10 +149,8 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         user_gesture: bool,
         is_redirect: bool,
     ) -> bool:
-        if not self.message_router:
-            return False
-
-        self.message_router.OnBeforeBrowse(browser, frame)
+        if self.message_router:
+            self.message_router.OnBeforeBrowse(browser, frame)
         return False
 
     def OnRenderProcessTerminated(
@@ -178,14 +166,9 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         self.message_router.OnRenderProcessTerminated(browser)
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
-        browser_view = cef.CefBrowserView.GetForBrowser(browser)
-
-        if not browser_view:
-            return
-
-        window = browser_view.GetWindow()
-
-        if not window:
+        if not (browser_view := cef.CefBrowserView.GetForBrowser(browser)) or not (
+            window := browser_view.GetWindow()
+        ):
             return
 
         window.SetTitle(title)
@@ -194,7 +177,6 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         if self.message_router:
             self.message_router.OnBeforeClose(browser)
             self.message_router.RemoveHandler(self.handler)
-
             self.message_router = None
 
         # Let calls still running finish, their answers go nowhere.
