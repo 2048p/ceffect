@@ -16,12 +16,29 @@ class WidgetHandler(cef.CefV8Handler):
         exception: cef.CefString,
     ) -> bool:
         context = cef.CefV8Context.GetCurrentContext()
-        frame = context.GetFrame() if context else None
+
+        if not context:
+            return True
+
+        frame = context.GetFrame()
+
+        if not frame:
+            return True
+
         message = cef.CefProcessMessage.Create(name)
-        if frame and message and (message_arguments := message.GetArgumentList()):
-            if arguments:
-                message_arguments.SetBool(0, arguments[0].GetBoolValue())
-            frame.SendProcessMessage(cef.PID_BROWSER, message)
+
+        if not message:
+            return True
+
+        message_arguments = message.GetArgumentList()
+
+        if not message_arguments:
+            return True
+
+        if arguments:
+            message_arguments.SetBool(0, arguments[0].GetBoolValue())
+
+        frame.SendProcessMessage(cef.PID_BROWSER, message)
         return True
 
 
@@ -34,14 +51,28 @@ class RendererApp(cef.CefApp, cef.CefRenderProcessHandler):
         return self
 
     # CefRenderProcessHandler methods:
-    def OnContextCreated(self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context) -> None:
-        handler = WidgetHandler()
+    def OnContextCreated(
+        self, browser: cef.CefBrowser, frame: cef.CefFrame, context: cef.CefV8Context
+    ) -> None:
         widget = cef.CefV8Value.CreateObject(None, None)
-        global_object = context.GetGlobal()
-        if not widget or not global_object:
+
+        if not widget:
             return
-        for name in ('drag', 'pin', 'close'):
-            widget.SetValue(name, cef.CefV8Value.CreateFunction(name, handler), cef.V8_PROPERTY_ATTRIBUTE_READONLY)
+
+        global_object = context.GetGlobal()
+
+        if not global_object:
+            return
+
+        handler = WidgetHandler()
+
+        for function_name in ('drag', 'pin', 'close'):
+            widget.SetValue(
+                function_name,
+                cef.CefV8Value.CreateFunction(function_name, handler),
+                cef.V8_PROPERTY_ATTRIBUTE_READONLY,
+            )
+
         global_object.SetValue('widget', widget, cef.V8_PROPERTY_ATTRIBUTE_READONLY)
 
 

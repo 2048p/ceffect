@@ -25,20 +25,30 @@ class BrowserApp(cef.CefApp, cef.CefBrowserProcessHandler):
         widget = Widget()
 
         window_info = cef.CefWindowInfo()
+
         if sys.platform == 'win32':
             window_info.SetAsWindowless(widget.hwnd)
         else:
             window_info.SetAsWindowless(widget.window)
 
         # Transparent where the page is, the desktop shows through.
-        settings = cef.CefBrowserSettings()
-        settings.windowless_frame_rate = 60
-        settings.background_color = 0
+        browser_settings = cef.CefBrowserSettings()
+
+        browser_settings.windowless_frame_rate = 60
+        browser_settings.background_color = 0
 
         html = resource_util.GetResourceString('desktop_widget.html')
+
         assert html
-        url = 'data:text/html;base64,' + cef.CefURIEncode(cef.CefBase64Encode(html, len(html)), False)
-        cef.CefBrowserHost.CreateBrowser(window_info, widget, url, settings, None, None)
+        cef.CefBrowserHost.CreateBrowser(
+            window_info,
+            widget,
+            'data:text/html;base64,'
+            + cef.CefURIEncode(cef.CefBase64Encode(html, len(html)), False),
+            browser_settings,
+            None,
+            None,
+        )
 
 
 def CreateBrowserProcessApp() -> cef.CefApp | None:

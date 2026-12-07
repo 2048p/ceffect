@@ -14,9 +14,11 @@ libglib = ctypes.CDLL('libglib-2.0.so.0')
 
 
 def Function(library: ctypes.CDLL, name: str, restype: Any, *argtypes: Any) -> Callable[..., Any]:
-    function = getattr(library, name)
-    function.restype, function.argtypes = restype, argtypes
-    return function
+    library_function = getattr(library, name)
+
+    library_function.restype, library_function.argtypes = restype, argtypes
+
+    return library_function
 
 
 class XVisualInfo(ctypes.Structure):
@@ -57,9 +59,30 @@ class XSetWindowAttributes(ctypes.Structure):
 class XSizeHints(ctypes.Structure):
     _fields_ = [
         ('flags', ctypes.c_long),
-        *[(name, ctypes.c_int) for name in ('x', 'y', 'width', 'height', 'min_width', 'min_height', 'max_width')],
-        *[(name, ctypes.c_int) for name in ('max_height', 'width_inc', 'height_inc', 'min_aspect_x', 'min_aspect_y')],
-        *[(name, ctypes.c_int) for name in ('max_aspect_x', 'max_aspect_y', 'base_width', 'base_height', 'win_gravity')],
+        *[
+            (field_name, ctypes.c_int)
+            for field_name in ('x', 'y', 'width', 'height', 'min_width', 'min_height', 'max_width')
+        ],
+        *[
+            (field_name, ctypes.c_int)
+            for field_name in (
+                'max_height',
+                'width_inc',
+                'height_inc',
+                'min_aspect_x',
+                'min_aspect_y',
+            )
+        ],
+        *[
+            (field_name, ctypes.c_int)
+            for field_name in (
+                'max_aspect_x',
+                'max_aspect_y',
+                'base_width',
+                'base_height',
+                'win_gravity',
+            )
+        ],
     ]
 
 
@@ -82,15 +105,33 @@ kPointer = [
 
 
 class XButtonEvent(ctypes.Structure):
-    _fields_ = [*kHeader, *kPointer, ('state', ctypes.c_uint), ('button', ctypes.c_uint), ('same_screen', ctypes.c_int)]
+    _fields_ = [
+        *kHeader,
+        *kPointer,
+        ('state', ctypes.c_uint),
+        ('button', ctypes.c_uint),
+        ('same_screen', ctypes.c_int),
+    ]
 
 
 class XKeyEvent(ctypes.Structure):
-    _fields_ = [*kHeader, *kPointer, ('state', ctypes.c_uint), ('keycode', ctypes.c_uint), ('same_screen', ctypes.c_int)]
+    _fields_ = [
+        *kHeader,
+        *kPointer,
+        ('state', ctypes.c_uint),
+        ('keycode', ctypes.c_uint),
+        ('same_screen', ctypes.c_int),
+    ]
 
 
 class XMotionEvent(ctypes.Structure):
-    _fields_ = [*kHeader, *kPointer, ('state', ctypes.c_uint), ('is_hint', ctypes.c_char), ('same_screen', ctypes.c_int)]
+    _fields_ = [
+        *kHeader,
+        *kPointer,
+        ('state', ctypes.c_uint),
+        ('is_hint', ctypes.c_char),
+        ('same_screen', ctypes.c_int),
+    ]
 
 
 class XCrossingEvent(ctypes.Structure):
@@ -106,7 +147,12 @@ class XCrossingEvent(ctypes.Structure):
 
 
 class XClientMessageEvent(ctypes.Structure):
-    _fields_ = [*kHeader, ('message_type', ctypes.c_ulong), ('format', ctypes.c_int), ('data', ctypes.c_long * 5)]
+    _fields_ = [
+        *kHeader,
+        ('message_type', ctypes.c_ulong),
+        ('format', ctypes.c_int),
+        ('data', ctypes.c_long * 5),
+    ]
 
 
 class XEvent(ctypes.Union):
