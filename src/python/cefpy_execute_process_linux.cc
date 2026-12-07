@@ -19,19 +19,24 @@ GetStackCanary()
     return stack_canary;
 }
 
-static void
-FlushPythonStreams()
+[[noreturn]] static void
+ExitChildProcess(int exit_code)
 {
     for (const char* stream_name : {"stdout", "stderr"})
     {
         PyObject* stream = PySys_GetObject(stream_name);
 
-        if (!stream || stream == Py_None)
+        if (!stream)
+            continue;
+
+        if (stream == Py_None)
             continue;
 
         Py_XDECREF(PyObject_CallMethod(stream, "flush", nullptr));
         PyErr_Clear();
     }
+
+    _exit(exit_code);
 }
 
 // The zygote and its children can come back with a stack canary of their
@@ -49,11 +54,11 @@ CefPyExecuteProcess(const CefMainArgs&  args,
     exit_code = CefExecuteProcess(args, application, windows_sandbox_info);
     Py_END_ALLOW_THREADS
 
-    if (getpid() != calling_process || GetStackCanary() != stack_canary)
-    {
-        FlushPythonStreams();
-        _exit(exit_code);
-    }
+    if (getpid() != calling_process)
+        ExitChildProcess(exit_code);
+
+    if (GetStackCanary() != stack_canary)
+        ExitChildProcess(exit_code);
 
     return exit_code;
 }
