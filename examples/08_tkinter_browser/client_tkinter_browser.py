@@ -28,8 +28,10 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
 
     # On CEF's UI thread, everything for tkinter goes through ui.Queue.
     def OnAddressChange(self, browser: cef.CefBrowser, frame: cef.CefFrame, url: str) -> None:
-        if frame.IsMain():
-            self.ui.Queue(self.ui.SetAddress, url)
+        if not frame.IsMain():
+            return
+
+        self.ui.Queue(self.ui.SetAddress, url)
 
     def OnTitleChange(self, browser: cef.CefBrowser, title: str) -> None:
         self.ui.Queue(self.ui.root.title, title)
@@ -40,7 +42,9 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
     def OnLoadingProgressChange(self, browser: cef.CefBrowser, progress: float) -> None:
         self.ui.Queue(self.ui.progress.set, progress * 100)
 
-    def OnLoadingStateChange(self, browser: cef.CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool) -> None:
+    def OnLoadingStateChange(
+        self, browser: cef.CefBrowser, isLoading: bool, canGoBack: bool, canGoForward: bool
+    ) -> None:
         self.ui.Queue(self.ui.SetNavigation, isLoading, canGoBack, canGoForward)
 
     def OnAfterCreated(self, browser: cef.CefBrowser) -> None:
@@ -51,11 +55,14 @@ class Client(cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.C
         # a close notification (WM_CLOSE) and that one is let through, on X11 CEF
         # only destroys its own window and OnBeforeClose() closes tkinter's.
         self.ui.closing = True
+
         return False
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         # Nothing else touches the browser, on Windows tkinter is gone by now.
         self.ui.browser = None
+
         if sys.platform != 'win32':
             self.ui.Queue(self.ui.OnClose)
+
         self.ui.closed.set()
