@@ -31,7 +31,12 @@ class CefSchemeHandlerFactory:
 
     def __init__(self, /) -> None: ...
     def Create(
-        self, browser: CefBrowser | None, frame: CefFrame | None, scheme_name: str, request: CefRequest, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        scheme_name: str,
+        request: CefRequest,
+        /,
     ) -> CefResourceHandler | None:
         """
         Return a new resource handler instance to handle the request or an empty
@@ -42,7 +47,9 @@ class CefSchemeHandlerFactory:
         object passed to this method cannot be modified.
         """
 
-def CefRegisterSchemeHandlerFactory(scheme_name: str, domain_name: str, factory: CefSchemeHandlerFactory | None, /) -> bool:
+def CefRegisterSchemeHandlerFactory(
+    scheme_name: str, domain_name: str, factory: CefSchemeHandlerFactory | None, /
+) -> bool:
     """
     Register a scheme handler factory with the global request context. An empty
     |domain_name| value for a standard scheme will cause the factory to match

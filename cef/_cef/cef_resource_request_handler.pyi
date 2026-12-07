@@ -37,7 +37,12 @@ class CefResourceRequestHandler:
         """
 
     def OnBeforeResourceLoad(
-        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, callback: CefCallback, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        callback: CefCallback,
+        /,
     ) -> cef_return_value_t:
         """
         Called on the IO thread before a resource request is loaded. The |browser|
@@ -84,7 +89,12 @@ class CefResourceRequestHandler:
         """
 
     def OnResourceResponse(
-        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, response: CefResponse, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        response: CefResponse,
+        /,
     ) -> bool:
         """
         Called on the IO thread when a resource response is received. The
@@ -101,7 +111,12 @@ class CefResourceRequestHandler:
         """
 
     def GetResourceResponseFilter(
-        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, response: CefResponse, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        response: CefResponse,
+        /,
     ) -> CefResponseFilter | None:
         """
         Called on the IO thread to optionally filter resource response content.
@@ -139,7 +154,12 @@ class CefResourceRequestHandler:
         """
 
     def OnProtocolExecution(
-        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, allow_os_execution: ctypes.c_bool, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        allow_os_execution: ctypes.c_bool,
+        /,
     ) -> None:
         """
         Called on the IO thread to handle requests for URLs with an unknown
@@ -161,7 +181,12 @@ class CefCookieAccessFilter:
 
     def __init__(self, /) -> None: ...
     def CanSendCookie(
-        self, browser: CefBrowser | None, frame: CefFrame | None, request: CefRequest, cookie: CefCookie, /
+        self,
+        browser: CefBrowser | None,
+        frame: CefFrame | None,
+        request: CefRequest,
+        cookie: CefCookie,
+        /,
     ) -> bool:
         """
         Called on the IO thread before a resource request is sent. The |browser|

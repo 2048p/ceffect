@@ -22,7 +22,10 @@ class CefURLRequest:
     ErrorCode: TypeAlias = cef_errorcode_t
     @staticmethod
     def Create(
-        request: CefRequest | None, client: CefURLRequestClient | None, request_context: CefRequestContext | None, /
+        request: CefRequest | None,
+        client: CefURLRequestClient | None,
+        request_context: CefRequestContext | None,
+        /,
     ) -> CefURLRequest | None:
         """
         Create a new URL request that is not associated with a specific browser or
@@ -118,7 +121,14 @@ class CefURLRequestClient:
         """
 
     def GetAuthCredentials(
-        self, isProxy: bool, host: str, port: int, realm: str, scheme: str, callback: CefAuthCallback, /
+        self,
+        isProxy: bool,
+        host: str,
+        port: int,
+        realm: str,
+        scheme: str,
+        callback: CefAuthCallback,
+        /,
     ) -> bool:
         """
         Called on the IO thread when the browser needs credentials from the user.

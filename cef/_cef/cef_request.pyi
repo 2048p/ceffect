@@ -5,7 +5,12 @@ from typing import TypeAlias
 
 from typing_extensions import Buffer
 
-from .internal.cef_types import cef_postdataelement_type_t, cef_referrer_policy_t, cef_resource_type_t, cef_transition_type_t
+from .internal.cef_types import (
+    cef_postdataelement_type_t,
+    cef_referrer_policy_t,
+    cef_resource_type_t,
+    cef_transition_type_t,
+)
 
 class CefRequest:
     """
@@ -103,7 +108,14 @@ class CefRequest:
         using this method.
         """
 
-    def Set(self, url: str, method: str, postData: CefPostData | None, headerMap: list[tuple[str, str]], /) -> None:
+    def Set(
+        self,
+        url: str,
+        method: str,
+        postData: CefPostData | None,
+        headerMap: list[tuple[str, str]],
+        /,
+    ) -> None:
         """
         Set all values at one time.
         """
