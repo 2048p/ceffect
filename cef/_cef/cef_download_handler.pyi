@@ -71,7 +71,11 @@ class CefDownloadHandler:
         """
 
     def OnDownloadUpdated(
-        self, browser: CefBrowser, download_item: CefDownloadItem, callback: CefDownloadItemCallback, /
+        self,
+        browser: CefBrowser,
+        download_item: CefDownloadItem,
+        callback: CefDownloadItemCallback,
+        /,
     ) -> None:
         """
         Called when a download's status or progress information has been updated.

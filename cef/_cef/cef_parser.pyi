@@ -36,7 +36,9 @@ def CefURIEncode(text: str, use_plus: bool, /) -> str:
     result is basically the same as encodeURIComponent in Javacript.
     """
 
-def CefURIDecode(text: str, convert_to_utf8: bool, unescape_rule: cef_uri_unescape_rule_t, /) -> str:
+def CefURIDecode(
+    text: str, convert_to_utf8: bool, unescape_rule: cef_uri_unescape_rule_t, /
+) -> str:
     """
     Unescapes |text| and returns the result. Unescaping consists of looking for
     the exact pattern "%XX" where each X is a hex digit and converting to the
