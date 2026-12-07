@@ -27,27 +27,28 @@ class MessageHandler(cef.CefMessageRouterBrowserSide.Handler):
         callback: cef.CefMessageRouterBrowserSide.Callback,
     ) -> bool:
         # Only handle messages from the startup URL.
-        url = frame.GetURL()
-        if not url.startswith(self.startup_url):
+        if not frame.GetURL().startswith(self.startup_url):
             return False
 
         # Binary requests go to the other OnQuery() overload, which C++ leaves as is.
         if not isinstance(request, str):
             return False
 
-        message_name = request
-        if message_name.startswith(kTestMessageName):
-            # Reverse the string and return.
-            result = message_name[len(kTestMessageName) + 1 :]
-            callback.Success(result[::-1])
-            return True
+        if not request.startswith(kTestMessageName):
+            return False
 
-        return False
+        # Reverse the string and return.
+        callback.Success(request[len(kTestMessageName) + 1 :][::-1])
+        return True
 
 
 # Implementation of client handlers.
 class Client(
-    cef.CefClient, cef.CefDisplayHandler, cef.CefLifeSpanHandler, cef.CefRequestHandler, cef.CefResourceRequestHandler
+    cef.CefClient,
+    cef.CefDisplayHandler,
+    cef.CefLifeSpanHandler,
+    cef.CefRequestHandler,
+    cef.CefResourceRequestHandler,
 ):
     def __init__(self, startup_url: str) -> None:
         cef.CefClient.__init__(self)
@@ -98,11 +99,13 @@ class Client(
 
         if not self.message_router:
             # Create the browser-side router for query handling.
-            config = cef.CefMessageRouterConfig()
-            self.message_router = cef.CefMessageRouterBrowserSide.Create(config)
+            self.message_router = cef.CefMessageRouterBrowserSide.Create(
+                cef.CefMessageRouterConfig()
+            )
 
             # Register handlers with the router.
             self.message_handler = MessageHandler(self.startup_url)
+
             self.message_router.AddHandler(self.message_handler, False)
 
         self.browser_ct += 1
@@ -116,12 +119,15 @@ class Client(
 
     def OnBeforeClose(self, browser: cef.CefBrowser) -> None:
         assert cef.CefCurrentlyOn(cef.TID_UI)
-        assert self.message_router and self.message_handler
+        assert self.message_router
+        assert self.message_handler
 
         self.browser_ct -= 1
+
         if self.browser_ct == 0:
             # Free the router when the last browser is closed.
             self.message_router.RemoveHandler(self.message_handler)
+
             self.message_handler = None
             self.message_router = None
 
@@ -130,7 +136,12 @@ class Client(
 
     # CefRequestHandler methods:
     def OnBeforeBrowse(
-        self, browser: cef.CefBrowser, frame: cef.CefFrame, request: cef.CefRequest, user_gesture: bool, is_redirect: bool
+        self,
+        browser: cef.CefBrowser,
+        frame: cef.CefFrame,
+        request: cef.CefRequest,
+        user_gesture: bool,
+        is_redirect: bool,
     ) -> bool:
         assert cef.CefCurrentlyOn(cef.TID_UI)
         assert self.message_router
@@ -149,10 +160,15 @@ class Client(
         disable_default_handling: ctypes.c_bool,
     ) -> cef.CefResourceRequestHandler:
         assert cef.CefCurrentlyOn(cef.TID_IO)
+
         return self
 
     def OnRenderProcessTerminated(
-        self, browser: cef.CefBrowser, status: cef.cef_termination_status_t, error_code: int, error_string: str
+        self,
+        browser: cef.CefBrowser,
+        status: cef.cef_termination_status_t,
+        error_code: int,
+        error_string: str,
     ) -> None:
         assert cef.CefCurrentlyOn(cef.TID_UI)
         assert self.message_router
@@ -165,14 +181,13 @@ class Client(
     ) -> cef.CefResourceHandler | None:
         assert cef.CefCurrentlyOn(cef.TID_IO)
 
-        url = request.GetURL()
-
         # This is a minimal implementation of resource loading. For more complex
         # usage (multiple files, zip archives, custom handlers, etc.) you might want
         # to use CefResourceManager. See the "resource_manager" target for an
         # example implementation.
-        resource_path = resource_util.GetResourcePath(url)
-        if resource_path is not None:
-            return resource_util.GetResourceHandler(resource_path)
+        resource_path = resource_util.GetResourcePath(request.GetURL())
 
-        return None
+        if not resource_path:
+            return None
+
+        return resource_util.GetResourceHandler(resource_path)
