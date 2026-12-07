@@ -18,10 +18,10 @@ __version__ = '0.1.0a'
 import sys
 from typing import Literal, NamedTuple
 
-from . import installations
+from .installer import Installer
 
 if sys.argv[0] != '-m':
-    installations.PlatformInstallation.in_package().raise_if_missing()
+    Installer.for_this_platform().raise_if_missing()
     from ._cef import *
 
 
