@@ -20,7 +20,7 @@
 // A reference to a Python object, released when it goes out of scope.
 using ScopedPyObject = std::unique_ptr<
     PyObject,
-    decltype([](PyObject* object) { Py_DECREF(object); })>;
+    decltype([](PyObject* python_object) { Py_DECREF(python_object); })>;
 
 // The process that launched this one, the browser process.
 static DWORD
@@ -39,10 +39,10 @@ GetParentProcessId()
 }
 
 static std::wstring
-ReadSharedEnvironment(DWORD browser)
+ReadSharedEnvironment(DWORD browser_process_id)
 {
-    HANDLE file = CreateFileW(
-        GetSharedEnvironmentPath(browser).c_str(),
+    HANDLE environment_file = CreateFileW(
+        GetSharedEnvironmentPath(browser_process_id).c_str(),
         GENERIC_READ,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         nullptr,
@@ -50,21 +50,22 @@ ReadSharedEnvironment(DWORD browser)
         0,
         nullptr);
 
-    if (file == INVALID_HANDLE_VALUE)
+    if (environment_file == INVALID_HANDLE_VALUE)
         return {};
 
     std::wstring environment(65536, L'\0');
-    DWORD        read = 0;
+    DWORD        read_bytes = 0;
 
     ReadFile(
-        file,
+        environment_file,
         environment.data(),
         static_cast<DWORD>(environment.size() * sizeof(wchar_t)),
-        &read,
+        &read_bytes,
         nullptr);
 
-    CloseHandle(file);
-    environment.resize(read / sizeof(wchar_t));
+    CloseHandle(environment_file);
+    environment.resize(read_bytes / sizeof(wchar_t));
+
     return environment;
 }
 
@@ -73,14 +74,17 @@ ReadSharedEnvironment(DWORD browser)
 static void
 LoadSharedEnvironment()
 {
-    for (const std::wstring& variable : Split(ReadSharedEnvironment(GetParentProcessId()), L'\0'))
+    for (const std::wstring& name_value :
+         Split(ReadSharedEnvironment(GetParentProcessId()), L'\0'))
     {
-        size_t separator = variable.find(L'=');
+        size_t separator_index = name_value.find(L'=');
 
-        if (separator != std::wstring::npos)
-            SetEnvironmentVariableW(
-                variable.substr(0, separator).c_str(),
-                variable.c_str() + separator + 1);
+        if (separator_index == std::wstring::npos)
+            continue;
+
+        SetEnvironmentVariableW(
+            name_value.substr(0, separator_index).c_str(),
+            name_value.c_str() + separator_index + 1);
     }
 }
 
@@ -88,12 +92,14 @@ LoadSharedEnvironment()
 static std::vector<std::wstring>
 GetArguments()
 {
-    int     count     = 0;
-    LPWSTR* arguments = CommandLineToArgvW(GetCommandLineW(), &count);
+    int     argc = 0;
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
 
-    std::vector<std::wstring> result(arguments, arguments + count);
-    LocalFree(arguments);
-    return result;
+    std::vector<std::wstring> command_line_arguments(argv, argv + argc);
+
+    LocalFree(argv);
+
+    return command_line_arguments;
 }
 
 void*
