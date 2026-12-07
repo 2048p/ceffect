@@ -1,7 +1,7 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
-#include "python/lent_memory.h"
+#include "python/cefpy_lent_memory.h"
 
 #include <pybind11/gil_safe_call_once.h>
 

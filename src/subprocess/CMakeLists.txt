@@ -3,4 +3,4 @@
 
 # CEF launches this for its renderer, GPU... processes, otherwise it would
 # launch python.exe again.
-include(subprocess_${CEF_OS}.cmake)
+include(cefpy_subprocess_${CEF_OS}.cmake)

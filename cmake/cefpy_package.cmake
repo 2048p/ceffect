@@ -16,6 +16,6 @@ if(CEF_BUNDLE)
     install(PROGRAMS  ${CEF_PROGRAMS}        DESTINATION cef)
     install(DIRECTORY "${CEF_RESOURCE_DIR}/" DESTINATION cef)
 
-    configure_file("${CMAKE_CURRENT_LIST_DIR}/strip.cmake.in" strip.cmake @ONLY)
-    install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/strip.cmake")
+    configure_file("${CMAKE_CURRENT_LIST_DIR}/cefpy_strip.cmake.in" cefpy_strip.cmake @ONLY)
+    install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/cefpy_strip.cmake")
 endif()

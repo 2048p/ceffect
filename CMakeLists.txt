@@ -13,8 +13,8 @@ else()
     set(CEF_OS "linux")
 endif()
 
-include(cmake/${CEF_OS}.cmake)
-include(cmake/cef.cmake)
+include(cmake/cefpy_${CEF_OS}.cmake)
+include(cmake/cefpy_cef.cmake)
 
 find_package(Python REQUIRED COMPONENTS ${CEF_PYTHON_COMPONENTS})
 find_package(pybind11 CONFIG REQUIRED)
@@ -22,4 +22,4 @@ find_package(pybind11 CONFIG REQUIRED)
 add_subdirectory(src)
 add_subdirectory(src/subprocess)
 
-include(cmake/package.cmake)
+include(cmake/cefpy_package.cmake)

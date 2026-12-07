@@ -1,7 +1,7 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
-#include "python/stderr.h"
+#include "python/cefpy_stderr.h"
 
 #include <windows.h>
 
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "subprocess/environment_win.h"
+#include "subprocess/cefpy_environment_win.h"
 
 namespace py = pybind11;
 

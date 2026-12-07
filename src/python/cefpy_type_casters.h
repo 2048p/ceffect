@@ -14,7 +14,7 @@
 #include "include/base/cef_bind.h"
 #include "include/base/cef_callback.h"
 #include "include/cef_base.h"
-#include "python/call.h"
+#include "python/cefpy_call.h"
 
 PYBIND11_DECLARE_HOLDER_TYPE(T, CefRefPtr<T>, true);
 

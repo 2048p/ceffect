@@ -28,7 +28,7 @@ jobs:
       # CEF's headers at the commit in CEF_VERSION, ...+g<commit>+chromium-...
       - name: Get CEF's headers
         run: |
-          commit="$(grep -o '+g[0-9a-f]*' cmake/cef.cmake | head -1 | cut -c3-)"
+          commit="$(grep -o '+g[0-9a-f]*' cmake/cefpy_cef.cmake | head -1 | cut -c3-)"
           git clone --quiet --filter=blob:none --no-checkout https://github.com/chromiumembedded/cef cef-source
           git -C cef-source sparse-checkout set include
           git -C cef-source checkout --quiet "$commit"

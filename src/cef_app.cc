@@ -1,11 +1,11 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
-#include "cef_python.h"
+#include "cefpy.h"
 
 #include "include/cef_app.h"
-#include "python/execute_process.h"
-#include "python/shutdown_checker.h"
+#include "python/cefpy_execute_process.h"
+#include "python/cefpy_shutdown_checker.h"
 
 class CefAppPyToCpp : public CefPyToCppRefCounted<CefApp>
 {

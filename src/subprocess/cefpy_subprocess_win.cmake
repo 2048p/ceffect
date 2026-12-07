@@ -3,7 +3,7 @@
 
 # CEF's sandbox only runs with its bootstrap.exe as the executable, every
 # process runs this DLL through it, like a C++ app built with USE_SANDBOX.
-add_library(ceffect SHARED subprocess.cc subprocess_win.cc)
+add_library(ceffect SHARED cefpy_subprocess.cc cefpy_subprocess_win.cc)
 
 SET_LIBRARY_TARGET_PROPERTIES(ceffect)
 

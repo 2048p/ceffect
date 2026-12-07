@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <utility>
 
-#include "python/lent_memory.h"
+#include "python/cefpy_lent_memory.h"
 
 // Raised once lent memory is given back with a view of it still alive.
 inline void
