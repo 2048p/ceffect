@@ -42,29 +42,33 @@ namespace pybind11::detail
         bool
         load(handle source, bool)
         {
-            Py_ssize_t length;
-            wchar_t*   data = PyUnicode_AsWideCharString(source.ptr(), &length);
+            Py_ssize_t wide_length;
+            wchar_t*   wide_string = PyUnicode_AsWideCharString(
+                source.ptr(),
+                &wide_length);
 
-            if (!data)
+            if (!wide_string)
             {
                 PyErr_Clear();
                 return false;
             }
 
-            value.FromWString(data, length);
-            PyMem_Free(data);
+            value.FromWString(wide_string, wide_length);
+            PyMem_Free(wide_string);
+
             return true;
         }
 
         static handle
         cast(const CefString& source, return_value_policy, handle)
         {
-            int order = -1;
+            int byte_order = -1;
+
             return PyUnicode_DecodeUTF16(
                 reinterpret_cast<const char*>(source.c_str()),
                 source.length() * 2,
                 "surrogatepass",
-                &order);
+                &byte_order);
         }
     };
 
@@ -94,29 +98,33 @@ namespace pybind11::detail
                 return false;
 
             // CEF destroys callbacks on any thread.
-            std::shared_ptr<object> function(
-                new object(reinterpret_borrow<object>(source)),
-                [](object* function)
-                {
-                    gil_scoped_acquire gil;
-                    delete function;
-                });
-
             value = ::base::BindRepeating(
-                [](const std::shared_ptr<object>& function, Args... args) -> Return
+                [](
+                    const std::shared_ptr<object>& python_callable,
+                    Args... callback_arguments) -> Return
                 {
                     gil_scoped_acquire gil;
 
                     if constexpr (std::is_void_v<Return>)
-                        CefPyCall(*function, "callback", std::forward<Args>(args)...);
+                        CefPyCall(
+                            *python_callable,
+                            "callback",
+                            std::forward<Args>(callback_arguments)...);
                     else
                         return CefPyCall<Return>(
-                            *function,
+                            *python_callable,
                             "callback",
-                            std::forward<Args>(args)...)
+                            std::forward<Args>(callback_arguments)...)
                             .value_or(Return());
                 },
-                std::move(function));
+                std::shared_ptr<object>(
+                    new object(reinterpret_borrow<object>(source)),
+                    [](object* python_callable)
+                    {
+                        gil_scoped_acquire gil;
+
+                        delete python_callable;
+                    }));
 
             return true;
         }
@@ -128,9 +136,9 @@ namespace pybind11::detail
                 return none().release();
 
             return cpp_function(
-                [source](Args... args) -> Return
+                [source](Args... callback_arguments) -> Return
                 {
-                    return source.Run(std::forward<Args>(args)...);
+                    return source.Run(std::forward<Args>(callback_arguments)...);
                 })
                 .release();
         }
@@ -143,24 +151,29 @@ namespace pybind11::detail
         using Map  = std::multimap<Key, Value, Compare, Alloc>;
         using Pair = std::pair<Key, Value>;
 
-        PYBIND11_TYPE_CASTER(Map, const_name("list[") + make_caster<Pair>::name + const_name("]"));
+        PYBIND11_TYPE_CASTER(
+            Map,
+            const_name("list[") + make_caster<Pair>::name + const_name("]"));
 
         bool
         load(handle source, bool convert)
         {
-            if (!isinstance<sequence>(source) || isinstance<str>(source))
+            if (!isinstance<sequence>(source))
+                return false;
+
+            if (isinstance<str>(source))
                 return false;
 
             value.clear();
 
-            for (handle item : reinterpret_borrow<sequence>(source))
+            for (handle pair_object : reinterpret_borrow<sequence>(source))
             {
-                make_caster<Pair> pair;
+                make_caster<Pair> pair_caster;
 
-                if (!pair.load(item, convert))
+                if (!pair_caster.load(pair_object, convert))
                     return false;
 
-                value.insert(cast_op<Pair&&>(std::move(pair)));
+                value.insert(cast_op<Pair&&>(std::move(pair_caster)));
             }
 
             return true;
@@ -170,13 +183,13 @@ namespace pybind11::detail
         static handle
         cast(Source&& source, return_value_policy policy, handle parent)
         {
-            list result;
+            list pair_list;
 
-            for (const auto& pair : source)
-                result.append(reinterpret_steal<object>(
-                    make_caster<Pair>::cast(pair, policy, parent)));
+            for (const auto& map_entry : source)
+                pair_list.append(reinterpret_steal<object>(
+                    make_caster<Pair>::cast(map_entry, policy, parent)));
 
-            return result.release();
+            return pair_list.release();
         }
     };
 }
