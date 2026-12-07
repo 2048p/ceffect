@@ -4,4 +4,4 @@
 NAME = 'cef_binary_@CEF_VERSION@_@CEF_PLATFORM@'
 URL = '@CEF_URL@'
 SHA1 = '@CEF_SHA1@'
-FILES = '@CEF_FILE_NAMES@'.split()
+FILE_NAMES = '@CEF_FILE_NAMES@'.split()

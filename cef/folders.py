@@ -24,26 +24,31 @@ class Folder:
     def path_of(self, name: str) -> Path:
         return self.path / name
 
-    def files_named(self, names: Iterable[str]) -> list[Path]:
-        return [file_path for file_name in names for file_path in self.files_of(file_name)]
+    def file_paths_named(self, names: Iterable[str]) -> list[Path]:
+        file_paths: list[Path] = []
 
-    def files_of(self, name: str) -> list[Path]:
-        found_path = self.path_of(name)
+        for name in names:
+            file_paths += self.file_paths_of(name)
 
-        if found_path.is_dir():
-            return [file_path for file_path in found_path.rglob('*') if file_path.is_file()]
+        return file_paths
 
-        if not found_path.is_file():
+    def file_paths_of(self, name: str) -> list[Path]:
+        named_path = self.path_of(name)
+
+        if named_path.is_dir():
+            return [file_path for file_path in named_path.rglob('*') if file_path.is_file()]
+
+        if not named_path.is_file():
             return []
 
-        return [found_path]
+        return [named_path]
 
-    def move_in(self, other: Folder) -> None:
+    def move_contents_of(self, other: Folder) -> None:
         for moved_path in other.path.iterdir():
-            self.delete(moved_path.name)
+            self.delete_named(moved_path.name)
             moved_path.replace(self.path_of(moved_path.name))
 
-    def delete(self, name: str) -> None:
+    def delete_named(self, name: str) -> None:
         deleted_path = self.path_of(name)
 
         if not deleted_path.is_dir():
@@ -57,4 +62,4 @@ class PackageFolder(Folder):
     __slots__ = ()
 
     def __init__(self) -> None:
-        super().__init__(Path(_cef_binary.__file__).absolute().parent.parent)
+        super().__init__(Path(_cef_binary.__file__).absolute().parent)

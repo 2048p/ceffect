@@ -9,11 +9,11 @@ from collections.abc import Sequence
 from typing import ClassVar
 
 from . import __title__, __version__
-from .build import Installation
+from .installations import Installation
 
 __all__ = (
-    'Cli',
     'Command',
+    'CommandParser',
     'Install',
     'Uninstall',
 )
@@ -31,8 +31,8 @@ class Command(ABC):
         pass
 
     @staticmethod
-    def report(installation: Installation, state: str) -> None:
-        print(f'{installation.build.name} {state} {installation.folder.path}')
+    def print_state(installation: Installation, state: str) -> None:
+        print(f'{installation.distribution.name} {state} {installation.folder.path}')
 
 
 class Install(Command):
@@ -41,10 +41,10 @@ class Install(Command):
     __slots__ = ()
 
     def run(self, installation: Installation) -> None:
-        if not installation.installed:
+        if not installation.is_installed:
             installation.install()
 
-        self.report(installation, 'is in')
+        self.print_state(installation, 'is in')
 
 
 class Uninstall(Command):
@@ -54,10 +54,10 @@ class Uninstall(Command):
 
     def run(self, installation: Installation) -> None:
         installation.uninstall()
-        self.report(installation, 'was removed from')
+        self.print_state(installation, 'was removed from')
 
 
-class Cli(argparse.ArgumentParser):
+class CommandParser(argparse.ArgumentParser):
     """Tools for helping with ceffect."""
 
     commands: ClassVar[tuple[type[Command], ...]] = (Install, Uninstall)
@@ -74,11 +74,11 @@ class Cli(argparse.ArgumentParser):
             '-V',
             '--version',
             action='version',
-            version=f'{__title__} {__version__}, {installation.build.name}',
+            version=f'{__title__} {__version__}, {installation.distribution.name}',
         )
-        self.add_commands()
+        self.add_command_parsers()
 
-    def add_commands(self) -> None:
+    def add_command_parsers(self) -> None:
         subparsers = self.add_subparsers(required=True, parser_class=argparse.ArgumentParser)
 
         for command_class in self.commands:

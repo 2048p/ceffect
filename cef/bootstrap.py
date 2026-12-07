@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .build import PackageFolder
+from .folders import PackageFolder
 
 if sys.platform != 'win32':
     raise ImportError('cef.bootstrap only runs on Windows, where CEF has bootstrap.exe')
