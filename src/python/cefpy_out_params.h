@@ -9,7 +9,7 @@
 #include <type_traits>
 
 #include "include/cef_base.h"
-#include "python/type_casters.h"
+#include "python/cefpy_type_casters.h"
 
 namespace pybind11::detail
 {

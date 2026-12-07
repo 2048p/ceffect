@@ -1,7 +1,7 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
-#include "python/shutdown_checker.h"
+#include "python/cefpy_shutdown_checker.h"
 
 #include <pybind11/pybind11.h>
 

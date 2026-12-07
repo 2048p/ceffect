@@ -12,8 +12,8 @@
 #include <vector>
 
 #include "include/cef_base.h"
-#include "python/buffers.h"
-#include "python/out_params.h"
+#include "python/cefpy_buffers.h"
+#include "python/cefpy_out_params.h"
 
 template <class T>
 constexpr bool kIsCefPyWritable = std::is_arithmetic_v<T> && !std::is_const_v<T>;

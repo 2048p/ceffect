@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "cef_python.h"
+#include "cefpy.h"
 
 #include "include/views/cef_view.h"
 #include "include/views/cef_view_delegate.h"

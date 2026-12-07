@@ -8,8 +8,8 @@
 #include <atomic>
 #include <utility>
 
-#include "python/call.h"
-#include "python/type_casters.h"
+#include "python/cefpy_call.h"
+#include "python/cefpy_type_casters.h"
 
 // Calls Python's override of |name|, nothing when Python doesn't override it.
 template <class Return = void, class Self, class... Args>

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
-#include "subprocess.h"
+#include "cefpy_subprocess.h"
 
 #include <windows.h>
 #include <bcrypt.h>
@@ -15,7 +15,7 @@
 #include <vector>
 
 #include "include/cef_sandbox_win.h"
-#include "environment_win.h"
+#include "cefpy_environment_win.h"
 
 // A reference to a Python object, released when it goes out of scope.
 using ScopedPyObject = std::unique_ptr<

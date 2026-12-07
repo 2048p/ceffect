@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "include/cef_base.h"
-#include "python/type_casters.h"
+#include "python/cefpy_type_casters.h"
 
 // A CEF struct, with its C members as the C++ types CEF wraps them in.
 template <class T, class... Options>

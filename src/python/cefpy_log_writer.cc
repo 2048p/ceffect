@@ -1,7 +1,7 @@
 // Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 // governed by an MIT license that can be found in the LICENSE file.
 
-#include "python/log_writer.h"
+#include "python/cefpy_log_writer.h"
 
 #include "include/base/cef_logging.h"
 
