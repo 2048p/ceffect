@@ -32,15 +32,15 @@ def RunMain(main_args: cef.CefMainArgs, sandbox_info: 'CapsuleType | None') -> i
             app = app_factory.CreateOtherProcessApp()
 
     exit_code = cef.CefExecuteProcess(main_args, app, sandbox_info)
+
     if exit_code >= 0:
         return exit_code
 
-    arguments = [argument for argument in sys.argv[1:] if not argument.startswith('-')]
-    url = arguments[0] if arguments else 'https://www.python.org'
-    output = command_line.GetSwitchValue('out') or urllib.parse.urlsplit(url).hostname or 'page'
+    positional_arguments = [argument for argument in sys.argv[1:] if not argument.startswith('-')]
+    url = positional_arguments[0] if positional_arguments else 'https://www.python.org'
     client = Client(
         url,
-        output,
+        command_line.GetSwitchValue('out') or urllib.parse.urlsplit(url).hostname or 'page',
         int(command_line.GetSwitchValue('width') or 1280),
         int(command_line.GetSwitchValue('height') or 800),
         command_line.HasSwitch('mobile'),
@@ -48,11 +48,10 @@ def RunMain(main_args: cef.CefMainArgs, sandbox_info: 'CapsuleType | None') -> i
 
     # This is the browser process, its CefApp captures the page with the client.
     assert isinstance(app, BrowserApp)
+
     app.client = client
 
-    settings = cef.CefSettings()
-
-    if not cef.CefInitialize(main_args, settings, app, sandbox_info):
+    if not cef.CefInitialize(main_args, cef.CefSettings(), app, sandbox_info):
         return cef.CefGetExitCode()
 
     cef.CefRunMessageLoop()
