@@ -60,8 +60,11 @@ class Header:
         if not self.stub.exists():
             return set()
 
-        tree = ast.parse(self.stub.read_text('utf-8'))
-        return {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        return {
+            node.name
+            for node in ast.walk(ast.parse(self.stub.read_text('utf-8')))
+            if isinstance(node, ast.FunctionDef)
+        }
 
     def rows(self) -> DataFrame:
         """Returns a row per method: its area, header, name and if it's bound."""
@@ -89,9 +92,13 @@ class Status:
     __slots__ = ('rows',)
 
     def __init__(self, include: Path, stubs: Path) -> None:
-        found = [*include.glob('cef_*.h'), *include.glob('views/cef_*.h')]
-        names = [path.relative_to(include) for path in found]
-        self.rows = concat(Header(name, include, stubs).rows() for name in names)
+        self.rows = concat(
+            Header(path.relative_to(include), include, stubs).rows()
+            for path in [
+                *include.glob('cef_*.h'),
+                *include.glob('views/cef_*.h'),
+            ]
+        )
 
     @property
     def coverage(self) -> str:

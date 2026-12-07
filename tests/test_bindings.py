@@ -23,12 +23,10 @@ def names(node, prefix=''):
 
 
 def functions():
-    other = '_linux' if sys.platform == 'win32' else '_win'
-
     for stub in Path(cef.__file__).parent.glob(
         '_cef/**/*.pyi',
     ):
-        if not stub.stem.endswith(other):
+        if not stub.stem.endswith('_linux' if sys.platform == 'win32' else '_win'):
             yield from names(
                 ast.parse(stub.read_text('utf-8')),
             )

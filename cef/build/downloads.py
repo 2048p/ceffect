@@ -53,8 +53,6 @@ class Download:
         :class:`pathlib.Path`
             The file downloaded.
         """
-        # Every process of every app imports cef, only
-        # python -m cef install downloads.
         import pooch
 
         return Path(
@@ -77,8 +75,6 @@ class ArchiveDownload(Download):
         archive = self.save_into(folder)
 
         with tarfile.open(archive) as tar:
-            # tarfile got its filters in 3.10.12 and 3.11.4, python.org's
-            # last 3.10 for Windows is 3.10.11.
             if hasattr(tarfile, 'data_filter'):
                 tar.extractall(folder.path, filter=self.member_to_extract)
             else:
