@@ -105,17 +105,24 @@ GetArguments()
 void*
 LoadLibcef()
 {
-    std::wstring_view argument = L"--libcef-path=";
-    std::wstring      path;
+    std::wstring_view libcef_flag = L"--libcef-path=";
+    std::wstring      libcef_path;
 
-    for (const std::wstring& value : GetArguments())
-        if (value.starts_with(argument))
-            path = value.substr(argument.size());
+    for (const std::wstring& argument : GetArguments())
+    {
+        if (!argument.starts_with(libcef_flag))
+            continue;
 
-    if (path.empty())
+        libcef_path = argument.substr(libcef_flag.size());
+    }
+
+    if (libcef_path.empty())
         return LoadLibraryW(L"libcef.dll");
 
-    return LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+    return LoadLibraryExW(
+        libcef_path.c_str(),
+        nullptr,
+        LOAD_WITH_ALTERED_SEARCH_PATH);
 }
 
 void*
@@ -126,19 +133,20 @@ GetLibcefFunction(void* libcef, const char* name)
 
 // This process's arguments with "main" first, like python.exe gets them.
 static std::vector<std::wstring>
-GetPythonArguments(const Python& python)
+GetPythonArguments(const Python& browser_python)
 {
-    std::vector<std::wstring> arguments = GetArguments();
-    arguments[0] = python.main;
+    std::vector<std::wstring> python_arguments = GetArguments();
+
+    python_arguments[0] = browser_python.main;
 
 #if PY_VERSION_HEX < 0x030B0000
     // 3.10 has no safe_path, its Py_RunMain puts the directory of argv[0] in
     // sys.path[0].
-    if (python.main.starts_with(L"-m "))
-        arguments[0] = python.directory + L"\\" + python.main;
+    if (browser_python.main.starts_with(L"-m "))
+        python_arguments[0] = browser_python.directory + L"\\" + browser_python.main;
 #endif
 
-    return arguments;
+    return python_arguments;
 }
 
 // The browser process's sys.path[0], Python would find it from the
@@ -146,19 +154,27 @@ GetPythonArguments(const Python& python)
 static bool
 InsertDirectory(const std::wstring& directory)
 {
-    ScopedPyObject path(PyUnicode_FromWideChar(directory.c_str(), -1));
-    return path && PyList_Insert(PySys_GetObject("path"), 0, path.get()) == 0;
+    ScopedPyObject directory_object(PyUnicode_FromWideChar(directory.c_str(), -1));
+
+    if (!directory_object)
+        return false;
+
+    return PyList_Insert(PySys_GetObject("path"), 0, directory_object.get()) == 0;
 }
 
 // Loaded by its full path so the delay load finds it. Py_RunMain runs "main"
 // when |run_main| is set.
 static bool
-StartPython(const Python& python, bool run_main)
+StartPython(const Python& browser_python, bool run_main)
 {
-    if (!LoadLibraryExW(python.dll.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH))
+    if (!LoadLibraryExW(
+            browser_python.dll.c_str(),
+            nullptr,
+            LOAD_WITH_ALTERED_SEARCH_PATH))
         return false;
 
     PyConfig config;
+
     PyConfig_InitPythonConfig(&config);
     config.parse_argv = 0;
 
@@ -180,57 +196,74 @@ StartPython(const Python& python, bool run_main)
         BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 #endif
 
-    std::vector<std::wstring> arguments = GetPythonArguments(python);
+    std::vector<std::wstring> python_arguments = GetPythonArguments(browser_python);
     std::vector<wchar_t*>     argv;
 
-    for (std::wstring& argument : arguments)
+    for (std::wstring& argument : python_arguments)
         argv.push_back(argument.data());
 
     PyConfig_SetArgv(&config, static_cast<Py_ssize_t>(argv.size()), argv.data());
-    PyConfig_SetString(&config, &config.executable, python.executable.c_str());
+    PyConfig_SetString(
+        &config,
+        &config.executable,
+        browser_python.executable.c_str());
 
-    if (run_main && python.main.starts_with(L"-m "))
-        PyConfig_SetString(&config, &config.run_module, python.main.substr(3).c_str());
+    if (run_main && browser_python.main.starts_with(L"-m "))
+        PyConfig_SetString(
+            &config,
+            &config.run_module,
+            browser_python.main.substr(3).c_str());
     else if (run_main)
-        PyConfig_SetString(&config, &config.run_filename, python.main.c_str());
+        PyConfig_SetString(
+            &config,
+            &config.run_filename,
+            browser_python.main.c_str());
 
-    PyStatus status = Py_InitializeFromConfig(&config);
+    PyStatus init_status = Py_InitializeFromConfig(&config);
+
     PyConfig_Clear(&config);
 
-    if (PyStatus_Exception(status))
-        Py_ExitStatusException(status);
+    if (PyStatus_Exception(init_status))
+        Py_ExitStatusException(init_status);
 
-    return InsertDirectory(python.directory);
+    return InsertDirectory(browser_python.directory);
 }
 
 // Like python -m, sys.argv[0] is the module's file.
 static ScopedPyObject
-ImportMain(const std::wstring& name)
+ImportMain(const std::wstring& module_name)
 {
-    ScopedPyObject unicode(PyUnicode_FromWideChar(name.c_str(), -1));
+    ScopedPyObject name_object(PyUnicode_FromWideChar(module_name.c_str(), -1));
 
-    if (!unicode)
+    if (!name_object)
         return nullptr;
 
-    ScopedPyObject module(PyImport_Import(unicode.get()));
+    ScopedPyObject main_module(PyImport_Import(name_object.get()));
 
-    if (!module)
+    if (!main_module)
         return nullptr;
 
-    PyObject* file = PyObject_GetAttrString(module.get(), "__file__");
+    PyObject* module_file = PyObject_GetAttrString(main_module.get(), "__file__");
 
-    if (!file || PyList_SetItem(PySys_GetObject("argv"), 0, file) != 0)
+    if (!module_file)
         return nullptr;
 
-    return module;
+    if (PyList_SetItem(PySys_GetObject("argv"), 0, module_file) != 0)
+        return nullptr;
+
+    return main_module;
 }
 
-// Takes |value|'s reference.
+// Takes |attribute_value|'s reference.
 static bool
-SetAttribute(PyObject* object, const char* name, PyObject* value)
+SetAttribute(PyObject* target, const char* name, PyObject* attribute_value)
 {
-    ScopedPyObject owned(value);
-    return owned && PyObject_SetAttrString(object, name, owned.get()) == 0;
+    ScopedPyObject owned_value(attribute_value);
+
+    if (!owned_value)
+        return false;
+
+    return PyObject_SetAttrString(target, name, owned_value.get()) == 0;
 }
 
 static ScopedPyObject
