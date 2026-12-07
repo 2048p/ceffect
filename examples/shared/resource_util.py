@@ -45,22 +45,28 @@ def GetResourcePath(url: str) -> str | None:
 
 # Determine the mime type based on |resource_path|'s file extension.
 def GetMimeType(resource_path: str) -> str:
-    sep = resource_path.rfind('.')
-    if sep >= 0:
-        mime_type = cef.CefGetMimeType(resource_path[sep + 1 :])
-        if mime_type:
-            return mime_type
-    return 'text/html'
+    extension_sep = resource_path.rfind('.')
+
+    if extension_sep < 0:
+        return 'text/html'
+
+    mime_type = cef.CefGetMimeType(resource_path[extension_sep + 1 :])
+
+    if not mime_type:
+        return 'text/html'
+
+    return mime_type
 
 
 # Retrieve |resource_path| contents. Returns None if the resource is not found.
 def GetResourceString(resource_path: str) -> bytes | None:
-    path = GetResourceDir()
-    if not path:
+    resource_dir = GetResourceDir()
+
+    if not resource_dir:
         return None
 
     try:
-        return (Path(path) / resource_path).read_bytes()
+        return (Path(resource_dir) / resource_path).read_bytes()
     except OSError:
         return None
 
@@ -68,21 +74,24 @@ def GetResourceString(resource_path: str) -> bytes | None:
 # Retrieve |resource_path| contents as a CefStreamReader. Returns None if the
 # resource is not found.
 def GetResourceReader(resource_path: str) -> cef.CefStreamReader | None:
-    path = GetResourceDir()
-    if not path:
+    resource_dir = GetResourceDir()
+
+    if not resource_dir:
         return None
 
-    path = str(Path(path) / resource_path)
-    if not Path(path).is_file():
+    file_path = str(Path(resource_dir) / resource_path)
+
+    if not Path(file_path).is_file():
         return None
 
-    return cef.CefStreamReader.CreateForFile(path)
+    return cef.CefStreamReader.CreateForFile(file_path)
 
 
 # Retrieve |resource_path| contents as a CefResourceHandler. Returns None if the
 # resource is not found.
 def GetResourceHandler(resource_path: str) -> cef.CefResourceHandler | None:
     reader = GetResourceReader(resource_path)
+
     if not reader:
         return None
 
