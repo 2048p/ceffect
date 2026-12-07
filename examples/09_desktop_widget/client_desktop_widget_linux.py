@@ -177,9 +177,18 @@ XDisplayWidth = Function(libX11, 'XDisplayWidth', ctypes.c_int, Display, ctypes.
 XConnectionNumber = Function(libX11, 'XConnectionNumber', ctypes.c_int, Display)
 XResourceManagerString = Function(libX11, 'XResourceManagerString', ctypes.c_char_p, Display)
 XMatchVisualInfo = Function(
-    libX11, 'XMatchVisualInfo', ctypes.c_int, Display, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.POINTER(XVisualInfo)
+    libX11,
+    'XMatchVisualInfo',
+    ctypes.c_int,
+    Display,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.POINTER(XVisualInfo),
 )
-XCreateColormap = Function(libX11, 'XCreateColormap', ctypes.c_ulong, Display, Window, ctypes.c_void_p, ctypes.c_int)
+XCreateColormap = Function(
+    libX11, 'XCreateColormap', ctypes.c_ulong, Display, Window, ctypes.c_void_p, ctypes.c_int
+)
 XFreeColormap = Function(libX11, 'XFreeColormap', ctypes.c_int, Display, ctypes.c_ulong)
 XCreateWindow = Function(
     libX11,
@@ -200,13 +209,25 @@ XCreateWindow = Function(
 )
 XDestroyWindow = Function(libX11, 'XDestroyWindow', ctypes.c_int, Display, Window)
 XMapWindow = Function(libX11, 'XMapWindow', ctypes.c_int, Display, Window)
-XResizeWindow = Function(libX11, 'XResizeWindow', ctypes.c_int, Display, Window, ctypes.c_uint, ctypes.c_uint)
-XStoreName = Function(libX11, 'XStoreName', ctypes.c_int, Display, Window, ctypes.c_char_p)
-XSetWMNormalHints = Function(libX11, 'XSetWMNormalHints', None, Display, Window, ctypes.POINTER(XSizeHints))
-XSetWMProtocols = Function(
-    libX11, 'XSetWMProtocols', ctypes.c_int, Display, Window, ctypes.POINTER(ctypes.c_ulong), ctypes.c_int
+XResizeWindow = Function(
+    libX11, 'XResizeWindow', ctypes.c_int, Display, Window, ctypes.c_uint, ctypes.c_uint
 )
-XInternAtom = Function(libX11, 'XInternAtom', ctypes.c_ulong, Display, ctypes.c_char_p, ctypes.c_int)
+XStoreName = Function(libX11, 'XStoreName', ctypes.c_int, Display, Window, ctypes.c_char_p)
+XSetWMNormalHints = Function(
+    libX11, 'XSetWMNormalHints', None, Display, Window, ctypes.POINTER(XSizeHints)
+)
+XSetWMProtocols = Function(
+    libX11,
+    'XSetWMProtocols',
+    ctypes.c_int,
+    Display,
+    Window,
+    ctypes.POINTER(ctypes.c_ulong),
+    ctypes.c_int,
+)
+XInternAtom = Function(
+    libX11, 'XInternAtom', ctypes.c_ulong, Display, ctypes.c_char_p, ctypes.c_int
+)
 XChangeProperty = Function(
     libX11,
     'XChangeProperty',
@@ -238,7 +259,9 @@ XGetWindowProperty = Function(
     ctypes.POINTER(ctypes.POINTER(ctypes.c_long)),
 )
 XFree = Function(libX11, 'XFree', ctypes.c_int, ctypes.c_void_p)
-XCreateGC = Function(libX11, 'XCreateGC', ctypes.c_void_p, Display, Window, ctypes.c_ulong, ctypes.c_void_p)
+XCreateGC = Function(
+    libX11, 'XCreateGC', ctypes.c_void_p, Display, Window, ctypes.c_ulong, ctypes.c_void_p
+)
 XFreeGC = Function(libX11, 'XFreeGC', ctypes.c_int, Display, ctypes.c_void_p)
 XCreateImage = Function(
     libX11,
@@ -297,7 +320,14 @@ XQueryPointer = Function(
 )
 XUngrabPointer = Function(libX11, 'XUngrabPointer', ctypes.c_int, Display, ctypes.c_ulong)
 XSendEvent = Function(
-    libX11, 'XSendEvent', ctypes.c_int, Display, Window, ctypes.c_int, ctypes.c_long, ctypes.POINTER(XEvent)
+    libX11,
+    'XSendEvent',
+    ctypes.c_int,
+    Display,
+    Window,
+    ctypes.c_int,
+    ctypes.c_long,
+    ctypes.POINTER(XEvent),
 )
 XPending = Function(libX11, 'XPending', ctypes.c_int, Display)
 XNextEvent = Function(libX11, 'XNextEvent', ctypes.c_int, Display, ctypes.POINTER(XEvent))
@@ -311,12 +341,20 @@ XLookupString = Function(
     ctypes.POINTER(ctypes.c_ulong),
     ctypes.c_void_p,
 )
-XLookupKeysym = Function(libX11, 'XLookupKeysym', ctypes.c_ulong, ctypes.POINTER(XKeyEvent), ctypes.c_int)
+XLookupKeysym = Function(
+    libX11, 'XLookupKeysym', ctypes.c_ulong, ctypes.POINTER(XKeyEvent), ctypes.c_int
+)
 XFlush = Function(libX11, 'XFlush', ctypes.c_int, Display)
 
 GUnixFDSourceFunc = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p)
 g_unix_fd_add = Function(
-    libglib, 'g_unix_fd_add', ctypes.c_uint, ctypes.c_int, ctypes.c_int, GUnixFDSourceFunc, ctypes.c_void_p
+    libglib,
+    'g_unix_fd_add',
+    ctypes.c_uint,
+    ctypes.c_int,
+    ctypes.c_int,
+    GUnixFDSourceFunc,
+    ctypes.c_void_p,
 )
 g_source_remove = Function(libglib, 'g_source_remove', ctypes.c_int, ctypes.c_uint)
 
@@ -379,10 +417,12 @@ kKeyboardCodes = {
     0xFFAE: 0x6E,  # KP_Decimal
     0xFFAF: 0x6F,  # KP_Divide
     **{0xFFB0 + digit: 0x60 + digit for digit in range(10)},  # KP_0...
-    **{0xFFBE + number: 0x70 + number for number in range(12)},  # F1...
+    **{0xFFBE + function_key: 0x70 + function_key for function_key in range(12)},  # F1...
     **{
-        ord(key): code
-        for key, code in zip(";=,-./`[\\]'", (0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xDB, 0xDC, 0xDD, 0xDE))
+        ord(symbol): key_code
+        for symbol, key_code in zip(
+            ";=,-./`[\\]'", (0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xDB, 0xDC, 0xDD, 0xDE)
+        )
     },
 }
 
@@ -397,24 +437,37 @@ kMargin = 24
 def KeyboardCode(keysym: int) -> int:
     if ord('a') <= keysym <= ord('z'):
         return keysym - 0x20
+
     if ord('A') <= keysym <= ord('Z') or ord('0') <= keysym <= ord('9'):
         return keysym
+
     return kKeyboardCodes.get(keysym, 0)
 
 
 def Character(keysym: int) -> int:
     if 0x20 <= keysym <= 0x7E or 0xA0 <= keysym <= 0xFF:
         return keysym
+
     if 0xFFB0 <= keysym <= 0xFFB9:
         return keysym - 0xFFB0 + ord('0')
+
     # Unicode keysyms, the browser takes a UTF-16 unit.
     if keysym & 0xFF000000 == 0x01000000 and keysym & 0xFFFFFF <= 0xFFFF:
         return keysym & 0xFFFF
+
     return kCharacters.get(keysym, 0)
+
+
+def ControlCharacter(key_code: int) -> int:
+    if not ord('A') <= key_code <= ord('Z'):
+        return 0
+
+    return key_code - ord('A') + 1
 
 
 def Modifiers(state: int) -> int:
     modifiers = 0
+
     for mask, flag in (
         (ShiftMask, cef.EVENTFLAG_SHIFT_DOWN),
         (ControlMask, cef.EVENTFLAG_CONTROL_DOWN),
@@ -425,8 +478,11 @@ def Modifiers(state: int) -> int:
         (Button2Mask, cef.EVENTFLAG_MIDDLE_MOUSE_BUTTON),
         (Button3Mask, cef.EVENTFLAG_RIGHT_MOUSE_BUTTON),
     ):
-        if state & mask:
-            modifiers |= flag
+        if not state & mask:
+            continue
+
+        modifiers |= flag
+
     return modifiers
 
 
@@ -443,21 +499,29 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
 
         # A connection of its own, Chromium's is busy with its own windows.
         self.display = XOpenDisplay(None)
+
         assert self.display
+
         self.root = XDefaultRootWindow(self.display)
 
         # Xft.dpi is the scale desktops give X11 apps, 96 is 1.
-        resources = XResourceManagerString(self.display) or b''
-        dpi = re.search(rb'Xft\.dpi:\s*([\d.]+)', resources)
-        self.scale = float(dpi[1]) / 96 if dpi else 1.0
+        dpi_match = re.search(rb'Xft\.dpi:\s*([\d.]+)', XResourceManagerString(self.display) or b'')
+        self.scale = float(dpi_match[1]) / 96 if dpi_match else 1.0
         self.size = (round(kWidth * self.scale), round(kHeight * self.scale))
 
         # 32 bits visual, its alpha shows the desktop through.
         self.visual = XVisualInfo()
-        assert XMatchVisualInfo(self.display, XDefaultScreen(self.display), 32, TrueColor, self.visual)
-        attributes = XSetWindowAttributes()
-        attributes.colormap = XCreateColormap(self.display, self.root, self.visual.visual, AllocNone)
-        attributes.event_mask = (
+
+        assert XMatchVisualInfo(
+            self.display, XDefaultScreen(self.display), 32, TrueColor, self.visual
+        )
+
+        window_attributes = XSetWindowAttributes()
+
+        window_attributes.colormap = XCreateColormap(
+            self.display, self.root, self.visual.visual, AllocNone
+        )
+        window_attributes.event_mask = (
             KeyPressMask
             | KeyReleaseMask
             | ButtonPressMask
@@ -467,12 +531,23 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
             | ExposureMask
             | FocusChangeMask
         )
-        flags = CWBackPixel | CWBorderPixel | CWEventMask | CWColormap
-        x, y = self.WorkAreaCorner()
+
+        corner_x, corner_y = self.WorkAreaCorner()
+
         self.window = XCreateWindow(
-            self.display, self.root, x, y, *self.size, 0, 32, InputOutput, self.visual.visual, flags, attributes
+            self.display,
+            self.root,
+            corner_x,
+            corner_y,
+            *self.size,
+            0,
+            32,
+            InputOutput,
+            self.visual.visual,
+            CWBackPixel | CWBorderPixel | CWEventMask | CWColormap,
+            window_attributes,
         )
-        self.colormap = attributes.colormap
+        self.colormap = window_attributes.colormap
         self.gc = XCreateGC(self.display, self.window, 0, None)
         self.image: int | None = None
         self.pixels = (ctypes.c_ubyte * 0)()
@@ -480,14 +555,25 @@ class Widget(cef.CefClient, cef.CefLifeSpanHandler, cef.CefDisplayHandler, cef.C
         # Placed where it was asked to, at a size of its own and without the
         # window manager's title bar.
         XStoreName(self.display, self.window, b'Widget')
-        hints = XSizeHints(USPosition | PMinSize | PMaxSize, x, y, *self.size, *self.size, *self.size)
-        XSetWMNormalHints(self.display, self.window, hints)
+        XSetWMNormalHints(
+            self.display,
+            self.window,
+            XSizeHints(
+                USPosition | PMinSize | PMaxSize,
+                corner_x,
+                corner_y,
+                *self.size,
+                *self.size,
+                *self.size,
+            ),
+        )
         self.SetProperty('_MOTIF_WM_HINTS', '_MOTIF_WM_HINTS', MOTIF_HINTS_DECORATIONS, 0, 0, 0, 0)
         self.SetProperty('_NET_WM_STATE', XA_ATOM, self.Atom('_NET_WM_STATE_ABOVE'))
         self.SetProperty('_NET_WM_PID', XA_CARDINAL, os.getpid())
 
         # The window manager asks before closing it, Alt+F4 included.
         self.delete_window = self.Atom('WM_DELETE_WINDOW')
+
         XSetWMProtocols(self.display, self.window, (ctypes.c_ulong * 1)(self.delete_window), 1)
 
         XMapWindow(self.display, self.window)
