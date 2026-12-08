@@ -96,12 +96,14 @@
     BIND(CefLabelButton)                 \
     BIND(CefMenuButton)                  \
     BIND(CefScrollView)                  \
+    BIND(CefTextfield)                   \
     BIND(CefPanel)                       \
     BIND(CefWindow)                      \
     BIND(CefBrowserView)                 \
     BIND(CefViewDelegate)                \
     BIND(CefButtonDelegate)              \
     BIND(CefMenuButtonDelegate)          \
+    BIND(CefTextfieldDelegate)           \
     BIND(CefPanelDelegate)               \
     BIND(CefWindowDelegate)              \
     BIND(CefBrowserViewDelegate)

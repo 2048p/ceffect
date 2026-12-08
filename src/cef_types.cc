@@ -924,6 +924,29 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_text_style_t>(m, "cef_text_style_t", "enum.IntEnum")
+        VALUE(CEF_TEXT_STYLE_BOLD)
+        VALUE(CEF_TEXT_STYLE_ITALIC)
+        VALUE(CEF_TEXT_STYLE_STRIKE)
+        VALUE(CEF_TEXT_STYLE_DIAGONAL_STRIKE)
+        VALUE(CEF_TEXT_STYLE_UNDERLINE)
+        VALUE(CEF_TEXT_STYLE_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_text_field_commands_t>(m, "cef_text_field_commands_t", "enum.IntEnum")
+        VALUE(CEF_TFC_UNKNOWN)
+        VALUE(CEF_TFC_CUT)
+        VALUE(CEF_TFC_COPY)
+        VALUE(CEF_TFC_PASTE)
+        VALUE(CEF_TFC_SELECT_ALL)
+        VALUE(CEF_TFC_SELECT_WORD)
+        VALUE(CEF_TFC_UNDO)
+        VALUE(CEF_TFC_DELETE)
+        VALUE(CEF_TFC_NUM_VALUES)
+        .export_values()
+        .finalize();
+
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
         .def(py::init<int, int>())
