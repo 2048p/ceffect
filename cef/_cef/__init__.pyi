@@ -77,8 +77,11 @@ from .internal.cef_types_wrappers import *
 from .views.cef_box_layout import *
 from .views.cef_browser_view import *
 from .views.cef_browser_view_delegate import *
+from .views.cef_button import *
+from .views.cef_button_delegate import *
 from .views.cef_display import *
 from .views.cef_fill_layout import *
+from .views.cef_label_button import *
 from .views.cef_layout import *
 from .views.cef_panel import *
 from .views.cef_panel_delegate import *

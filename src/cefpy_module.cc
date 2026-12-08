@@ -92,10 +92,13 @@
     BIND(CefBoxLayout)                   \
     BIND(CefFillLayout)                  \
     BIND(CefView)                        \
+    BIND(CefButton)                      \
+    BIND(CefLabelButton)                 \
     BIND(CefPanel)                       \
     BIND(CefWindow)                      \
     BIND(CefBrowserView)                 \
     BIND(CefViewDelegate)                \
+    BIND(CefButtonDelegate)              \
     BIND(CefPanelDelegate)               \
     BIND(CefWindowDelegate)              \
     BIND(CefBrowserViewDelegate)

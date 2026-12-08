@@ -5207,6 +5207,51 @@ CEF_AXIS_ALIGNMENT_END: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_END
 CEF_AXIS_ALIGNMENT_STRETCH: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_STRETCH
 CEF_AXIS_ALIGNMENT_NUM_VALUES: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_NUM_VALUES
 
+class cef_button_state_t(enum.IntEnum):
+    """
+    Specifies the button display state.
+    """
+
+    CEF_BUTTON_STATE_NORMAL = 0
+
+    CEF_BUTTON_STATE_HOVERED = 1
+
+    CEF_BUTTON_STATE_PRESSED = 2
+
+    CEF_BUTTON_STATE_DISABLED = 3
+
+    CEF_BUTTON_STATE_NUM_VALUES = 4
+
+CEF_BUTTON_STATE_NORMAL: Final = cef_button_state_t.CEF_BUTTON_STATE_NORMAL
+CEF_BUTTON_STATE_HOVERED: Final = cef_button_state_t.CEF_BUTTON_STATE_HOVERED
+CEF_BUTTON_STATE_PRESSED: Final = cef_button_state_t.CEF_BUTTON_STATE_PRESSED
+CEF_BUTTON_STATE_DISABLED: Final = cef_button_state_t.CEF_BUTTON_STATE_DISABLED
+CEF_BUTTON_STATE_NUM_VALUES: Final = cef_button_state_t.CEF_BUTTON_STATE_NUM_VALUES
+
+class cef_horizontal_alignment_t(enum.IntEnum):
+    """
+    Specifies the horizontal text alignment mode.
+    """
+
+    CEF_HORIZONTAL_ALIGNMENT_LEFT = 0
+    """
+    Align the text's left edge with that of its display area.
+    """
+
+    CEF_HORIZONTAL_ALIGNMENT_CENTER = 1
+    """
+    Align the text's center with that of its display area.
+    """
+
+    CEF_HORIZONTAL_ALIGNMENT_RIGHT = 2
+    """
+    Align the text's right edge with that of its display area.
+    """
+
+CEF_HORIZONTAL_ALIGNMENT_LEFT: Final = cef_horizontal_alignment_t.CEF_HORIZONTAL_ALIGNMENT_LEFT
+CEF_HORIZONTAL_ALIGNMENT_CENTER: Final = cef_horizontal_alignment_t.CEF_HORIZONTAL_ALIGNMENT_CENTER
+CEF_HORIZONTAL_ALIGNMENT_RIGHT: Final = cef_horizontal_alignment_t.CEF_HORIZONTAL_ALIGNMENT_RIGHT
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default
