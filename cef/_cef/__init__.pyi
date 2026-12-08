@@ -34,7 +34,9 @@ from .cef_load_handler import *
 from .cef_menu_model import *
 from .cef_menu_model_delegate import *
 from .cef_navigation_entry import *
+from .cef_origin_whitelist import *
 from .cef_parser import *
+from .cef_path_util import *
 from .cef_permission_handler import *
 from .cef_process_message import *
 from .cef_registration import *

@@ -32,6 +32,8 @@
     BIND(CefTask)                        \
     BIND(CefClosureTask)                 \
     BIND(CefParser)                      \
+    BIND(CefOriginWhitelist)             \
+    BIND(CefPathUtil)                    \
     BIND(CefFrame)                       \
     BIND(CefRegistration)                \
     BIND(CefDevToolsMessageObserver)     \

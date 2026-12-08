@@ -851,6 +851,20 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_path_key_t>(m, "cef_path_key_t", "enum.IntEnum")
+        VALUE(PK_DIR_CURRENT)
+        VALUE(PK_DIR_EXE)
+        VALUE(PK_DIR_MODULE)
+        VALUE(PK_DIR_TEMP)
+        VALUE(PK_FILE_EXE)
+        VALUE(PK_FILE_MODULE)
+        VALUE(PK_LOCAL_APP_DATA)
+        VALUE(PK_USER_DATA)
+        VALUE(PK_DIR_RESOURCES)
+        VALUE(PK_NUM_VALUES)
+        .export_values()
+        .finalize();
+
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
         .def(py::init<int, int>())

@@ -5016,6 +5016,73 @@ CEF_ZOOM_COMMAND_OUT: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_OUT
 CEF_ZOOM_COMMAND_RESET: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_RESET
 CEF_ZOOM_COMMAND_IN: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_IN
 
+class cef_path_key_t(enum.IntEnum):
+    """
+    Path key values.
+    """
+
+    PK_DIR_CURRENT = 0
+    """
+    Current directory.
+    """
+
+    PK_DIR_EXE = 1
+    """
+    Directory containing PK_FILE_EXE.
+    """
+
+    PK_DIR_MODULE = 2
+    """
+    Directory containing PK_FILE_MODULE.
+    """
+
+    PK_DIR_TEMP = 3
+    """
+    Temporary directory.
+    """
+
+    PK_FILE_EXE = 4
+    """
+    Path and filename of the current executable.
+    """
+
+    PK_FILE_MODULE = 5
+    """
+    Path and filename of the module containing the CEF code (usually the
+    libcef module).
+    """
+
+    PK_LOCAL_APP_DATA = 6
+    """
+    "Local Settings\\Application Data" directory under the user profile
+    directory on Windows.
+    """
+
+    PK_USER_DATA = 7
+    """
+    "Application Data" directory under the user profile directory on Windows
+    and "~/Library/Application Support" directory on MacOS.
+    """
+
+    PK_DIR_RESOURCES = 8
+    """
+    Directory containing application resources. Can be configured via
+    CefSettings.resources_dir_path.
+    """
+
+    PK_NUM_VALUES = 9
+
+PK_DIR_CURRENT: Final = cef_path_key_t.PK_DIR_CURRENT
+PK_DIR_EXE: Final = cef_path_key_t.PK_DIR_EXE
+PK_DIR_MODULE: Final = cef_path_key_t.PK_DIR_MODULE
+PK_DIR_TEMP: Final = cef_path_key_t.PK_DIR_TEMP
+PK_FILE_EXE: Final = cef_path_key_t.PK_FILE_EXE
+PK_FILE_MODULE: Final = cef_path_key_t.PK_FILE_MODULE
+PK_LOCAL_APP_DATA: Final = cef_path_key_t.PK_LOCAL_APP_DATA
+PK_USER_DATA: Final = cef_path_key_t.PK_USER_DATA
+PK_DIR_RESOURCES: Final = cef_path_key_t.PK_DIR_RESOURCES
+PK_NUM_VALUES: Final = cef_path_key_t.PK_NUM_VALUES
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default
