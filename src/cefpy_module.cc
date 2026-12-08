@@ -57,6 +57,7 @@
     BIND(CefAuthCallback)                \
     BIND(CefUnresponsiveProcessCallback) \
     BIND(CefStream)                      \
+    BIND(CefZipReader)                   \
     BIND(CefResponseFilter)              \
     BIND(CefURLRequest)                  \
     BIND(CefResourceRequestHandler)      \
