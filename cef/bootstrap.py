@@ -4,14 +4,15 @@
 from __future__ import annotations
 
 import sys
-from _winapi import GetModuleFileName
 from os import environ, getcwd
 from pathlib import Path
 from subprocess import Popen
-from sys import argv, dllhandle, executable
 
 if sys.platform != 'win32':
     raise ImportError('cef.bootstrap only runs on Windows, where CEF has bootstrap.exe')
+
+from _winapi import GetModuleFileName
+from sys import argv, dllhandle, executable
 
 __all__ = ('Bootstrap',)
 
