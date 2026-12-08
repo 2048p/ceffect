@@ -5016,6 +5016,247 @@ CEF_ZOOM_COMMAND_OUT: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_OUT
 CEF_ZOOM_COMMAND_RESET: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_RESET
 CEF_ZOOM_COMMAND_IN: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_IN
 
+class cef_channel_layout_t(enum.IntEnum):
+    """
+    Enumerates the various representations of the ordering of audio channels.
+    Must be kept synchronized with media::ChannelLayout from Chromium.
+    See media\\base\\channel_layout.h
+    """
+
+    CEF_CHANNEL_LAYOUT_NONE = 0
+
+    CEF_CHANNEL_LAYOUT_UNSUPPORTED = 1
+
+    CEF_CHANNEL_LAYOUT_MONO = 2
+    """
+    Front C
+    """
+
+    CEF_CHANNEL_LAYOUT_STEREO = 3
+    """
+    Front L, Front R
+    """
+
+    CEF_CHANNEL_LAYOUT_2_1 = 4
+    """
+    Front L, Front R, Back C
+    """
+
+    CEF_CHANNEL_LAYOUT_SURROUND = 5
+    """
+    Front L, Front R, Front C
+    """
+
+    CEF_CHANNEL_LAYOUT_4_0 = 6
+    """
+    Front L, Front R, Front C, Back C
+    """
+
+    CEF_CHANNEL_LAYOUT_2_2 = 7
+    """
+    Front L, Front R, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_QUAD = 8
+    """
+    Front L, Front R, Back L, Back R
+    """
+
+    CEF_CHANNEL_LAYOUT_5_0 = 9
+    """
+    Front L, Front R, Front C, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_5_1 = 10
+    """
+    Front L, Front R, Front C, LFE, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_5_0_BACK = 11
+    """
+    Front L, Front R, Front C, Back L, Back R
+    """
+
+    CEF_CHANNEL_LAYOUT_5_1_BACK = 12
+    """
+    Front L, Front R, Front C, LFE, Back L, Back R
+    """
+
+    CEF_CHANNEL_LAYOUT_7_0 = 13
+    """
+    Front L, Front R, Front C, Back L, Back R, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_7_1 = 14
+    """
+    Front L, Front R, Front C, LFE, Back L, Back R, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_7_1_WIDE = 15
+    """
+    Front L, Front R, Front C, LFE, Front LofC, Front RofC, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_STEREO_DOWNMIX = 16
+    """
+    Front L, Front R
+    """
+
+    CEF_CHANNEL_LAYOUT_2POINT1 = 17
+    """
+    Front L, Front R, LFE
+    """
+
+    CEF_CHANNEL_LAYOUT_3_1 = 18
+    """
+    Front L, Front R, Front C, LFE
+    """
+
+    CEF_CHANNEL_LAYOUT_4_1 = 19
+    """
+    Front L, Front R, Front C, LFE, Back C
+    """
+
+    CEF_CHANNEL_LAYOUT_6_0 = 20
+    """
+    Front L, Front R, Front C, Back C, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_6_0_FRONT = 21
+    """
+    Front L, Front R, Front LofC, Front RofC, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_HEXAGONAL = 22
+    """
+    Front L, Front R, Front C, Back L, Back R, Back C
+    """
+
+    CEF_CHANNEL_LAYOUT_6_1 = 23
+    """
+    Front L, Front R, Front C, LFE, Back C, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_6_1_BACK = 24
+    """
+    Front L, Front R, Front C, LFE, Back L, Back R, Back C
+    """
+
+    CEF_CHANNEL_LAYOUT_6_1_FRONT = 25
+    """
+    Front L, Front R, LFE, Front LofC, Front RofC, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_7_0_FRONT = 26
+    """
+    Front L, Front R, Front C, Front LofC, Front RofC, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_7_1_WIDE_BACK = 27
+    """
+    Front L, Front R, Front C, LFE, Back L, Back R, Front LofC, Front RofC
+    """
+
+    CEF_CHANNEL_LAYOUT_OCTAGONAL = 28
+    """
+    Front L, Front R, Front C, Back L, Back R, Back C, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_DISCRETE = 29
+    """
+    Channels are not explicitly mapped to speakers.
+    """
+
+    CEF_CHANNEL_LAYOUT_STEREO_AND_KEYBOARD_MIC = 30
+    """
+    Deprecated, but keeping the enum value for UMA consistency.
+    Front L, Front R, Front C. Front C contains the keyboard mic audio. This
+    layout is only intended for input for WebRTC. The Front C channel
+    is stripped away in the WebRTC audio input pipeline and never seen outside
+    of that.
+    """
+
+    CEF_CHANNEL_LAYOUT_4_1_QUAD_SIDE = 31
+    """
+    Front L, Front R, LFE, Side L, Side R
+    """
+
+    CEF_CHANNEL_LAYOUT_BITSTREAM = 32
+    """
+    Actual channel layout is specified in the bitstream and the actual channel
+    count is unknown at Chromium media pipeline level (useful for audio
+    pass-through mode).
+    """
+
+    CEF_CHANNEL_LAYOUT_5_1_4_DOWNMIX = 33
+    """
+    Front L, Front R, Front C, LFE, Side L, Side R,
+    Front Height L, Front Height R, Rear Height L, Rear Height R
+    Will be represented as six channels (5.1) due to eight channel limit
+    kMaxConcurrentChannels
+    """
+
+    CEF_CHANNEL_LAYOUT_1_1 = 34
+    """
+    Front C, LFE
+    """
+
+    CEF_CHANNEL_LAYOUT_3_1_BACK = 35
+    """
+    Front L, Front R, LFE, Back C
+    """
+
+    CEF_CHANNEL_LAYOUT_5_1_4 = 36
+    """
+    Front L, Front R, Front C, LFE, Side L, Side R,
+    Top Front L, Top Front R, Top Back L, Top Back R
+    """
+
+    CEF_CHANNEL_LAYOUT_7_1_4 = 37
+    """
+    Front L, Front R, Front C, LFE, Back L, Back R, Side L, Side R,
+    Top Front L, Top Front R, Top Back L, Top Back R
+    """
+
+CEF_CHANNEL_LAYOUT_NONE: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_NONE
+CEF_CHANNEL_LAYOUT_UNSUPPORTED: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_UNSUPPORTED
+CEF_CHANNEL_LAYOUT_MONO: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_MONO
+CEF_CHANNEL_LAYOUT_STEREO: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_STEREO
+CEF_CHANNEL_LAYOUT_2_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_2_1
+CEF_CHANNEL_LAYOUT_SURROUND: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_SURROUND
+CEF_CHANNEL_LAYOUT_4_0: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_4_0
+CEF_CHANNEL_LAYOUT_2_2: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_2_2
+CEF_CHANNEL_LAYOUT_QUAD: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_QUAD
+CEF_CHANNEL_LAYOUT_5_0: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_5_0
+CEF_CHANNEL_LAYOUT_5_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_5_1
+CEF_CHANNEL_LAYOUT_5_0_BACK: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_5_0_BACK
+CEF_CHANNEL_LAYOUT_5_1_BACK: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_5_1_BACK
+CEF_CHANNEL_LAYOUT_7_0: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_7_0
+CEF_CHANNEL_LAYOUT_7_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_7_1
+CEF_CHANNEL_LAYOUT_7_1_WIDE: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_7_1_WIDE
+CEF_CHANNEL_LAYOUT_STEREO_DOWNMIX: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_STEREO_DOWNMIX
+CEF_CHANNEL_LAYOUT_2POINT1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_2POINT1
+CEF_CHANNEL_LAYOUT_3_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_3_1
+CEF_CHANNEL_LAYOUT_4_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_4_1
+CEF_CHANNEL_LAYOUT_6_0: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_6_0
+CEF_CHANNEL_LAYOUT_6_0_FRONT: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_6_0_FRONT
+CEF_CHANNEL_LAYOUT_HEXAGONAL: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_HEXAGONAL
+CEF_CHANNEL_LAYOUT_6_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_6_1
+CEF_CHANNEL_LAYOUT_6_1_BACK: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_6_1_BACK
+CEF_CHANNEL_LAYOUT_6_1_FRONT: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_6_1_FRONT
+CEF_CHANNEL_LAYOUT_7_0_FRONT: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_7_0_FRONT
+CEF_CHANNEL_LAYOUT_7_1_WIDE_BACK: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_7_1_WIDE_BACK
+CEF_CHANNEL_LAYOUT_OCTAGONAL: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_OCTAGONAL
+CEF_CHANNEL_LAYOUT_DISCRETE: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_DISCRETE
+CEF_CHANNEL_LAYOUT_STEREO_AND_KEYBOARD_MIC: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_STEREO_AND_KEYBOARD_MIC
+CEF_CHANNEL_LAYOUT_4_1_QUAD_SIDE: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_4_1_QUAD_SIDE
+CEF_CHANNEL_LAYOUT_BITSTREAM: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_BITSTREAM
+CEF_CHANNEL_LAYOUT_5_1_4_DOWNMIX: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_5_1_4_DOWNMIX
+CEF_CHANNEL_LAYOUT_1_1: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_1_1
+CEF_CHANNEL_LAYOUT_3_1_BACK: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_3_1_BACK
+CEF_CHANNEL_LAYOUT_5_1_4: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_5_1_4
+CEF_CHANNEL_LAYOUT_7_1_4: Final = cef_channel_layout_t.CEF_CHANNEL_LAYOUT_7_1_4
+
 class cef_path_key_t(enum.IntEnum):
     """
     Path key values.
@@ -6497,4 +6738,27 @@ class CefBoxLayoutSettings:
     views will overflow the parent, space is subtracted in these ratios. A
     flex of 0 means this view is not resized. Flex values must not be
     negative.
+    """
+
+class CefAudioParameters:
+    """
+    Structure representing the audio parameters for setting up the audio
+    handler.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    channel_layout: cef_channel_layout_t
+    """
+    Layout of the audio channels
+    """
+
+    sample_rate: int
+    """
+    Sample rate
+    """
+
+    frames_per_buffer: int
+    """
+    Number of frames per buffer
     """

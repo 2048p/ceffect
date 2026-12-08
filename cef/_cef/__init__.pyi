@@ -4,6 +4,7 @@
 import sys
 
 from .cef_app import *
+from .cef_audio_handler import *
 from .cef_auth_callback import *
 from .cef_base import *
 from .cef_browser import *

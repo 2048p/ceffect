@@ -88,6 +88,7 @@
     BIND(CefLoadHandler)                 \
     BIND(CefRenderHandler)               \
     BIND(CefRenderProcessHandler)        \
+    BIND(CefAudioHandler)                \
     BIND(CefClient)                      \
     BIND(CefBrowserProcessHandler)       \
     BIND(CefVersionInfo)                 \
