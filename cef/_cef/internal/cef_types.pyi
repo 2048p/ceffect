@@ -5396,6 +5396,75 @@ COM_INIT_MODE_NONE: Final = cef_com_init_mode_t.COM_INIT_MODE_NONE
 COM_INIT_MODE_STA: Final = cef_com_init_mode_t.COM_INIT_MODE_STA
 COM_INIT_MODE_MTA: Final = cef_com_init_mode_t.COM_INIT_MODE_MTA
 
+class cef_xml_encoding_type_t(enum.IntEnum):
+    """
+    Supported XML encoding types. The parser supports ASCII, ISO-8859-1, and
+    UTF16 (LE and BE) by default. All other types must be translated to UTF8
+    before being passed to the parser. If a BOM is detected and the correct
+    decoder is available then that decoder will be used automatically.
+    """
+
+    XML_ENCODING_NONE = 0
+
+    XML_ENCODING_UTF8 = 1
+
+    XML_ENCODING_UTF16LE = 2
+
+    XML_ENCODING_UTF16BE = 3
+
+    XML_ENCODING_ASCII = 4
+
+    XML_ENCODING_NUM_VALUES = 5
+
+XML_ENCODING_NONE: Final = cef_xml_encoding_type_t.XML_ENCODING_NONE
+XML_ENCODING_UTF8: Final = cef_xml_encoding_type_t.XML_ENCODING_UTF8
+XML_ENCODING_UTF16LE: Final = cef_xml_encoding_type_t.XML_ENCODING_UTF16LE
+XML_ENCODING_UTF16BE: Final = cef_xml_encoding_type_t.XML_ENCODING_UTF16BE
+XML_ENCODING_ASCII: Final = cef_xml_encoding_type_t.XML_ENCODING_ASCII
+XML_ENCODING_NUM_VALUES: Final = cef_xml_encoding_type_t.XML_ENCODING_NUM_VALUES
+
+class cef_xml_node_type_t(enum.IntEnum):
+    """
+    XML node types.
+    """
+
+    XML_NODE_UNSUPPORTED = 0
+
+    XML_NODE_PROCESSING_INSTRUCTION = 1
+
+    XML_NODE_DOCUMENT_TYPE = 2
+
+    XML_NODE_ELEMENT_START = 3
+
+    XML_NODE_ELEMENT_END = 4
+
+    XML_NODE_ATTRIBUTE = 5
+
+    XML_NODE_TEXT = 6
+
+    XML_NODE_CDATA = 7
+
+    XML_NODE_ENTITY_REFERENCE = 8
+
+    XML_NODE_WHITESPACE = 9
+
+    XML_NODE_COMMENT = 10
+
+    XML_NODE_NUM_VALUES = 11
+
+XML_NODE_UNSUPPORTED: Final = cef_xml_node_type_t.XML_NODE_UNSUPPORTED
+XML_NODE_PROCESSING_INSTRUCTION: Final = cef_xml_node_type_t.XML_NODE_PROCESSING_INSTRUCTION
+XML_NODE_DOCUMENT_TYPE: Final = cef_xml_node_type_t.XML_NODE_DOCUMENT_TYPE
+XML_NODE_ELEMENT_START: Final = cef_xml_node_type_t.XML_NODE_ELEMENT_START
+XML_NODE_ELEMENT_END: Final = cef_xml_node_type_t.XML_NODE_ELEMENT_END
+XML_NODE_ATTRIBUTE: Final = cef_xml_node_type_t.XML_NODE_ATTRIBUTE
+XML_NODE_TEXT: Final = cef_xml_node_type_t.XML_NODE_TEXT
+XML_NODE_CDATA: Final = cef_xml_node_type_t.XML_NODE_CDATA
+XML_NODE_ENTITY_REFERENCE: Final = cef_xml_node_type_t.XML_NODE_ENTITY_REFERENCE
+XML_NODE_WHITESPACE: Final = cef_xml_node_type_t.XML_NODE_WHITESPACE
+XML_NODE_COMMENT: Final = cef_xml_node_type_t.XML_NODE_COMMENT
+XML_NODE_NUM_VALUES: Final = cef_xml_node_type_t.XML_NODE_NUM_VALUES
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default
