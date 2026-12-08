@@ -8,6 +8,12 @@
 class CefClientPyToCpp : public CefPyToCppRefCounted<CefClient>
 {
 public:
+    CefRefPtr<CefAudioHandler>
+    GetAudioHandler() override
+    {
+        return Override<CefRefPtr<CefAudioHandler>>("GetAudioHandler").value_or(nullptr);
+    }
+
     CefRefPtr<CefCommandHandler>
     GetCommandHandler() override
     {
@@ -132,6 +138,7 @@ BindCefClient(py::module_& m)
 {
     py::class_<CefClient, CefClientPyToCpp, CefRefPtr<CefClient>>(m, "CefClient")
         .def(py::init<>())
+        .def("GetAudioHandler",          &CefClient::GetAudioHandler)
         .def("GetCommandHandler",        &CefClient::GetCommandHandler)
         .def("GetContextMenuHandler",    &CefClient::GetContextMenuHandler)
         .def("GetDialogHandler",         &CefClient::GetDialogHandler)

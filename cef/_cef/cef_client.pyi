@@ -1,6 +1,7 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+from .cef_audio_handler import CefAudioHandler
 from .cef_browser import CefBrowser
 from .cef_command_handler import CefCommandHandler
 from .cef_context_menu_handler import CefContextMenuHandler
@@ -29,6 +30,11 @@ class CefClient:
     """
 
     def __init__(self, /) -> None: ...
+    def GetAudioHandler(self, /) -> CefAudioHandler | None:
+        """
+        Return the handler for audio rendering events.
+        """
+
     def GetCommandHandler(self, /) -> CefCommandHandler | None:
         """
         Return the handler for commands. If no handler is provided the default
