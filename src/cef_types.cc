@@ -899,6 +899,15 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_axis_alignment_t>(m, "cef_axis_alignment_t", "enum.IntEnum")
+        VALUE(CEF_AXIS_ALIGNMENT_START)
+        VALUE(CEF_AXIS_ALIGNMENT_CENTER)
+        VALUE(CEF_AXIS_ALIGNMENT_END)
+        VALUE(CEF_AXIS_ALIGNMENT_STRETCH)
+        VALUE(CEF_AXIS_ALIGNMENT_NUM_VALUES)
+        .export_values()
+        .finalize();
+
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
         .def(py::init<int, int>())
@@ -1130,5 +1139,17 @@ BindCefTypes(py::module_& m)
         .def_readwrite("height",    &CefPopupFeatures::height)
         .def_readwrite("heightSet", &CefPopupFeatures::heightSet)
         .def_readwrite("isPopup",   &CefPopupFeatures::isPopup);
+
+    CefPyClass<CefBoxLayoutSettings>(m, "CefBoxLayoutSettings")
+        .def(py::init<>())
+        .def_readwrite("horizontal",                       &CefBoxLayoutSettings::horizontal)
+        .def_readwrite("inside_border_horizontal_spacing", &CefBoxLayoutSettings::inside_border_horizontal_spacing)
+        .def_readwrite("inside_border_vertical_spacing",   &CefBoxLayoutSettings::inside_border_vertical_spacing)
+        .def_wrapped<CefInsets>("inside_border_insets",    &CefBoxLayoutSettings::inside_border_insets)
+        .def_readwrite("between_child_spacing",            &CefBoxLayoutSettings::between_child_spacing)
+        .def_readwrite("main_axis_alignment",              &CefBoxLayoutSettings::main_axis_alignment)
+        .def_readwrite("cross_axis_alignment",             &CefBoxLayoutSettings::cross_axis_alignment)
+        .def_readwrite("minimum_cross_axis_size",          &CefBoxLayoutSettings::minimum_cross_axis_size)
+        .def_readwrite("default_flex",                     &CefBoxLayoutSettings::default_flex);
 #undef VALUE
 }
