@@ -95,6 +95,7 @@
     BIND(CefButton)                      \
     BIND(CefLabelButton)                 \
     BIND(CefMenuButton)                  \
+    BIND(CefScrollView)                  \
     BIND(CefPanel)                       \
     BIND(CefWindow)                      \
     BIND(CefBrowserView)                 \

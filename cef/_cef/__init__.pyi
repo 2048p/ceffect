@@ -87,6 +87,7 @@ from .views.cef_menu_button import *
 from .views.cef_menu_button_delegate import *
 from .views.cef_panel import *
 from .views.cef_panel_delegate import *
+from .views.cef_scroll_view import *
 from .views.cef_view import *
 from .views.cef_view_delegate import *
 from .views.cef_window import *
