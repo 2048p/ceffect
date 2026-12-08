@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import sys
+from _winapi import GetModuleFileName
 from os import environ, getcwd
 from pathlib import Path
 from subprocess import Popen
+from sys import argv, dllhandle, executable
 
 if sys.platform != 'win32':
     raise ImportError('cef.bootstrap only runs on Windows, where CEF has bootstrap.exe')
@@ -14,21 +16,19 @@ if sys.platform != 'win32':
 __all__ = ('Bootstrap',)
 
 
-class Bootstrap:
-    __slots__ = ('module',)
-
+class Bootstrap(Popen[bytes]):
     def __init__(self, module: str) -> None:
         self.module = module
 
-    @property
-    def executable_path(self) -> Path:
+        super().__init__(
+            args=[self._executable_path(), '--module=ceffect', *argv[1:]],
+            env=self._environment(),
+        )
+
+    def _executable_path(self) -> Path:
         return Path(__file__).with_name('bootstrap.exe')
 
-    @property
-    def environment(self) -> dict[str, str]:
-        from _winapi import GetModuleFileName
-        from sys import dllhandle, executable
-
+    def _environment(self) -> dict[str, str]:
         return \
             environ | \
             {
@@ -37,12 +37,3 @@ class Bootstrap:
                                      f'{getcwd()}' '|'
                                      f'{self.module}'
             }
-
-    def run(self) -> int:
-        from sys import argv
-
-        return \
-            Popen(
-                args=[self.executable_path, '--module=ceffect', *argv[1:]],
-                env=self.environment,
-            ).wait()

@@ -25,7 +25,7 @@ if sys.platform == 'win32':
     from examples.minimal.main_minimal import RunWinMain as RunWinMain
 
     if __name__ == '__main__':
-        sys.exit(Bootstrap(f'{__package__}.__main__').run())
+        sys.exit(Bootstrap(f'{__package__}.__main__').wait())
 else:
     from examples.minimal.main_minimal import main as main
 

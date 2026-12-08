@@ -31,7 +31,7 @@ if sys.platform == 'win32':
     from .main_tkinter_browser import RunWinMain as RunWinMain
 
     if __name__ == '__main__':
-        sys.exit(Bootstrap(f'{__package__}.__main__').run())
+        sys.exit(Bootstrap(f'{__package__}.__main__').wait())
 else:
     from .main_tkinter_browser import main as main
 
