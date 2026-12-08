@@ -54,6 +54,7 @@ from .cef_resource_request_handler import *
 from .cef_response import *
 from .cef_response_filter import *
 from .cef_scheme import *
+from .cef_server import *
 from .cef_shared_memory_region import *
 from .cef_shared_process_message_builder import *
 from .cef_ssl_info import *
