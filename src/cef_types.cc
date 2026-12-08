@@ -971,6 +971,32 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_xml_encoding_type_t>(m, "cef_xml_encoding_type_t", "enum.IntEnum")
+        VALUE(XML_ENCODING_NONE)
+        VALUE(XML_ENCODING_UTF8)
+        VALUE(XML_ENCODING_UTF16LE)
+        VALUE(XML_ENCODING_UTF16BE)
+        VALUE(XML_ENCODING_ASCII)
+        VALUE(XML_ENCODING_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_xml_node_type_t>(m, "cef_xml_node_type_t", "enum.IntEnum")
+        VALUE(XML_NODE_UNSUPPORTED)
+        VALUE(XML_NODE_PROCESSING_INSTRUCTION)
+        VALUE(XML_NODE_DOCUMENT_TYPE)
+        VALUE(XML_NODE_ELEMENT_START)
+        VALUE(XML_NODE_ELEMENT_END)
+        VALUE(XML_NODE_ATTRIBUTE)
+        VALUE(XML_NODE_TEXT)
+        VALUE(XML_NODE_CDATA)
+        VALUE(XML_NODE_ENTITY_REFERENCE)
+        VALUE(XML_NODE_WHITESPACE)
+        VALUE(XML_NODE_COMMENT)
+        VALUE(XML_NODE_NUM_VALUES)
+        .export_values()
+        .finalize();
+
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
         .def(py::init<int, int>())

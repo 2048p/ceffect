@@ -69,6 +69,7 @@ from .cef_values import *
 from .cef_version_info import *
 from .cef_waitable_event import *
 from .cef_x509_certificate import *
+from .cef_xml_reader import *
 from .cef_zip_reader import *
 from .internal.cef_ptr import *
 from .internal.cef_string_wrappers import *
