@@ -61,6 +61,7 @@
     BIND(CefRequestHandler)              \
     BIND(CefRequestContextHandler)       \
     BIND(CefPrintSettings)               \
+    BIND(CefPrintHandler)                \
     BIND(CefStreamResourceHandler)       \
     BIND(CefByteReadHandler)             \
     BIND(CefResourceManager)             \

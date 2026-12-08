@@ -17,6 +17,7 @@ from .cef_keyboard_handler import CefKeyboardHandler
 from .cef_life_span_handler import CefLifeSpanHandler
 from .cef_load_handler import CefLoadHandler
 from .cef_permission_handler import CefPermissionHandler
+from .cef_print_handler import CefPrintHandler
 from .cef_process_message import CefProcessMessage
 from .cef_render_handler import CefRenderHandler
 from .cef_request_handler import CefRequestHandler
@@ -103,6 +104,12 @@ class CefClient:
     def GetLoadHandler(self, /) -> CefLoadHandler | None:
         """
         Return the handler for browser load status events.
+        """
+
+    def GetPrintHandler(self, /) -> CefPrintHandler | None:
+        """
+        Return the handler for printing on Linux. If a print handler is not
+        provided then printing will not be supported on the Linux platform.
         """
 
     def GetRenderHandler(self, /) -> CefRenderHandler | None:

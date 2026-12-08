@@ -39,6 +39,7 @@ from .cef_parser import *
 from .cef_path_util import *
 from .cef_permission_handler import *
 from .cef_preference import *
+from .cef_print_handler import *
 from .cef_print_settings import *
 from .cef_process_message import *
 from .cef_registration import *
