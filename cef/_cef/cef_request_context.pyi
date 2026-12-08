@@ -5,6 +5,7 @@ from typing import overload
 
 from .cef_callback import CefCompletionCallback
 from .cef_cookie import CefCookieManager
+from .cef_media_router import CefMediaRouter
 from .cef_preference import CefPreferenceManager
 from .cef_request_context_handler import CefRequestContextHandler
 from .internal.cef_types import CefRequestContextSettings
@@ -54,4 +55,11 @@ class CefRequestContext(CefPreferenceManager):
         Returns the cookie manager for this object. If |callback| is non-NULL it
         will be executed asnychronously on the UI thread after the manager's
         storage has been initialized.
+        """
+
+    def GetMediaRouter(self, callback: CefCompletionCallback | None, /) -> CefMediaRouter:
+        """
+        Returns the MediaRouter object associated with this context.  If
+        |callback| is non-NULL it will be executed asnychronously on the UI thread
+        after the manager's context has been initialized.
         """

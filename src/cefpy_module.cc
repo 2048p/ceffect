@@ -46,6 +46,7 @@
     BIND(CefDownloadItem)                \
     BIND(CefDownloadHandler)             \
     BIND(CefCallback)                    \
+    BIND(CefMediaRouter)                 \
     BIND(CefRequest)                     \
     BIND(CefResponse)                    \
     BIND(CefResourceHandler)             \

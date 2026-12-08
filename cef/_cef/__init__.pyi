@@ -32,6 +32,7 @@ from .cef_jsdialog_handler import *
 from .cef_keyboard_handler import *
 from .cef_life_span_handler import *
 from .cef_load_handler import *
+from .cef_media_router import *
 from .cef_menu_model import *
 from .cef_menu_model_delegate import *
 from .cef_navigation_entry import *

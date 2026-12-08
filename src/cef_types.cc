@@ -851,6 +851,49 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_media_route_create_result_t>(m, "cef_media_route_create_result_t", "enum.IntEnum")
+        VALUE(CEF_MRCR_UNKNOWN_ERROR)
+        VALUE(CEF_MRCR_OK)
+        VALUE(CEF_MRCR_TIMED_OUT)
+        VALUE(CEF_MRCR_ROUTE_NOT_FOUND)
+        VALUE(CEF_MRCR_SINK_NOT_FOUND)
+        VALUE(CEF_MRCR_INVALID_ORIGIN)
+        VALUE(CEF_MRCR_OFF_THE_RECORD_MISMATCH_DEPRECATED)
+        VALUE(CEF_MRCR_NO_SUPPORTED_PROVIDER)
+        VALUE(CEF_MRCR_CANCELLED)
+        VALUE(CEF_MRCR_ROUTE_ALREADY_EXISTS)
+        VALUE(CEF_MRCR_DESKTOP_PICKER_FAILED)
+        VALUE(CEF_MRCR_ROUTE_ALREADY_TERMINATED)
+        VALUE(CEF_MRCR_REDUNDANT_REQUEST)
+        VALUE(CEF_MRCR_USER_NOT_ALLOWED)
+        VALUE(CEF_MRCR_NOTIFICATION_DISABLED)
+        VALUE(CEF_MRCR_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_media_route_connection_state_t>(m, "cef_media_route_connection_state_t", "enum.IntEnum")
+        VALUE(CEF_MRCS_UNKNOWN)
+        VALUE(CEF_MRCS_CONNECTING)
+        VALUE(CEF_MRCS_CONNECTED)
+        VALUE(CEF_MRCS_CLOSED)
+        VALUE(CEF_MRCS_TERMINATED)
+        VALUE(CEF_MRCS_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_media_sink_icon_type_t>(m, "cef_media_sink_icon_type_t", "enum.IntEnum")
+        VALUE(CEF_MSIT_CAST)
+        VALUE(CEF_MSIT_CAST_AUDIO_GROUP)
+        VALUE(CEF_MSIT_CAST_AUDIO)
+        VALUE(CEF_MSIT_MEETING)
+        VALUE(CEF_MSIT_HANGOUT)
+        VALUE(CEF_MSIT_EDUCATION)
+        VALUE(CEF_MSIT_WIRED_DISPLAY)
+        VALUE(CEF_MSIT_GENERIC)
+        VALUE(CEF_MSIT_NUM_VALUES)
+        .export_values()
+        .finalize();
+
     py::native_enum<cef_channel_layout_t>(m, "cef_channel_layout_t", "enum.IntEnum")
         VALUE(CEF_CHANNEL_LAYOUT_NONE)
         VALUE(CEF_CHANNEL_LAYOUT_UNSUPPORTED)
@@ -1288,5 +1331,11 @@ BindCefTypes(py::module_& m)
         .def_readwrite("channel_layout",    &CefAudioParameters::channel_layout)
         .def_readwrite("sample_rate",       &CefAudioParameters::sample_rate)
         .def_readwrite("frames_per_buffer", &CefAudioParameters::frames_per_buffer);
+
+    CefPyClass<CefMediaSinkDeviceInfo>(m, "CefMediaSinkDeviceInfo")
+        .def(py::init<>())
+        .def_string   ("ip_address", &CefMediaSinkDeviceInfo::ip_address)
+        .def_readwrite("port",       &CefMediaSinkDeviceInfo::port)
+        .def_string   ("model_name", &CefMediaSinkDeviceInfo::model_name);
 #undef VALUE
 }
