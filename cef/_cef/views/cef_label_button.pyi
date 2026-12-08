@@ -6,6 +6,7 @@ from ..internal.cef_types import cef_button_state_t, cef_horizontal_alignment_t
 from ..internal.cef_types_wrappers import CefSize
 from ..views.cef_button import CefButton
 from ..views.cef_button_delegate import CefButtonDelegate
+from ..views.cef_menu_button import CefMenuButton
 
 class CefLabelButton(CefButton):
     """
@@ -19,6 +20,12 @@ class CefLabelButton(CefButton):
         Create a new LabelButton. A |delegate| must be provided to handle the
         button click. |text| will be shown on the LabelButton and used as the
         default accessible name.
+        """
+
+    def AsMenuButton(self, /) -> CefMenuButton | None:
+        """
+        Returns this LabelButton as a MenuButton or NULL if this is not a
+        MenuButton.
         """
 
     def SetText(self, text: str, /) -> None:
