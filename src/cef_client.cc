@@ -93,6 +93,12 @@ public:
         return Override<CefRefPtr<CefLoadHandler>>("GetLoadHandler").value_or(nullptr);
     }
 
+    CefRefPtr<CefPrintHandler>
+    GetPrintHandler() override
+    {
+        return Override<CefRefPtr<CefPrintHandler>>("GetPrintHandler").value_or(nullptr);
+    }
+
     CefRefPtr<CefRenderHandler>
     GetRenderHandler() override
     {
@@ -140,6 +146,7 @@ BindCefClient(py::module_& m)
         .def("GetKeyboardHandler",       &CefClient::GetKeyboardHandler)
         .def("GetLifeSpanHandler",       &CefClient::GetLifeSpanHandler)
         .def("GetLoadHandler",           &CefClient::GetLoadHandler)
+        .def("GetPrintHandler",          &CefClient::GetPrintHandler)
         .def("GetRenderHandler",         &CefClient::GetRenderHandler)
         .def("GetRequestHandler",        &CefClient::GetRequestHandler)
         .def("OnProcessMessageReceived", &CefClient::OnProcessMessageReceived);
