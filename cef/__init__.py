@@ -21,7 +21,7 @@ from typing import Literal, NamedTuple
 from .binary import Binary
 
 if argv[0] != '-m':
-    Binary.for_this_platform().raise_if_missing()
+    Binary().raise_if_missing()
     from ._cef import *
 
 
