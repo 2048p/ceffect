@@ -33,6 +33,8 @@
     BIND(CefCommandLine)                 \
     BIND(CefTask)                        \
     BIND(CefClosureTask)                 \
+    BIND(CefThread)                      \
+    BIND(CefWaitableEvent)               \
     BIND(CefParser)                      \
     BIND(CefOriginWhitelist)             \
     BIND(CefPathUtil)                    \

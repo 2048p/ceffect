@@ -947,6 +947,30 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_thread_priority_t>(m, "cef_thread_priority_t", "enum.IntEnum")
+        VALUE(TP_BACKGROUND)
+        VALUE(TP_NORMAL)
+        VALUE(TP_DISPLAY)
+        VALUE(TP_REALTIME_AUDIO)
+        VALUE(TP_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_message_loop_type_t>(m, "cef_message_loop_type_t", "enum.IntEnum")
+        VALUE(ML_TYPE_DEFAULT)
+        VALUE(ML_TYPE_UI)
+        VALUE(ML_TYPE_IO)
+        VALUE(ML_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_com_init_mode_t>(m, "cef_com_init_mode_t", "enum.IntEnum")
+        VALUE(COM_INIT_MODE_NONE)
+        VALUE(COM_INIT_MODE_STA)
+        VALUE(COM_INIT_MODE_MTA)
+        .export_values()
+        .finalize();
+
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
         .def(py::init<int, int>())
