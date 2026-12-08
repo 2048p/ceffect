@@ -27,13 +27,14 @@
     BIND(CefDOM)                         \
     BIND(CefV8)                          \
     BIND(CefCookie)                      \
+    BIND(CefRegistration)                \
+    BIND(CefPreference)                  \
     BIND(CefRequestContext)              \
     BIND(CefCommandLine)                 \
     BIND(CefTask)                        \
     BIND(CefClosureTask)                 \
     BIND(CefParser)                      \
     BIND(CefFrame)                       \
-    BIND(CefRegistration)                \
     BIND(CefDevToolsMessageObserver)     \
     BIND(CefImage)                       \
     BIND(CefDragData)                    \

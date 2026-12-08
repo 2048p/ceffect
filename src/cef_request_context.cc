@@ -8,6 +8,7 @@
 void
 BindCefRequestContext(py::module_& m)
 {
-    py::class_<CefRequestContext, CefRefPtr<CefRequestContext>>(m, "CefRequestContext")
-        .def("GetCookieManager", &CefRequestContext::GetCookieManager);
+    py::class_<CefRequestContext, CefPreferenceManager, CefRefPtr<CefRequestContext>>(m, "CefRequestContext")
+        .def_static("GetGlobalContext", &CefRequestContext::GetGlobalContext)
+        .def("GetCookieManager",        &CefRequestContext::GetCookieManager);
 }
