@@ -5083,6 +5083,64 @@ PK_USER_DATA: Final = cef_path_key_t.PK_USER_DATA
 PK_DIR_RESOURCES: Final = cef_path_key_t.PK_DIR_RESOURCES
 PK_NUM_VALUES: Final = cef_path_key_t.PK_NUM_VALUES
 
+class cef_text_style_t(enum.IntEnum):
+    """
+    Text style types. Should be kepy in sync with gfx::TextStyle.
+    """
+
+    CEF_TEXT_STYLE_BOLD = 0
+
+    CEF_TEXT_STYLE_ITALIC = 1
+
+    CEF_TEXT_STYLE_STRIKE = 2
+
+    CEF_TEXT_STYLE_DIAGONAL_STRIKE = 3
+
+    CEF_TEXT_STYLE_UNDERLINE = 4
+
+    CEF_TEXT_STYLE_NUM_VALUES = 5
+
+CEF_TEXT_STYLE_BOLD: Final = cef_text_style_t.CEF_TEXT_STYLE_BOLD
+CEF_TEXT_STYLE_ITALIC: Final = cef_text_style_t.CEF_TEXT_STYLE_ITALIC
+CEF_TEXT_STYLE_STRIKE: Final = cef_text_style_t.CEF_TEXT_STYLE_STRIKE
+CEF_TEXT_STYLE_DIAGONAL_STRIKE: Final = cef_text_style_t.CEF_TEXT_STYLE_DIAGONAL_STRIKE
+CEF_TEXT_STYLE_UNDERLINE: Final = cef_text_style_t.CEF_TEXT_STYLE_UNDERLINE
+CEF_TEXT_STYLE_NUM_VALUES: Final = cef_text_style_t.CEF_TEXT_STYLE_NUM_VALUES
+
+class cef_text_field_commands_t(enum.IntEnum):
+    """
+    Represents commands available to TextField. Should be kept in sync with
+    Chromium's views::TextField::MenuCommands type.
+    """
+
+    CEF_TFC_UNKNOWN = 0
+
+    CEF_TFC_CUT = 1
+
+    CEF_TFC_COPY = 2
+
+    CEF_TFC_PASTE = 3
+
+    CEF_TFC_SELECT_ALL = 4
+
+    CEF_TFC_SELECT_WORD = 5
+
+    CEF_TFC_UNDO = 6
+
+    CEF_TFC_DELETE = 7
+
+    CEF_TFC_NUM_VALUES = 8
+
+CEF_TFC_UNKNOWN: Final = cef_text_field_commands_t.CEF_TFC_UNKNOWN
+CEF_TFC_CUT: Final = cef_text_field_commands_t.CEF_TFC_CUT
+CEF_TFC_COPY: Final = cef_text_field_commands_t.CEF_TFC_COPY
+CEF_TFC_PASTE: Final = cef_text_field_commands_t.CEF_TFC_PASTE
+CEF_TFC_SELECT_ALL: Final = cef_text_field_commands_t.CEF_TFC_SELECT_ALL
+CEF_TFC_SELECT_WORD: Final = cef_text_field_commands_t.CEF_TFC_SELECT_WORD
+CEF_TFC_UNDO: Final = cef_text_field_commands_t.CEF_TFC_UNDO
+CEF_TFC_DELETE: Final = cef_text_field_commands_t.CEF_TFC_DELETE
+CEF_TFC_NUM_VALUES: Final = cef_text_field_commands_t.CEF_TFC_NUM_VALUES
+
 class cef_color_model_t(enum.IntEnum):
     """
     Print job color mode values.
