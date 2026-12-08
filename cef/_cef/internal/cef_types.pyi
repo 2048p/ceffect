@@ -5016,6 +5016,122 @@ CEF_ZOOM_COMMAND_OUT: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_OUT
 CEF_ZOOM_COMMAND_RESET: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_RESET
 CEF_ZOOM_COMMAND_IN: Final = cef_zoom_command_t.CEF_ZOOM_COMMAND_IN
 
+class cef_media_route_create_result_t(enum.IntEnum):
+    """
+    Result codes for CefMediaRouter::CreateRoute. Should be kept in sync with
+    Chromium's media_router::mojom::RouteRequestResultCode type.
+    """
+
+    CEF_MRCR_UNKNOWN_ERROR = 0
+
+    CEF_MRCR_OK = 1
+
+    CEF_MRCR_TIMED_OUT = 2
+
+    CEF_MRCR_ROUTE_NOT_FOUND = 3
+
+    CEF_MRCR_SINK_NOT_FOUND = 4
+
+    CEF_MRCR_INVALID_ORIGIN = 5
+
+    CEF_MRCR_OFF_THE_RECORD_MISMATCH_DEPRECATED = 6
+
+    CEF_MRCR_NO_SUPPORTED_PROVIDER = 7
+
+    CEF_MRCR_CANCELLED = 8
+
+    CEF_MRCR_ROUTE_ALREADY_EXISTS = 9
+
+    CEF_MRCR_DESKTOP_PICKER_FAILED = 10
+
+    CEF_MRCR_ROUTE_ALREADY_TERMINATED = 11
+
+    CEF_MRCR_REDUNDANT_REQUEST = 12
+
+    CEF_MRCR_USER_NOT_ALLOWED = 13
+
+    CEF_MRCR_NOTIFICATION_DISABLED = 14
+
+    CEF_MRCR_NUM_VALUES = 15
+
+CEF_MRCR_UNKNOWN_ERROR: Final = cef_media_route_create_result_t.CEF_MRCR_UNKNOWN_ERROR
+CEF_MRCR_OK: Final = cef_media_route_create_result_t.CEF_MRCR_OK
+CEF_MRCR_TIMED_OUT: Final = cef_media_route_create_result_t.CEF_MRCR_TIMED_OUT
+CEF_MRCR_ROUTE_NOT_FOUND: Final = cef_media_route_create_result_t.CEF_MRCR_ROUTE_NOT_FOUND
+CEF_MRCR_SINK_NOT_FOUND: Final = cef_media_route_create_result_t.CEF_MRCR_SINK_NOT_FOUND
+CEF_MRCR_INVALID_ORIGIN: Final = cef_media_route_create_result_t.CEF_MRCR_INVALID_ORIGIN
+CEF_MRCR_OFF_THE_RECORD_MISMATCH_DEPRECATED: Final = (
+    cef_media_route_create_result_t.CEF_MRCR_OFF_THE_RECORD_MISMATCH_DEPRECATED
+)
+CEF_MRCR_NO_SUPPORTED_PROVIDER: Final = cef_media_route_create_result_t.CEF_MRCR_NO_SUPPORTED_PROVIDER
+CEF_MRCR_CANCELLED: Final = cef_media_route_create_result_t.CEF_MRCR_CANCELLED
+CEF_MRCR_ROUTE_ALREADY_EXISTS: Final = cef_media_route_create_result_t.CEF_MRCR_ROUTE_ALREADY_EXISTS
+CEF_MRCR_DESKTOP_PICKER_FAILED: Final = cef_media_route_create_result_t.CEF_MRCR_DESKTOP_PICKER_FAILED
+CEF_MRCR_ROUTE_ALREADY_TERMINATED: Final = cef_media_route_create_result_t.CEF_MRCR_ROUTE_ALREADY_TERMINATED
+CEF_MRCR_REDUNDANT_REQUEST: Final = cef_media_route_create_result_t.CEF_MRCR_REDUNDANT_REQUEST
+CEF_MRCR_USER_NOT_ALLOWED: Final = cef_media_route_create_result_t.CEF_MRCR_USER_NOT_ALLOWED
+CEF_MRCR_NOTIFICATION_DISABLED: Final = cef_media_route_create_result_t.CEF_MRCR_NOTIFICATION_DISABLED
+CEF_MRCR_NUM_VALUES: Final = cef_media_route_create_result_t.CEF_MRCR_NUM_VALUES
+
+class cef_media_route_connection_state_t(enum.IntEnum):
+    """
+    Connection state for a MediaRoute object. Should be kept in sync with
+    Chromium's blink::mojom::PresentationConnectionState type.
+    """
+
+    CEF_MRCS_UNKNOWN = -1
+
+    CEF_MRCS_CONNECTING = 0
+
+    CEF_MRCS_CONNECTED = 1
+
+    CEF_MRCS_CLOSED = 2
+
+    CEF_MRCS_TERMINATED = 3
+
+    CEF_MRCS_NUM_VALUES = 4
+
+CEF_MRCS_UNKNOWN: Final = cef_media_route_connection_state_t.CEF_MRCS_UNKNOWN
+CEF_MRCS_CONNECTING: Final = cef_media_route_connection_state_t.CEF_MRCS_CONNECTING
+CEF_MRCS_CONNECTED: Final = cef_media_route_connection_state_t.CEF_MRCS_CONNECTED
+CEF_MRCS_CLOSED: Final = cef_media_route_connection_state_t.CEF_MRCS_CLOSED
+CEF_MRCS_TERMINATED: Final = cef_media_route_connection_state_t.CEF_MRCS_TERMINATED
+CEF_MRCS_NUM_VALUES: Final = cef_media_route_connection_state_t.CEF_MRCS_NUM_VALUES
+
+class cef_media_sink_icon_type_t(enum.IntEnum):
+    """
+    Icon types for a MediaSink object. Should be kept in sync with Chromium's
+    media_router::SinkIconType type.
+    """
+
+    CEF_MSIT_CAST = 0
+
+    CEF_MSIT_CAST_AUDIO_GROUP = 1
+
+    CEF_MSIT_CAST_AUDIO = 2
+
+    CEF_MSIT_MEETING = 3
+
+    CEF_MSIT_HANGOUT = 4
+
+    CEF_MSIT_EDUCATION = 5
+
+    CEF_MSIT_WIRED_DISPLAY = 6
+
+    CEF_MSIT_GENERIC = 7
+
+    CEF_MSIT_NUM_VALUES = 8
+
+CEF_MSIT_CAST: Final = cef_media_sink_icon_type_t.CEF_MSIT_CAST
+CEF_MSIT_CAST_AUDIO_GROUP: Final = cef_media_sink_icon_type_t.CEF_MSIT_CAST_AUDIO_GROUP
+CEF_MSIT_CAST_AUDIO: Final = cef_media_sink_icon_type_t.CEF_MSIT_CAST_AUDIO
+CEF_MSIT_MEETING: Final = cef_media_sink_icon_type_t.CEF_MSIT_MEETING
+CEF_MSIT_HANGOUT: Final = cef_media_sink_icon_type_t.CEF_MSIT_HANGOUT
+CEF_MSIT_EDUCATION: Final = cef_media_sink_icon_type_t.CEF_MSIT_EDUCATION
+CEF_MSIT_WIRED_DISPLAY: Final = cef_media_sink_icon_type_t.CEF_MSIT_WIRED_DISPLAY
+CEF_MSIT_GENERIC: Final = cef_media_sink_icon_type_t.CEF_MSIT_GENERIC
+CEF_MSIT_NUM_VALUES: Final = cef_media_sink_icon_type_t.CEF_MSIT_NUM_VALUES
+
 class cef_channel_layout_t(enum.IntEnum):
     """
     Enumerates the various representations of the ordering of audio channels.
@@ -6762,3 +6878,14 @@ class CefAudioParameters:
     """
     Number of frames per buffer
     """
+
+class CefMediaSinkDeviceInfo:
+    """
+    Device information for a MediaSink object.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    ip_address: str
+    port: int
+    model_name: str

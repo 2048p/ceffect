@@ -3,6 +3,7 @@
 
 #include "cefpy.h"
 
+#include "include/cef_media_router.h"
 #include "include/cef_request_context.h"
 #include "include/cef_request_context_handler.h"
 
@@ -20,5 +21,6 @@ BindCefRequestContext(py::module_& m)
         .def_static("GetGlobalContext", &CefRequestContext::GetGlobalContext)
         .def_static("CreateContext",    py::overload_cast<Settings, Handler>(&CefRequestContext::CreateContext))
         .def_static("CreateContext",    py::overload_cast<Other, Handler>(&CefRequestContext::CreateContext))
-        .def("GetCookieManager",        &CefRequestContext::GetCookieManager);
+        .def("GetCookieManager",        &CefRequestContext::GetCookieManager)
+        .def("GetMediaRouter",          &CefRequestContext::GetMediaRouter);
 }
