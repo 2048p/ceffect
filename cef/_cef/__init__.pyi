@@ -61,11 +61,13 @@ from .cef_ssl_status import *
 from .cef_stream import *
 from .cef_string_visitor import *
 from .cef_task import *
+from .cef_thread import *
 from .cef_unresponsive_process_callback import *
 from .cef_urlrequest import *
 from .cef_v8 import *
 from .cef_values import *
 from .cef_version_info import *
+from .cef_waitable_event import *
 from .cef_x509_certificate import *
 from .internal.cef_ptr import *
 from .internal.cef_string_wrappers import *

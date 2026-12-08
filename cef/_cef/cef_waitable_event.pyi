@@ -1,0 +1,59 @@
+# Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
+# governed by an MIT license that can be found in the LICENSE file.
+
+class CefWaitableEvent:
+    """
+    WaitableEvent is a thread synchronization tool that allows one thread to
+    wait for another thread to finish some work. This is equivalent to using a
+    Lock+ConditionVariable to protect a simple boolean value. However, using
+    WaitableEvent in conjunction with a Lock to wait for a more complex state
+    change (e.g., for an item to be added to a queue) is not recommended. In
+    that case consider using a ConditionVariable instead of a WaitableEvent. It
+    is safe to create and/or signal a WaitableEvent from any thread. Blocking on
+    a WaitableEvent by calling the *Wait() methods is not allowed on the browser
+    process UI or IO threads.
+    """
+
+    @staticmethod
+    def CreateWaitableEvent(automatic_reset: bool, initially_signaled: bool, /) -> CefWaitableEvent:
+        """
+        Create a new waitable event. If |automatic_reset| is true then the event
+        state is automatically reset to un-signaled after a single waiting thread
+        has been released; otherwise, the state remains signaled until Reset() is
+        called manually. If |initially_signaled| is true then the event will start
+        in the signaled state.
+        """
+
+    def Reset(self, /) -> None:
+        """
+        Put the event in the un-signaled state.
+        """
+
+    def Signal(self, /) -> None:
+        """
+        Put the event in the signaled state. This causes any thread blocked on
+        Wait to be woken up.
+        """
+
+    def IsSignaled(self, /) -> bool:
+        """
+        Returns true if the event is in the signaled state, else false. If the
+        event was created with |automatic_reset| set to true then calling this
+        method will also cause a reset.
+        """
+
+    def Wait(self, /) -> None:
+        """
+        Wait indefinitely for the event to be signaled. This method will not
+        return until after the call to Signal() has completed. This method cannot
+        be called on the browser process UI or IO threads.
+        """
+
+    def TimedWait(self, max_ms: int, /) -> bool:
+        """
+        Wait up to |max_ms| milliseconds for the event to be signaled. Returns
+        true if the event was signaled. A return value of false does not
+        necessarily mean that |max_ms| was exceeded. This method will not return
+        until after the call to Signal() has completed. This method cannot be
+        called on the browser process UI or IO threads.
+        """

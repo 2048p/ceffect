@@ -5310,6 +5310,92 @@ CEF_HORIZONTAL_ALIGNMENT_LEFT: Final = cef_horizontal_alignment_t.CEF_HORIZONTAL
 CEF_HORIZONTAL_ALIGNMENT_CENTER: Final = cef_horizontal_alignment_t.CEF_HORIZONTAL_ALIGNMENT_CENTER
 CEF_HORIZONTAL_ALIGNMENT_RIGHT: Final = cef_horizontal_alignment_t.CEF_HORIZONTAL_ALIGNMENT_RIGHT
 
+class cef_thread_priority_t(enum.IntEnum):
+    """
+    Thread priority values listed in increasing order of importance.
+    """
+
+    TP_BACKGROUND = 0
+    """
+    Suitable for threads that shouldn't disrupt high priority work.
+    """
+
+    TP_NORMAL = 1
+    """
+    Default priority level.
+    """
+
+    TP_DISPLAY = 2
+    """
+    Suitable for threads which generate data for the display (at ~60Hz).
+    """
+
+    TP_REALTIME_AUDIO = 3
+    """
+    Suitable for low-latency, glitch-resistant audio.
+    """
+
+    TP_NUM_VALUES = 4
+
+TP_BACKGROUND: Final = cef_thread_priority_t.TP_BACKGROUND
+TP_NORMAL: Final = cef_thread_priority_t.TP_NORMAL
+TP_DISPLAY: Final = cef_thread_priority_t.TP_DISPLAY
+TP_REALTIME_AUDIO: Final = cef_thread_priority_t.TP_REALTIME_AUDIO
+TP_NUM_VALUES: Final = cef_thread_priority_t.TP_NUM_VALUES
+
+class cef_message_loop_type_t(enum.IntEnum):
+    """
+    Message loop types. Indicates the set of asynchronous events that a message
+    loop can process.
+    """
+
+    ML_TYPE_DEFAULT = 0
+    """
+    Supports tasks and timers.
+    """
+
+    ML_TYPE_UI = 1
+    """
+    Supports tasks, timers and native UI events (e.g. Windows messages).
+    """
+
+    ML_TYPE_IO = 2
+    """
+    Supports tasks, timers and asynchronous IO events.
+    """
+
+    ML_NUM_VALUES = 3
+
+ML_TYPE_DEFAULT: Final = cef_message_loop_type_t.ML_TYPE_DEFAULT
+ML_TYPE_UI: Final = cef_message_loop_type_t.ML_TYPE_UI
+ML_TYPE_IO: Final = cef_message_loop_type_t.ML_TYPE_IO
+ML_NUM_VALUES: Final = cef_message_loop_type_t.ML_NUM_VALUES
+
+class cef_com_init_mode_t(enum.IntEnum):
+    """
+    Windows COM initialization mode. Specifies how COM will be initialized for a
+    new thread.
+    """
+
+    COM_INIT_MODE_NONE = 0
+    """
+    No COM initialization.
+    """
+
+    COM_INIT_MODE_STA = 1
+    """
+    Initialize COM using single-threaded apartments.
+    """
+
+    COM_INIT_MODE_MTA = 2
+    """
+    Initialize COM using multi-threaded apartments.
+    """
+
+COM_INIT_MODE_NONE: Final = cef_com_init_mode_t.COM_INIT_MODE_NONE
+COM_INIT_MODE_STA: Final = cef_com_init_mode_t.COM_INIT_MODE_STA
+COM_INIT_MODE_MTA: Final = cef_com_init_mode_t.COM_INIT_MODE_MTA
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default
