@@ -5,7 +5,7 @@ import enum
 from typing import Final, overload
 
 from ..internal.cef_time_wrappers import CefBaseTime
-from ..internal.cef_types_wrappers import CefPoint, CefRect, CefSize
+from ..internal.cef_types_wrappers import CefInsets, CefPoint, CefRect, CefSize
 
 class cef_log_severity_t(enum.IntEnum):
     """
@@ -5173,6 +5173,40 @@ DUPLEX_MODE_LONG_EDGE: Final = cef_duplex_mode_t.DUPLEX_MODE_LONG_EDGE
 DUPLEX_MODE_SHORT_EDGE: Final = cef_duplex_mode_t.DUPLEX_MODE_SHORT_EDGE
 DUPLEX_MODE_NUM_VALUES: Final = cef_duplex_mode_t.DUPLEX_MODE_NUM_VALUES
 
+class cef_axis_alignment_t(enum.IntEnum):
+    """
+    Specifies where along the axis the CefBoxLayout child views should be laid
+    out. Should be kept in sync with Chromium's views::LayoutAlignment type.
+    """
+
+    CEF_AXIS_ALIGNMENT_START = 0
+    """
+    Child views will be left/top-aligned.
+    """
+
+    CEF_AXIS_ALIGNMENT_CENTER = 1
+    """
+    Child views will be center-aligned.
+    """
+
+    CEF_AXIS_ALIGNMENT_END = 2
+    """
+    Child views will be right/bottom-aligned.
+    """
+
+    CEF_AXIS_ALIGNMENT_STRETCH = 3
+    """
+    Child views will be stretched to fit.
+    """
+
+    CEF_AXIS_ALIGNMENT_NUM_VALUES = 4
+
+CEF_AXIS_ALIGNMENT_START: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_START
+CEF_AXIS_ALIGNMENT_CENTER: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_CENTER
+CEF_AXIS_ALIGNMENT_END: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_END
+CEF_AXIS_ALIGNMENT_STRETCH: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_STRETCH
+CEF_AXIS_ALIGNMENT_NUM_VALUES: Final = cef_axis_alignment_t.CEF_AXIS_ALIGNMENT_NUM_VALUES
+
 class CefSettings:
     """
     Initialization settings. Specify NULL or 0 to get the recommended default
@@ -6145,4 +6179,64 @@ class CefPopupFeatures:
     isPopup: int
     """
     True (1) if browser interface elements should be hidden.
+    """
+
+class CefBoxLayoutSettings:
+    """
+    Settings used when initializing a CefBoxLayout.
+    """
+
+    def __init__(self, /) -> None: ...
+
+    horizontal: int
+    """
+    If true (1) the layout will be horizontal, otherwise the layout will be
+    vertical.
+    """
+
+    inside_border_horizontal_spacing: int
+    """
+    Adds additional horizontal space between the child view area and the host
+    view border.
+    """
+
+    inside_border_vertical_spacing: int
+    """
+    Adds additional vertical space between the child view area and the host
+    view border.
+    """
+
+    inside_border_insets: CefInsets
+    """
+    Adds additional space around the child view area.
+    """
+
+    between_child_spacing: int
+    """
+    Adds additional space between child views.
+    """
+
+    main_axis_alignment: cef_axis_alignment_t
+    """
+    Specifies where along the main axis the child views should be laid out.
+    """
+
+    cross_axis_alignment: cef_axis_alignment_t
+    """
+    Specifies where along the cross axis the child views should be laid out.
+    """
+
+    minimum_cross_axis_size: int
+    """
+    Minimum cross axis size.
+    """
+
+    default_flex: int
+    """
+    Default flex for views when none is specified via CefBoxLayout methods.
+    Using the preferred size as the basis, free space along the main axis is
+    distributed to views in the ratio of their flex weights. Similarly, if the
+    views will overflow the parent, space is subtracted in these ratios. A
+    flex of 0 means this view is not resized. Flex values must not be
+    negative.
     """

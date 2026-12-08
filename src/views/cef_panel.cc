@@ -3,6 +3,8 @@
 
 #include "cefpy.h"
 
+#include "include/views/cef_box_layout.h"
+#include "include/views/cef_fill_layout.h"
 #include "include/views/cef_panel.h"
 #include "include/views/cef_window.h"
 
@@ -12,6 +14,9 @@ BindCefPanel(py::module_& m)
     py::class_<CefPanel, CefView, CefRefPtr<CefPanel>>(m, "CefPanel")
         .def_static("CreatePanel",  &CefPanel::CreatePanel)
         .def("AsWindow",            &CefPanel::AsWindow)
+        .def("SetToFillLayout",     &CefPanel::SetToFillLayout)
+        .def("SetToBoxLayout",      &CefPanel::SetToBoxLayout)
+        .def("GetLayout",           &CefPanel::GetLayout)
         .def("Layout",              &CefPanel::Layout)
         .def("AddChildView",        &CefPanel::AddChildView)
         .def("AddChildViewAt",      &CefPanel::AddChildViewAt)

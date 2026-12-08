@@ -74,9 +74,12 @@ from .internal.cef_types import *
 from .internal.cef_types_color import *
 from .internal.cef_types_runtime import *
 from .internal.cef_types_wrappers import *
+from .views.cef_box_layout import *
 from .views.cef_browser_view import *
 from .views.cef_browser_view_delegate import *
 from .views.cef_display import *
+from .views.cef_fill_layout import *
+from .views.cef_layout import *
 from .views.cef_panel import *
 from .views.cef_panel_delegate import *
 from .views.cef_view import *

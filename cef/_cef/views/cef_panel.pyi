@@ -1,6 +1,10 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+from ..internal.cef_types import CefBoxLayoutSettings
+from ..views.cef_box_layout import CefBoxLayout
+from ..views.cef_fill_layout import CefFillLayout
+from ..views.cef_layout import CefLayout
 from ..views.cef_panel_delegate import CefPanelDelegate
 from ..views.cef_view import CefView
 from ..views.cef_window import CefWindow
@@ -21,6 +25,21 @@ class CefPanel(CefView):
     def AsWindow(self, /) -> CefWindow | None:
         """
         Returns this Panel as a Window or NULL if this is not a Window.
+        """
+
+    def SetToFillLayout(self, /) -> CefFillLayout:
+        """
+        Set this Panel's Layout to FillLayout and return the FillLayout object.
+        """
+
+    def SetToBoxLayout(self, settings: CefBoxLayoutSettings, /) -> CefBoxLayout:
+        """
+        Set this Panel's Layout to BoxLayout and return the BoxLayout object.
+        """
+
+    def GetLayout(self, /) -> CefLayout | None:
+        """
+        Get the Layout.
         """
 
     def Layout(self, /) -> None:

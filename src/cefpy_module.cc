@@ -88,6 +88,9 @@
     BIND(CefVersionInfo)                 \
     BIND(CefApp)                         \
     BIND(CefDisplay)                     \
+    BIND(CefLayout)                      \
+    BIND(CefBoxLayout)                   \
+    BIND(CefFillLayout)                  \
     BIND(CefView)                        \
     BIND(CefPanel)                       \
     BIND(CefWindow)                      \
