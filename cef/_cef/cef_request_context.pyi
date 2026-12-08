@@ -3,8 +3,9 @@
 
 from .cef_callback import CefCompletionCallback
 from .cef_cookie import CefCookieManager
+from .cef_preference import CefPreferenceManager
 
-class CefRequestContext:
+class CefRequestContext(CefPreferenceManager):
     """
     A request context provides request handling for a set of related browser
     or URL request objects. A request context can be specified when creating a
@@ -21,6 +22,12 @@ class CefRequestContext:
     first request context passed into a CefBrowserHost static factory method and
     all other request context objects will be ignored.
     """
+
+    @staticmethod
+    def GetGlobalContext() -> CefRequestContext:
+        """
+        Returns the global context object.
+        """
 
     def GetCookieManager(self, callback: CefCompletionCallback | None, /) -> CefCookieManager:
         """

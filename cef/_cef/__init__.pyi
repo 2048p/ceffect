@@ -36,6 +36,7 @@ from .cef_menu_model_delegate import *
 from .cef_navigation_entry import *
 from .cef_parser import *
 from .cef_permission_handler import *
+from .cef_preference import *
 from .cef_process_message import *
 from .cef_registration import *
 from .cef_render_handler import *
