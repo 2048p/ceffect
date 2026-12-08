@@ -908,6 +908,22 @@ BindCefTypes(py::module_& m)
         .export_values()
         .finalize();
 
+    py::native_enum<cef_button_state_t>(m, "cef_button_state_t", "enum.IntEnum")
+        VALUE(CEF_BUTTON_STATE_NORMAL)
+        VALUE(CEF_BUTTON_STATE_HOVERED)
+        VALUE(CEF_BUTTON_STATE_PRESSED)
+        VALUE(CEF_BUTTON_STATE_DISABLED)
+        VALUE(CEF_BUTTON_STATE_NUM_VALUES)
+        .export_values()
+        .finalize();
+
+    py::native_enum<cef_horizontal_alignment_t>(m, "cef_horizontal_alignment_t", "enum.IntEnum")
+        VALUE(CEF_HORIZONTAL_ALIGNMENT_LEFT)
+        VALUE(CEF_HORIZONTAL_ALIGNMENT_CENTER)
+        VALUE(CEF_HORIZONTAL_ALIGNMENT_RIGHT)
+        .export_values()
+        .finalize();
+
     py::class_<CefPoint>(m, "CefPoint")
         .def(py::init<>())
         .def(py::init<int, int>())
