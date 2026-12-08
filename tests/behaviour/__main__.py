@@ -135,6 +135,6 @@ if sys.platform == 'win32':
         return Run(cef.CefMainArgs(hInstance), sandbox_info)
 
     if __name__ == '__main__':
-        sys.exit(Bootstrap(f'{__package__}.__main__').run())
+        sys.exit(Bootstrap(f'{__package__}.__main__').wait())
 else:
     sys.exit(Run(cef.CefMainArgs(len(sys.argv), sys.argv), None))
