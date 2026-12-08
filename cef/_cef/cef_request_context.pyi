@@ -1,9 +1,13 @@
 # Copyright (c) 2026 2048p. All rights reserved. Use of this source code is
 # governed by an MIT license that can be found in the LICENSE file.
 
+from typing import overload
+
 from .cef_callback import CefCompletionCallback
 from .cef_cookie import CefCookieManager
 from .cef_preference import CefPreferenceManager
+from .cef_request_context_handler import CefRequestContextHandler
+from .internal.cef_types import CefRequestContextSettings
 
 class CefRequestContext(CefPreferenceManager):
     """
@@ -27,6 +31,22 @@ class CefRequestContext(CefPreferenceManager):
     def GetGlobalContext() -> CefRequestContext:
         """
         Returns the global context object.
+        """
+
+    @overload
+    @staticmethod
+    def CreateContext(settings: CefRequestContextSettings, handler: CefRequestContextHandler | None, /) -> CefRequestContext:
+        """
+        Creates a new context object with the specified |settings| and optional
+        |handler|.
+        """
+
+    @overload
+    @staticmethod
+    def CreateContext(other: CefRequestContext, handler: CefRequestContextHandler | None, /) -> CefRequestContext:
+        """
+        Creates a new context object that shares storage with |other| and uses an
+        optional |handler|.
         """
 
     def GetCookieManager(self, callback: CefCompletionCallback | None, /) -> CefCookieManager:

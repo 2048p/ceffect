@@ -59,6 +59,7 @@
     BIND(CefURLRequest)                  \
     BIND(CefResourceRequestHandler)      \
     BIND(CefRequestHandler)              \
+    BIND(CefRequestContextHandler)       \
     BIND(CefStreamResourceHandler)       \
     BIND(CefByteReadHandler)             \
     BIND(CefResourceManager)             \
