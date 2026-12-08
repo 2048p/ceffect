@@ -47,4 +47,3 @@ jobs:
           uv run --no-project python -m cef install
           # The examples open windows, Linux has no display without xvfb.
           ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} uv run --no-project pytest tests -v
-          uv run --no-project python -m cef uninstall
