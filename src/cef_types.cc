@@ -959,6 +959,14 @@ BindCefTypes(py::module_& m)
         .def_readwrite("disable_signal_handlers",             &CefSettings::disable_signal_handlers)
         .def_readwrite("use_views_default_popup",             &CefSettings::use_views_default_popup);
 
+    CefPyClass<CefRequestContextSettings>(m, "CefRequestContextSettings")
+        .def(py::init<>())
+        .def_string   ("cache_path",                          &CefRequestContextSettings::cache_path)
+        .def_readwrite("persist_session_cookies",             &CefRequestContextSettings::persist_session_cookies)
+        .def_string   ("accept_language_list",                &CefRequestContextSettings::accept_language_list)
+        .def_string   ("cookieable_schemes_list",             &CefRequestContextSettings::cookieable_schemes_list)
+        .def_readwrite("cookieable_schemes_exclude_defaults", &CefRequestContextSettings::cookieable_schemes_exclude_defaults);
+
     CefPyClass<CefBrowserSettings>(m, "CefBrowserSettings")
         .def(py::init<>())
         .def_readwrite("windowless_frame_rate",          &CefBrowserSettings::windowless_frame_rate)

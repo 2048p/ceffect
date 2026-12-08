@@ -4,11 +4,21 @@
 #include "cefpy.h"
 
 #include "include/cef_request_context.h"
+#include "include/cef_request_context_handler.h"
 
 void
 BindCefRequestContext(py::module_& m)
 {
-    py::class_<CefRequestContext, CefPreferenceManager, CefRefPtr<CefRequestContext>>(m, "CefRequestContext")
+    using Settings = const CefRequestContextSettings&;
+    using Other    = CefRefPtr<CefRequestContext>;
+    using Handler  = CefRefPtr<CefRequestContextHandler>;
+
+    py::class_<
+        CefRequestContext,
+        CefPreferenceManager,
+        CefRefPtr<CefRequestContext>>(m, "CefRequestContext")
         .def_static("GetGlobalContext", &CefRequestContext::GetGlobalContext)
+        .def_static("CreateContext",    py::overload_cast<Settings, Handler>(&CefRequestContext::CreateContext))
+        .def_static("CreateContext",    py::overload_cast<Other, Handler>(&CefRequestContext::CreateContext))
         .def("GetCookieManager",        &CefRequestContext::GetCookieManager);
 }
