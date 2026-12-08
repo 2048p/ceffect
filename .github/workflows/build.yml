@@ -37,7 +37,7 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       # On the installed wheel: Python doesn't look in the checkout, its cef/ has no _cef.
-      - name: Test the bindings and examples
+      - name: Test the installer, bindings and examples
         shell: bash
         env:
           PYTHONSAFEPATH: 1
